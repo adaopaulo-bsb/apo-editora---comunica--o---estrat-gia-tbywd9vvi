@@ -59,6 +59,7 @@ interface ResultadoRaioX {
   pontos_fortes?: string[]
   ajustes?: string[]
   antes_depois?: AntesDepois
+  proximo_passo?: string
   [k: string]: unknown
 }
 
@@ -573,6 +574,20 @@ export default function RaioX() {
                         {resultado.antes_depois.motivo}
                       </p>
                     )}
+                  </div>
+                )}
+                {resultado.proximo_passo && (
+                  <div className="rounded-md border border-primary/30 bg-background p-4">
+                    <h3 className="font-display text-lg">E agora?</h3>
+                    <p className="mt-1 font-serif">{resultado.proximo_passo}</p>
+                    <FalarComEditor>
+                      <button
+                        type="button"
+                        className="mt-3 rounded-md bg-primary px-5 py-2.5 font-sans text-sm font-medium text-primary-foreground"
+                      >
+                        Falar com um editor
+                      </button>
+                    </FalarComEditor>
                   </div>
                 )}
                 <p className="font-sans text-xs text-muted-foreground">
