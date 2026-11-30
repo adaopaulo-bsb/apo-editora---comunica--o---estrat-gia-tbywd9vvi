@@ -10,10 +10,18 @@
 // tokens. PROIBIDO registrar trecho do manuscrito, prompt ou conteúdo do resultado.
 //
 
-cronAdd('apoTesteE2E', '*/1 * * * *', function () {
-  // 'semear' = rodar o teste | 'limpar' = disparar a limpeza | 'reiniciar' =
-  // voltar ao estado manuscrito1 (re-rodar o Teste 1; mudar aqui e redeployar)
-  var TESTE_E2E_COMANDO = 'reiniciar'
+// Cron de teste REMOVIDO do agendamento (fim do ensaio E2E do Raio-X,
+// 2026-11-30): o registro abaixo está comentado para o job 'apoTesteE2E'
+// não ser mais agendado. As funções de teste (semeadura, geração de
+// manuscritos, limpeza) permanecem no arquivo para uso futuro — religar =
+// descomentar o cronAdd e redeployar.
+//
+// cronAdd('apoTesteE2E', '*/1 * * * *', function () {
+//   // 'semear' = rodar o teste | 'limpar' = disparar a limpeza | 'reiniciar' =
+//   // voltar ao estado manuscrito1 (re-rodar o Teste 1; mudar aqui e redeployar)
+//   // Qualquer outro valor = neutro (a máquina de estados segue do ponto atual).
+//   var TESTE_E2E_COMANDO = 'seguir'
+function corpoCronApoTesteE2E() {
   var EMAIL = 'teste.e2e.raiox@apo.exemplo'
   var TITULO = 'O Relógio da Praça'
   var TITULO_OBRA = TITULO + ' (teste E2E)'
@@ -663,7 +671,8 @@ cronAdd('apoTesteE2E', '*/1 * * * *', function () {
   } catch (err) {
     logConsole('erro_no_cron ' + resumoErro(err))
   }
-})
+}
+// corpoCronApoTesteE2E — fim (função preservada; cron desativado, ver topo).
 
 // Rota temporária de leitura do estado do teste (só ambiente de teste). Devolve
 // resultados do teste (dados fictícios) e contagens das coleções para conferência
