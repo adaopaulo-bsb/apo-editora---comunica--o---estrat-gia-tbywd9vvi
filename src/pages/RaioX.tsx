@@ -41,11 +41,23 @@ function Campo({
   )
 }
 
+// Limite do Raio-X gratuito: só o início do manuscrito é analisado.
+// O mesmo valor é aplicado no backend (config), que é quem de fato corta o texto.
+const LIMITE_CARACTERES = 70000
+const LIMITE_TEXTO = LIMITE_CARACTERES.toLocaleString('pt-BR')
+
+interface AntesDepois {
+  antes?: string
+  depois?: string
+  motivo?: string
+}
+
 interface ResultadoRaioX {
   resumo?: string
   nota?: number | string
   pontos_fortes?: string[]
   ajustes?: string[]
+  antes_depois?: AntesDepois
   [k: string]: unknown
 }
 
@@ -317,7 +329,7 @@ export default function RaioX() {
           <form onSubmit={enviar} className="mt-8 space-y-5">
             <Campo
               rotulo="Manuscrito"
-              ajuda="PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB."
+              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 35 páginas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
             >
               <input
                 className={campo}
@@ -396,9 +408,28 @@ export default function RaioX() {
                     </ul>
                   </div>
                 )}
+                {resultado.antes_depois?.antes && resultado.antes_depois?.depois && (
+                  <div>
+                    <h3 className="font-display text-lg">Um parágrafo seu, com um ajuste de editor</h3>
+                    <div className="mt-2 grid gap-3 md:grid-cols-2">
+                      <div className="rounded-md border border-border bg-background p-4">
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">Antes</p>
+                        <p className="mt-1 font-serif">{resultado.antes_depois.antes}</p>
+                      </div>
+                      <div className="rounded-md border border-primary/40 bg-background p-4">
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">Depois</p>
+                        <p className="mt-1 font-serif">{resultado.antes_depois.depois}</p>
+                      </div>
+                    </div>
+                    {resultado.antes_depois.motivo && (
+                      <p className="mt-2 font-serif text-sm text-foreground/80">{resultado.antes_depois.motivo}</p>
+                    )}
+                  </div>
+                )}
                 <p className="font-sans text-xs text-muted-foreground">
-                  Este diagnóstico é automático e prévio. O parecer de um editor da APO é a etapa
-                  seguinte.
+                  Este diagnóstico é automático e prévio, feito sobre os primeiros {LIMITE_TEXTO}{' '}
+                  caracteres do manuscrito (cerca de 35 páginas). O parecer de um editor da APO lê a
+                  obra inteira e é a etapa seguinte.
                 </p>
               </div>
             )}
