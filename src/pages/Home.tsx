@@ -285,7 +285,7 @@ export default function Home() {
       <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-12 px-6 pb-10 pt-16">
         <div className="min-w-0 flex-1 basis-[420px]">
           <Rotulo>Talentos Humanos e IA de Última Geração</Rotulo>
-          <h1 className="mt-4 font-display text-5xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">
+          <h1 className="mt-4 font-display text-4xl sm:text-5xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">
             Seu livro merece uma edição à altura da{' '}
             <span className="bg-[linear-gradient(transparent_60%,hsl(var(--accent))_60%)]">
               sua história
@@ -319,8 +319,8 @@ export default function Home() {
             ))}
           </div>
         </div>
-        <div className="flex min-w-0 flex-1 basis-[400px] justify-center">
-          <div className="relative h-[26rem] w-[30rem] max-w-full">
+        <div className="flex h-[17rem] w-full min-w-0 items-center justify-center overflow-hidden sm:h-[26rem] sm:flex-1 sm:basis-[400px]">
+          <div className="relative h-[26rem] w-[30rem] flex-none scale-[0.62] sm:scale-100">
             {leque.map((l) => (
               <img
                 key={l.capa}
@@ -341,8 +341,8 @@ export default function Home() {
         </p>
         <ol className="mt-8 grid gap-6 md:grid-cols-2">
           {etapas.map(([nome, texto, tag], i) => (
-            <li key={nome} className="flex gap-5 border border-border bg-card p-6">
-              <span className="w-12 flex-none font-display text-3xl font-extrabold leading-none text-terracota">
+            <li key={nome} className="flex gap-4 border border-border bg-card p-5 sm:gap-5 sm:p-6">
+              <span className="w-10 flex-none font-display text-3xl sm:w-12 font-extrabold leading-none text-terracota">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div className="min-w-0 flex-1">
@@ -501,7 +501,7 @@ export default function Home() {
         </div>
         <div className="grid gap-8 md:grid-cols-2">
           {visiveis.map((o) => (
-            <article key={o.capa} className="flex gap-5 bg-card p-5">
+            <article key={o.capa} className="flex flex-col gap-5 bg-card p-5 sm:flex-row">
               <img
                 src={o.capa}
                 alt={o.alt}

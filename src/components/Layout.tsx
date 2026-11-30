@@ -13,14 +13,14 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:gap-4 sm:px-6 sm:py-5">
           <Link to="/" className="flex items-end gap-3" aria-label="APO Editora, página inicial">
             <img src="/logo/apo-marca.png" alt="APO" className="h-9 w-auto" />
             <span className="pb-0.5 font-display text-xl font-semibold tracking-wide">Editora</span>
           </Link>
           <nav
             aria-label="Principal"
-            className="flex flex-wrap items-center gap-6 font-sans text-sm font-medium text-muted-foreground"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 font-sans sm:gap-6 text-sm font-medium text-muted-foreground"
           >
             {links.map((l) => (
               <a key={l.href} href={l.href} className="hover:text-foreground">
@@ -34,7 +34,7 @@ export default function Layout() {
             </Orcamento>
             <a
               href="/raio-x"
-              className="rounded bg-primary px-5 py-2.5 text-primary-foreground hover:opacity-90"
+              className="rounded bg-primary px-4 py-2 sm:px-5 sm:py-2.5 text-primary-foreground hover:opacity-90"
             >
               Raio-X gratuito
             </a>
