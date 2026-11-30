@@ -53,6 +53,10 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // segurança se a config não existir — nunca um segundo limite fixo.
   var LIMITE_CARACTERES_PADRAO = 60000
   var MODELO_ANTHROPIC = 'claude-sonnet-5-5'
+  // Alias de modelo do gateway nativo do Skip ($ai.chat). O gateway exige o
+  // campo "model" no corpo e aceita só aliases da plataforma (fast/reasoning);
+  // nomes de provedor (claude-*, gpt-*) são rejeitados.
+  var MODELO_GATEWAY = 'reasoning'
   // Timeout (segundos) das chamadas de IA via $http.send. Sem timeout, uma
   // origem que não responde prende a rodada inteira do cron e todos os jobs
   // param (comprovado no teste e2e de 2026-11-30, job o90v0ulybcxo14z).
@@ -387,10 +391,16 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   }
 
   // 2ª origem: gateway nativo do Skip ($ai.chat; segredos SKIP_AI_* são da
-  // plataforma). Mesmo contrato de saída da 1ª origem.
+  // plataforma). Mesmo contrato de saída da 1ª origem. O gateway EXIGE o campo
+  // "model" no corpo (400 "body.model is required" sem ele — comprovado no teste
+  // e2e de 2026-11-30) e aceita apenas os ALIASES da plataforma ("fast",
+  // "reasoning", "embedding") — nomes de provedor (claude-*, gpt-*) são rejeitados
+  // com SkipAiError. Para análise editorial usa-se "reasoning" (julgamento
+  // cuidadoso); não é a chave da Anthropic nem o modelo claude-sonnet-5-5.
   function chamarGateway(texto) {
     try {
       var resposta = $ai.chat({
+        model: MODELO_GATEWAY,
         messages: [
           { role: 'system', content: PROMPT_SISTEMA },
           { role: 'user', content: texto },
