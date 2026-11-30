@@ -22,27 +22,27 @@ const grupos: { titulo: string; nota?: string; linhas: Linha[] }[] = [
       [
         'Até 60 mil palavras',
         'Leitura completa por um editor, com relatório e preço fechado dos próximos serviços.',
-        'R$ 290 a R$ 450',
+        'R$ 350 a R$ 550',
         '3 a 5 dias úteis',
       ],
-      ['De 60 a 120 mil palavras', '', 'R$ 450 a R$ 690', ''],
-      ['Acima de 120 mil palavras', '', 'R$ 690 a R$ 890', ''],
+      ['De 60 a 120 mil palavras', '', 'R$ 550 a R$ 800', ''],
+      ['Acima de 120 mil palavras', '', 'R$ 800 a R$ 1.100', ''],
     ],
   },
   {
     titulo: `Preparação do texto (por lauda de ${fmt(LAUDA)} caracteres, com espaços)`,
     linhas: [
-      ['Nível 1: revisão', 'Correção ortográfica e gramatical.', 'R$ 9 a R$ 16 por lauda', ''],
+      ['Nível 1: revisão', 'Correção ortográfica e gramatical.', 'R$ 12 a R$ 22 por lauda', ''],
       [
         'Nível 2: revisão com copydesk',
         'Revisão, padronização e clareza do texto.',
-        'R$ 12 a R$ 25 por lauda',
+        'R$ 18 a R$ 32 por lauda',
         '8 a 15 dias úteis (obra de cerca de 170 laudas)',
       ],
       [
         'Nível 3: edição aprofundada',
         'Intervenção maior no texto, com o editor.',
-        'R$ 25 a R$ 40 por lauda',
+        'R$ 30 a R$ 48 por lauda',
         '',
       ],
     ],
@@ -58,7 +58,7 @@ const grupos: { titulo: string; nota?: string; linhas: Linha[] }[] = [
     titulo: 'Publicação',
     nota: 'Publicação impressa: consultar valores',
     linhas: [
-      ['ISBN e ficha catalográfica', 'Orçado à parte.', 'R$ 60 a R$ 150', '3 a 7 dias úteis'],
+      ['ISBN e ficha catalográfica', 'Orçado à parte.', 'R$ 150 a R$ 220', '3 a 7 dias úteis'],
       [
         'Livro impresso',
         'Cotado com gráficas conforme formato, páginas e tiragem.',
@@ -125,7 +125,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
               Exemplo: obra de 170 laudas e 160 páginas, com revisão e copydesk (nível 2)
             </p>
             <p className="mt-1 text-muted-foreground">
-              Total estimado, sem impressão: R$ 3.890 a R$ 8.420, em 21 a 40 dias úteis.
+              Total estimado, sem impressão: R$ 4.970 a R$ 9.710, em 21 a 40 dias úteis.
             </p>
           </div>
           <p className="font-serif text-sm text-muted-foreground">
