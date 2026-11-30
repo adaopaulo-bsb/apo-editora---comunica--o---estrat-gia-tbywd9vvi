@@ -4,6 +4,12 @@
 // e tokens (ou status + tipo de erro), grava o resultado em auditoria/config e
 // o ARQUIVO SERÁ APAGADO do projeto logo após o teste. Nunca loga a chave.
 //
+// RESULTADO DO ÚLTIMO TESTE (2026-11-30 17:15:00 UTC, pós-recadastro da chave
+// no painel): HTTP 401 authentication_error — a chave continua inválida.
+// O cron 'teste_chave_anthropic' se auto-removeu na 1ª execução; para testar
+// de novo após trocar a chave, é só fazer o deploy deste arquivo novamente.
+// Linha de auditoria correspondente: acao=teste_chave_anthropic resultado=erro.
+//
 cronAdd('teste_chave_anthropic', '*/5 * * * *', function () {
   var app = $app
   // Roda uma vez só: remove o próprio cron na 1ª execução.
