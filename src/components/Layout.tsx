@@ -7,6 +7,7 @@ const links = [
   { href: '/#equipe', rotulo: 'Equipe' },
   { href: '/#obras', rotulo: 'Obras' },
   { href: '/#raio-x', rotulo: 'Contato' },
+  { href: '/minha-area', rotulo: 'Minha área' },
 ]
 
 export default function Layout() {
