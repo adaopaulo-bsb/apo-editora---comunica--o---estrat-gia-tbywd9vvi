@@ -62,9 +62,11 @@ interface ResultadoRaioX {
 }
 
 export default function RaioX() {
-  const [passo, setPasso] = useState<Passo>(pb.authStore.isValid ? 2 : 1)
+  const [passo, setPasso] = useState<Passo>(pb.authStore.isValid && pb.authStore.record?.verified ? 2 : 1)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
+  const [aguardandoEmail, setAguardandoEmail] = useState(false)
 
   // passo 1
   const [nome, setNome] = useState('')
@@ -116,12 +118,44 @@ export default function RaioX() {
         })
         await pb.collection('users').authWithPassword(email, senha)
         await garantirAutor(nome)
+        await pb.collection('users').requestVerification(email)
+      }
+      if (!pb.authStore.record?.verified) {
+        setAguardandoEmail(true)
+        return
       }
       setPasso(2)
     } catch (err) {
       setErro(getErrorMessage(err))
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function jaConfirmei() {
+    setErro('')
+    setEnviando(true)
+    try {
+      await pb.collection('users').authRefresh()
+      if (pb.authStore.record?.verified) {
+        setAguardandoEmail(false)
+        setPasso(2)
+      } else {
+        setErro('Ainda não encontramos a confirmação. Abra o e-mail que enviamos e clique no link.')
+      }
+    } catch (err) {
+      setErro(getErrorMessage(err))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function reenviar() {
+    setErro('')
+    try {
+      await pb.collection('users').requestVerification((pb.authStore.record?.email as string) || email)
+    } catch (err) {
+      setErro(getErrorMessage(err))
     }
   }
 
@@ -216,7 +250,30 @@ export default function RaioX() {
           </p>
         )}
 
-        {passo === 1 && (
+        {passo === 1 && aguardandoEmail && (
+          <div className="mt-8 rounded-lg border border-border bg-card p-6">
+            <h2 className="font-display text-2xl">Confirme o seu e-mail</h2>
+            <p className="mt-2 font-serif text-lg text-foreground/80">
+              Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X gratuito só
+              é liberado com e-mail confirmado.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={jaConfirmei}
+                disabled={enviando}
+                className="rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground disabled:opacity-60"
+              >
+                {enviando ? 'Verificando…' : 'Já confirmei'}
+              </button>
+              <button type="button" onClick={reenviar} className="font-sans text-sm text-primary underline">
+                Reenviar o e-mail
+              </button>
+            </div>
+          </div>
+        )}
+
+        {passo === 1 && !aguardandoEmail && (
           <form onSubmit={conta} className="mt-8 space-y-5">
             {!modoEntrar && (
               <Campo rotulo="Nome completo">
