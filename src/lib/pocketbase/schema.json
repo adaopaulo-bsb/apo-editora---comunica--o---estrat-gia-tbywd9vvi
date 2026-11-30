@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T16:41:09.610Z",
+  "generatedAt": "2026-11-30T16:44:57.855Z",
   "collections": [
     {
       "name": "users",
@@ -539,8 +539,7 @@
       ],
       "indexes": [
         "CREATE INDEX idx_jobs_obra_estado ON jobs (obra, estado)",
-        "CREATE INDEX idx_jobs_estado_tentativas ON jobs (estado, tentativas)",
-        "CREATE UNIQUE INDEX `idx_jobs_raiox_obra_aberto` ON `jobs` (obra) WHERE tipo = 'raio_x'"
+        "CREATE INDEX idx_jobs_estado_tentativas ON jobs (estado, tentativas)"
       ]
     },
     {

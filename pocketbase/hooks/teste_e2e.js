@@ -11,8 +11,9 @@
 //
 
 cronAdd('apoTesteE2E', '*/1 * * * *', function () {
-  // 'semear' = rodar o teste | 'limpar' = disparar a limpeza (mudar aqui e redeployar)
-  var TESTE_E2E_COMANDO = 'semear'
+  // 'semear' = rodar o teste | 'limpar' = disparar a limpeza | 'reiniciar' =
+  // voltar ao estado manuscrito1 (re-rodar o Teste 1; mudar aqui e redeployar)
+  var TESTE_E2E_COMANDO = 'reiniciar'
   var EMAIL = 'teste.e2e.raiox@apo.exemplo'
   var TITULO = 'O Relógio da Praça'
   var TITULO_OBRA = TITULO + ' (teste E2E)'
@@ -591,6 +592,38 @@ cronAdd('apoTesteE2E', '*/1 * * * *', function () {
       gravarConfig($app, 'teste_e2e', 'semear')
       estado = 'semear'
       logConsole('iniciado')
+    }
+    if (TESTE_E2E_COMANDO === 'reiniciar') {
+      // Re-rodar o Teste 1: apaga o resultado anterior (simulado) e o job
+      // concluído, recria o manuscrito 1 e volta a aguardar. Usado porque a
+      // primeira rodada do Teste 1 caiu no simulado (ANTHROPIC 401).
+      if (
+        estado === 'pronto_para_limpar' ||
+        estado === 'aguardando_rx2' ||
+        estado === 'semear' ||
+        estado === 'formato' ||
+        estado === 'manuscrito1'
+      ) {
+        var rxVelhos = $app.findRecordsByFilter('raio_x', '', '', 500, 0)
+        for (var rv = 0; rv < rxVelhos.length; rv++) {
+          try {
+            $app.delete(rxVelhos[rv])
+          } catch (_) {}
+        }
+        var jobsVelhos = $app.findRecordsByFilter('jobs', '', '', 500, 0)
+        for (var jv = 0; jv < jobsVelhos.length; jv++) {
+          try {
+            $app.delete(jobsVelhos[jv])
+          } catch (_) {}
+        }
+        if (etapaManuscrito($app, 1)) {
+          gravarConfig($app, 'teste_e2e', 'aguardando_rx1')
+          logConsole('reiniciado: manuscrito 1 recriado, aguardando raio_x')
+        } else {
+          logConsole('reiniciar: falha ao recriar manuscrito 1')
+        }
+      }
+      return
     }
     if (TESTE_E2E_COMANDO === 'limpar') {
       etapaLimpar($app)

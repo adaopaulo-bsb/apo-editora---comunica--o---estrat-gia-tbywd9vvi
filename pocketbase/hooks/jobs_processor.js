@@ -16,6 +16,9 @@
 //   2ª) Gateway nativo do Skip ($ai.chat — segredos SKIP_AI_* gerenciados
 //       pela plataforma).
 //   3ª) Análise simulada (a antiga, origem "simulado").
+// Toda chamada externa de IA tem TIMEOUT (60s na Anthropic; o gateway nativo
+// tem timeout interno da plataforma). Falha/timeout de rede é falha da origem:
+// a cadeia segue para a próxima — a rodada do cron NUNCA fica presa.
 // Com ia_simulada=true (config), teto diário de IA estourado ou campo
 // antes_depois perdido em duas origens, vai direto à 3ª. Qualquer sucesso de
 // análise real grava origem "ia"; a simulada é sempre o último recurso —
@@ -50,6 +53,10 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // segurança se a config não existir — nunca um segundo limite fixo.
   var LIMITE_CARACTERES_PADRAO = 60000
   var MODELO_ANTHROPIC = 'claude-sonnet-5-5'
+  // Timeout (segundos) das chamadas de IA via $http.send. Sem timeout, uma
+  // origem que não responde prende a rodada inteira do cron e todos os jobs
+  // param (comprovado no teste e2e de 2026-11-30, job o90v0ulybcxo14z).
+  var TIMEOUT_HTTP_SEGUNDOS = 60
 
   var PROMPT_SISTEMA =
     'Você é um editor sênior da APO Editora, casa brasileira de publicação para autores independentes, ' +
@@ -334,6 +341,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       var resp = $http.send({
         url: 'https://api.anthropic.com/v1/messages',
         method: 'POST',
+        timeout: TIMEOUT_HTTP_SEGUNDOS,
         headers: {
           'content-type': 'application/json',
           'x-api-key': chave,
@@ -404,7 +412,13 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       }
       return { ok: true, resultado: r, motivo: 'ok', tokensIn: tIn, tokensOut: tOut }
     } catch (err) {
-      return { ok: false, motivo: 'excecao', tokensIn: 0, tokensOut: 0 }
+      // Falha/timeout do gateway: devolve motivo e a cadeia segue (simulado).
+      var motivoGw = 'excecao'
+      try {
+        var mg = String(err && err.message ? err.message : err)
+        if (mg) motivoGw = mg.indexOf('imeout') !== -1 ? 'timeout' : mg.slice(0, 60)
+      } catch (_) {}
+      return { ok: false, motivo: motivoGw, tokensIn: 0, tokensOut: 0 }
     }
   }
 
