@@ -6,7 +6,7 @@ import FalarComEditor from '@/components/FalarComEditor'
 const etapas = [
   [
     'Raio-X da obra',
-    'Diagnóstico automático prévio com nota de prontidão, pontos fortes e ajustes.',
+    'Diagnóstico automático prévio com nota de prontidão, pontos fortes, ajustes e um exemplo de antes e depois.',
     'Gratuito',
   ],
   [

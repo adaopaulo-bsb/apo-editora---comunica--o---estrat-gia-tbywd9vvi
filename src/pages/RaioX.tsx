@@ -41,18 +41,32 @@ function Campo({
   )
 }
 
+// Limite do Raio-X gratuito: só o início do manuscrito é analisado.
+// O mesmo valor é aplicado no backend (config), que é quem de fato corta o texto.
+const LIMITE_CARACTERES = 60000
+const LIMITE_TEXTO = LIMITE_CARACTERES.toLocaleString('pt-BR')
+
+interface AntesDepois {
+  antes?: string
+  depois?: string
+  motivo?: string
+}
+
 interface ResultadoRaioX {
   resumo?: string
   nota?: number | string
   pontos_fortes?: string[]
   ajustes?: string[]
+  antes_depois?: AntesDepois
   [k: string]: unknown
 }
 
 export default function RaioX() {
-  const [passo, setPasso] = useState<Passo>(pb.authStore.isValid ? 2 : 1)
+  const [passo, setPasso] = useState<Passo>(pb.authStore.isValid && pb.authStore.record?.verified ? 2 : 1)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
+  const [aguardandoEmail, setAguardandoEmail] = useState(false)
 
   // passo 1
   const [nome, setNome] = useState('')
@@ -104,12 +118,44 @@ export default function RaioX() {
         })
         await pb.collection('users').authWithPassword(email, senha)
         await garantirAutor(nome)
+        await pb.collection('users').requestVerification(email)
+      }
+      if (!pb.authStore.record?.verified) {
+        setAguardandoEmail(true)
+        return
       }
       setPasso(2)
     } catch (err) {
       setErro(getErrorMessage(err))
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function jaConfirmei() {
+    setErro('')
+    setEnviando(true)
+    try {
+      await pb.collection('users').authRefresh()
+      if (pb.authStore.record?.verified) {
+        setAguardandoEmail(false)
+        setPasso(2)
+      } else {
+        setErro('Ainda não encontramos a confirmação. Abra o e-mail que enviamos e clique no link.')
+      }
+    } catch (err) {
+      setErro(getErrorMessage(err))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function reenviar() {
+    setErro('')
+    try {
+      await pb.collection('users').requestVerification((pb.authStore.record?.email as string) || email)
+    } catch (err) {
+      setErro(getErrorMessage(err))
     }
   }
 
@@ -204,7 +250,30 @@ export default function RaioX() {
           </p>
         )}
 
-        {passo === 1 && (
+        {passo === 1 && aguardandoEmail && (
+          <div className="mt-8 rounded-lg border border-border bg-card p-6">
+            <h2 className="font-display text-2xl">Confirme o seu e-mail</h2>
+            <p className="mt-2 font-serif text-lg text-foreground/80">
+              Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X gratuito só
+              é liberado com e-mail confirmado.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={jaConfirmei}
+                disabled={enviando}
+                className="rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground disabled:opacity-60"
+              >
+                {enviando ? 'Verificando…' : 'Já confirmei'}
+              </button>
+              <button type="button" onClick={reenviar} className="font-sans text-sm text-primary underline">
+                Reenviar o e-mail
+              </button>
+            </div>
+          </div>
+        )}
+
+        {passo === 1 && !aguardandoEmail && (
           <form onSubmit={conta} className="mt-8 space-y-5">
             {!modoEntrar && (
               <Campo rotulo="Nome completo">
@@ -317,7 +386,7 @@ export default function RaioX() {
           <form onSubmit={enviar} className="mt-8 space-y-5">
             <Campo
               rotulo="Manuscrito"
-              ajuda="PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB."
+              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 30 páginas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
             >
               <input
                 className={campo}
@@ -396,9 +465,28 @@ export default function RaioX() {
                     </ul>
                   </div>
                 )}
+                {resultado.antes_depois?.antes && resultado.antes_depois?.depois && (
+                  <div>
+                    <h3 className="font-display text-lg">Um parágrafo seu, com um ajuste de editor</h3>
+                    <div className="mt-2 grid gap-3 md:grid-cols-2">
+                      <div className="rounded-md border border-border bg-background p-4">
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">Antes</p>
+                        <p className="mt-1 font-serif">{resultado.antes_depois.antes}</p>
+                      </div>
+                      <div className="rounded-md border border-primary/40 bg-background p-4">
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">Depois</p>
+                        <p className="mt-1 font-serif">{resultado.antes_depois.depois}</p>
+                      </div>
+                    </div>
+                    {resultado.antes_depois.motivo && (
+                      <p className="mt-2 font-serif text-sm text-foreground/80">{resultado.antes_depois.motivo}</p>
+                    )}
+                  </div>
+                )}
                 <p className="font-sans text-xs text-muted-foreground">
-                  Este diagnóstico é automático e prévio. O parecer de um editor da APO é a etapa
-                  seguinte.
+                  Este diagnóstico é automático e prévio, feito sobre os primeiros {LIMITE_TEXTO}{' '}
+                  caracteres do manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a
+                  obra inteira e é a etapa seguinte.
                 </p>
               </div>
             )}
