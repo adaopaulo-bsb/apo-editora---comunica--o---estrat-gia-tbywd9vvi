@@ -16,15 +16,23 @@
 //   2ª) Gateway nativo do Skip ($ai.chat — segredos SKIP_AI_* gerenciados
 //       pela plataforma).
 //   3ª) Análise simulada (a antiga, origem "simulado").
-// Com ia_simulada=true (config) ou teto diário de IA estourado, vai direto
-// à 3ª. Qualquer sucesso de análise real grava origem "ia"; a simulated é
-// sempre o último recurso — o job NUNCA fica em erro por falha de IA.
+// Com ia_simulada=true (config), teto diário de IA estourado ou campo
+// antes_depois perdido em duas origens, vai direto à 3ª. Qualquer sucesso de
+// análise real grava origem "ia"; a simulada é sempre o último recurso —
+// o job NUNCA fica em erro por falha de IA.
 // A chave ANTHROPIC_API_KEY não é gravada em arquivo, migração, log ou front.
 //
 // Texto do manuscrito: lido com $documents.toMarkdown (servidor) e limitado
-// a 200.000 caracteres por obra, cortando preferencialmente em limite de
-// capítulo (cabeçalho Markdown do documento convertido). Nunca se envia o
-// arquivo inteiro sem limite.
+// a config raio_x_limite_caracteres (semeado com 60000; editável no painel),
+// cortando preferencialmente em limite de capítulo (cabeçalho Markdown do
+// documento convertido). Nunca se envia o arquivo inteiro sem limite. O
+// resultado grava caracteres_analisados, modelo, tokens_in e tokens_out no
+// registro raio_x — e CADA análise cria um registro NOVO (nunca sobrescreve).
+//
+// antes_depois: o modelo devolve {antes, depois, motivo}; o servidor confere
+// que "antes" consta LITERALMENTE no trecho enviado (indexOf) e descarta o
+// campo inteiro se não constar — o autor nunca vê texto inventado como se
+// fosse seu.
 //
 // LOGS: apenas ids, estados, origem e CONTAGEM DE TOKENS. PROIBIDO registrar
 // trecho do manuscrito, o prompt enviado, a chave ou o conteúdo do resultado.
@@ -37,18 +45,29 @@
 
 cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   var JOBS_MAX_TENTATIVAS = 3
-  var LIMITE_CARACTERES_TEXTO = 200000
+  // Limite de caracteres analisados: vem da coleção config
+  // (raio_x_limite_caracteres, semeado com 60000). Só é usado como teto de
+  // segurança se a config não existir — nunca um segundo limite fixo.
+  var LIMITE_CARACTERES_PADRAO = 60000
   var MODELO_ANTHROPIC = 'claude-sonnet-5-5'
 
   var PROMPT_SISTEMA =
-    'Você é um editor sênior da APO Editora, casa brasileira de publicação para autores independentes. ' +
+    'Você é um editor sênior da APO Editora, casa brasileira de publicação para autores independentes, ' +
+    'com décadas de experiência lendo manuscritos de ficção e não ficção em português. ' +
     'Faça a pré-avaliação editorial (Raio-X) do manuscrito fornecido. Regras: ' +
-    'escreva em português do Brasil, com tom de editor; baseie-se EXCLUSIVAMENTE no texto recebido — ' +
+    'escreva em português do Brasil, com tom de editor experiente, direto e acolhedor — elogie o que ' +
+    'realmente funciona, citando elementos CONCRETOS do texto (uma cena, um personagem, uma escolha de ' +
+    'palavra, um ritmo de diálogo), sem frases genéricas nem elogios vazios ("bom texto", "personagens ' +
+    'cativantes" sem evidência); baseie-se EXCLUSIVAMENTE no texto recebido — ' +
     'não invente temas, personagens, enredos ou citações que não estejam nele; ' +
     'se o texto estiver truncado, analise apenas a parte enviada e não afirme que leu o restante. ' +
     'Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, neste formato exato: ' +
     '{"resumo": "2 a 4 frases sobre o texto", "nota": número de 0 a 10 de prontidão editorial, ' +
-    '"pontos_fortes": [exatamente 3 itens curtos], "ajustes": [exatamente 3 itens curtos]}'
+    '"pontos_fortes": [exatamente 3 itens curtos, cada um citando um elemento concreto do texto], ' +
+    '"ajustes": [exatamente 3 itens curtos], "antes_depois": {"antes": "um parágrafo copiado ' +
+    'LITERALMENTE do texto enviado (idêntico, caractere por caractere — não resuma nem parafraseie)", ' +
+    '"depois": "sua reescrita desse parágrafo preservando a voz e as escolhas do autor", ' +
+    '"motivo": "explicação da mudança em no máximo 2 frases"}}'
 
   // Etapas por tipo de job (máquina de estados, na ordem).
   function etapasDoTipo(tipo) {
@@ -172,7 +191,11 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // último manuscrito da obra). Nunca devolve erro que quebre o job: devolve
   // {texto, truncado, erro}.
   function carregarTexto(app, job, obraId) {
-    var info = { texto: '', truncado: false, erro: '' }
+    var info = { texto: '', truncado: false, erro: '', limite: LIMITE_CARACTERES_PADRAO }
+    // Limite de caracteres analisados vem da coleção config (editável no
+    // painel). Valor inválido/ausente ⇒ 60000 (o mesmo valor semeado).
+    var cfgLim = parseInt(configValor(app, 'raio_x_limite_caracteres', ''), 10)
+    if (!isNaN(cfgLim) && cfgLim > 0) info.limite = cfgLim
     var arquivoRec = null
     var arquivoId = ''
     try {
@@ -202,8 +225,8 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     try {
       var conv = $documents.toMarkdown({ record: arquivoRec, field: 'arquivo' })
       var md = String(conv && conv.markdown ? conv.markdown : '')
-      if (md.length > LIMITE_CARACTERES_TEXTO) {
-        md = cortarPorCapitulo(md, LIMITE_CARACTERES_TEXTO)
+      if (md.length > info.limite) {
+        md = cortarPorCapitulo(md, info.limite)
         info.truncado = true
       }
       info.texto = md
@@ -251,10 +274,27 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         nota: nota,
         pontos_fortes: pf,
         ajustes: aj,
+        // antes_depois é validado DEPOIS, contra o trecho analisado
+        // (função validarAntesDepois) — aqui só transporta o bruto.
+        antes_depois_bruto: obj.antes_depois || null,
       }
     } catch (_) {
       return null
     }
+  }
+
+  // Valida o campo antes_depois: "antes" precisa constar LITERALMENTE no
+  // trecho analisado (comparação direta, sem normalizar). Sem "antes" no
+  // texto, o campo inteiro é descartado — o autor nunca vê como "dele" um
+  // trecho que não escreveu.
+  function validarAntesDepois(bruto, trechoAnalisado) {
+    if (!bruto || typeof bruto !== 'object') return null
+    var antes = typeof bruto.antes === 'string' ? bruto.antes : ''
+    var depois = typeof bruto.depois === 'string' ? bruto.depois : ''
+    var motivo = typeof bruto.motivo === 'string' ? bruto.motivo : ''
+    if (!antes || !depois || !motivo) return null
+    if (trechoAnalisado.indexOf(antes) === -1) return null // descarta o campo
+    return { antes: antes, depois: depois, motivo: motivo.slice(0, 500) }
   }
 
   // ---------------------------------------------------------------------------
@@ -390,13 +430,18 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   }
 
   function gastoDiarioPermitido(app) {
-    // Teto da coleção config. A tarefa cita gasto_max_diario_ia em CENTAVOS
-    // (ex. "2000" = R$ 20,00); o banco de teste tem gasto_maximo_diario_ia em
-    // REAIS ("10.00"). Lê os dois; usa o menor teto definido.
+    // Teto da coleção config. Prioridade: ia_teto_diario_usd (DÓLARES, semead
+    // com 5 na migração 0022 — US$ 5/dia). Por compatibilidade, ainda lê
+    // gasto_max_diario_ia (reais) e gasto_max_diario_ia (centavos) e usa o
+    // MENOR teto definido — nunca um teto maior que o pedido.
+    var tetoUsd = parseFloat(configValor(app, 'ia_teto_diario_usd', ''))
+    var limiteCentavos = 0
+    if (!isNaN(tetoUsd) && tetoUsd > 0) limiteCentavos = Math.round(tetoUsd * 100)
     var tetoCentavos = parseInt(configValor(app, 'gasto_max_diario_ia', ''), 10)
     var limiteReais = parseFloat(configValor(app, 'gasto_maximo_diario_ia', '0'))
-    var limiteCentavos = 0
-    if (!isNaN(tetoCentavos) && tetoCentavos > 0) limiteCentavos = tetoCentavos
+    if (!isNaN(tetoCentavos) && tetoCentavos > 0) {
+      if (limiteCentavos === 0 || tetoCentavos < limiteCentavos) limiteCentavos = tetoCentavos
+    }
     if (!isNaN(limiteReais) && limiteReais > 0) {
       var emCentavos = Math.round(limiteReais * 100)
       if (limiteCentavos === 0 || emCentavos < limiteCentavos) limiteCentavos = emCentavos
@@ -434,29 +479,24 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // Gravação do resultado
   // ---------------------------------------------------------------------------
 
-  // Grava (ou atualiza) o registro raio_x da obra, no formato exigido.
-  // Reaproveita um registro falhou/gerando anterior da mesma obra (qualquer
-  // origem) — nunca sobrescreve um registro 'pronto'.
-  function gravarRaioX(app, job, obra, resultado, origem) {
-    var existentes = app.findRecordsByFilter(
-      'raio_x',
-      "obra = '" + obra.id + "' && status != 'pronto'",
-      '-created',
-      1,
-      0,
-    )
-    var rx = null
-    if (existentes.length > 0) {
-      rx = existentes[0]
-    }
-    if (!rx) {
-      rx = new Record(app.findCollectionByNameOrId('raio_x'))
-      rx.set('obra', obra.id)
-      rx.set('versao', 'v1')
-    }
+  // Grava o registro raio_x da análise. CADA análise cria um registro NOVO
+  // (nunca sobrescreve — histórico completo por análise, gratuita ou paga).
+  // Grava telemetria: origem, modelo, tokens_in, tokens_out e
+  // caracteres_analisados (o contador diário de gasto segue na config).
+  function gravarRaioX(app, job, obra, resultado, origem, telemetria) {
+    var t = telemetria || {}
+    var rx = new Record(app.findCollectionByNameOrId('raio_x'))
+    rx.set('obra', obra.id)
+    rx.set('versao', 'v1')
     rx.set('origem', origem === 'ia' ? 'ia' : 'simulado')
     rx.set('resultado', JSON.stringify(resultado))
     rx.set('status', 'pronto')
+    try {
+      rx.set('modelo', String(t.modelo || (origem === 'ia' ? MODELO_ANTHROPIC : 'simulado')))
+      rx.set('tokens_in', Math.max(0, Math.round(Number(t.tokensIn || 0))))
+      rx.set('tokens_out', Math.max(0, Math.round(Number(t.tokensOut || 0))))
+      rx.set('caracteres_analisados', Math.max(0, Math.round(Number(t.caracteres || 0))))
+    } catch (_) {}
     app.save(rx)
     return rx
   }
@@ -518,7 +558,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       // Atalho: modo simulado ligado na config ⇒ direto ao simulado.
       if (modoSimulado(app)) {
         var resSim = resultadoSimulado(app, alvo2)
-        gravarRaioX(app, job, alvo2, resSim, 'simulado')
+        gravarRaioX(app, job, alvo2, resSim, 'simulado', { modelo: 'simulado', caracteres: 0 })
         logAcao(
           app,
           null,
@@ -558,12 +598,19 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         )
         var gasto = gastoDiarioPermitido(app)
         if (!gasto.permitido) {
+          // Teto diário atingido: cai para a análise SIMULADA em vez de falhar.
           logAcao(
             app,
             null,
             'raio_x_teto_diario',
             'aviso',
-            'job=' + job.id + ' obra=' + obraId + ' motivo=' + gasto.motivo,
+            'job=' +
+              job.id +
+              ' obra=' +
+              obraId +
+              ' motivo=' +
+              gasto.motivo +
+              ' acao=fallback_simulado',
           )
         } else {
           // 1ª origem: Anthropic direto.
@@ -610,7 +657,21 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       }
 
       if (tentativa && tentativa.ok) {
-        gravarRaioX(app, job, alvo2, tentativa.resultado, 'ia')
+        // antes_depois: "antes" precisa existir literalmente no trecho enviado.
+        var adValido = validarAntesDepois(tentativa.resultado.antes_depois_bruto, textoInfo.texto)
+        var resultadoFinal = {
+          resumo: tentativa.resultado.resumo,
+          nota: tentativa.resultado.nota,
+          pontos_fortes: tentativa.resultado.pontos_fortes,
+          ajustes: tentativa.resultado.ajustes,
+        }
+        if (adValido) resultadoFinal.antes_depois = adValido
+        gravarRaioX(app, job, alvo2, resultadoFinal, 'ia', {
+          modelo: MODELO_ANTHROPIC,
+          tokensIn: tentativa.tokensIn,
+          tokensOut: tentativa.tokensOut,
+          caracteres: textoInfo.texto.length,
+        })
         logAcao(
           app,
           null,
@@ -623,13 +684,20 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
             ' origem=ia tokens_in=' +
             tentativa.tokensIn +
             ' tokens_out=' +
-            tentativa.tokensOut,
+            tentativa.tokensOut +
+            ' caracteres=' +
+            textoInfo.texto.length +
+            ' antes_depois=' +
+            (adValido ? 'ok' : 'descartado'),
         )
       } else {
         // 3ª origem (último recurso): simulado. O job NUNCA quebra por falha de IA.
         var motivo = tentativa ? tentativa.motivo : textoInfo.erro || 'sem_texto'
         var resSim2 = resultadoSimulado(app, alvo2)
-        gravarRaioX(app, job, alvo2, resSim2, 'simulado')
+        gravarRaioX(app, job, alvo2, resSim2, 'simulado', {
+          modelo: 'simulado',
+          caracteres: textoInfo.texto ? textoInfo.texto.length : 0,
+        })
         logAcao(
           app,
           null,

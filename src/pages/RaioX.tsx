@@ -62,7 +62,9 @@ interface ResultadoRaioX {
 }
 
 export default function RaioX() {
-  const [passo, setPasso] = useState<Passo>(pb.authStore.isValid && pb.authStore.record?.verified ? 2 : 1)
+  const [passo, setPasso] = useState<Passo>(
+    pb.authStore.isValid && pb.authStore.record?.verified ? 2 : 1,
+  )
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
@@ -153,7 +155,9 @@ export default function RaioX() {
   async function reenviar() {
     setErro('')
     try {
-      await pb.collection('users').requestVerification((pb.authStore.record?.email as string) || email)
+      await pb
+        .collection('users')
+        .requestVerification((pb.authStore.record?.email as string) || email)
     } catch (err) {
       setErro(getErrorMessage(err))
     }
@@ -254,8 +258,8 @@ export default function RaioX() {
           <div className="mt-8 rounded-lg border border-border bg-card p-6">
             <h2 className="font-display text-2xl">Confirme o seu e-mail</h2>
             <p className="mt-2 font-serif text-lg text-foreground/80">
-              Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X gratuito só
-              é liberado com e-mail confirmado.
+              Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X
+              gratuito só é liberado com e-mail confirmado.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <button
@@ -266,7 +270,11 @@ export default function RaioX() {
               >
                 {enviando ? 'Verificando…' : 'Já confirmei'}
               </button>
-              <button type="button" onClick={reenviar} className="font-sans text-sm text-primary underline">
+              <button
+                type="button"
+                onClick={reenviar}
+                className="font-sans text-sm text-primary underline"
+              >
                 Reenviar o e-mail
               </button>
             </div>
@@ -467,19 +475,27 @@ export default function RaioX() {
                 )}
                 {resultado.antes_depois?.antes && resultado.antes_depois?.depois && (
                   <div>
-                    <h3 className="font-display text-lg">Um parágrafo seu, com um ajuste de editor</h3>
+                    <h3 className="font-display text-lg">
+                      Um parágrafo seu, com um ajuste de editor
+                    </h3>
                     <div className="mt-2 grid gap-3 md:grid-cols-2">
                       <div className="rounded-md border border-border bg-background p-4">
-                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">Antes</p>
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Antes
+                        </p>
                         <p className="mt-1 font-serif">{resultado.antes_depois.antes}</p>
                       </div>
                       <div className="rounded-md border border-primary/40 bg-background p-4">
-                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">Depois</p>
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">
+                          Depois
+                        </p>
                         <p className="mt-1 font-serif">{resultado.antes_depois.depois}</p>
                       </div>
                     </div>
                     {resultado.antes_depois.motivo && (
-                      <p className="mt-2 font-serif text-sm text-foreground/80">{resultado.antes_depois.motivo}</p>
+                      <p className="mt-2 font-serif text-sm text-foreground/80">
+                        {resultado.antes_depois.motivo}
+                      </p>
                     )}
                   </div>
                 )}

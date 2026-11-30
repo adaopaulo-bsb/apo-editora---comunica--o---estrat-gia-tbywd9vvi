@@ -4,6 +4,13 @@
 // automaticamente um job raio_x pendente para a obra. O processamento em
 // etapas é do cron apoJobsProcessar (jobs_processor.js).
 //
+// Limite de Raio-X gratuitos: config raio_x_gratuitos_por_conta (semeado com
+// 2, editável no painel). Aplicado AQUI, no servidor, na criação do job:
+// conta os registros raio_x anteriores das obras do autor (autor_id no
+// usuário dono da obra; reserva: obra.autor.usuario). Ao tentar exceder o
+// limite, o job NÃO é criado e a auditoria registra a recusa — o create do
+// arquivo em si não é desfeito (o upload permanece válido).
+//
 // Idempotente: se já existe job raio_x pendente/executando para a mesma
 // obra, não duplica (o arquivo novo só é logado como não vinculado).
 //
@@ -12,6 +19,20 @@
 //
 
 onRecordAfterCreateSuccess(function (e) {
+  // Mensagem EXATA da recusa (pedido do usuário, com o número no meio).
+  function mensagemLimite(limite) {
+    return 'Você já usou seus ' + limite + ' Raio-X gratuitos. Para continuar, fale com um editor.'
+  }
+  // Lê um valor da coleção config (chave/valor). Ausente/erro ⇒ padrao.
+  function configValor(app, chave, padrao) {
+    try {
+      var cfg = app.findFirstRecordByFilter('config', "chave = '" + chave + "'")
+      var v = String(cfg.getString('valor') || '')
+      return v === '' ? padrao : v
+    } catch (_) {
+      return padrao
+    }
+  }
   // Log padrão do projeto: só ids, ação e resultado. PROIBIDO registrar
   // conteúdo de manuscrito ou texto extraído.
   function logAcao(app, usuarioId, acao, resultado, detalhe) {
@@ -47,6 +68,13 @@ onRecordAfterCreateSuccess(function (e) {
 
     if (tipo === 'manuscrito') {
       var obraId = e.record.getString('obra')
+      // Autor da conta: dono da obra (obras.autor_id ⇒ users.id). Sem obra,
+      // não há a quem imputar o limite — segue sem job.
+      var autorId = ''
+      try {
+        var obra = e.app.findRecordById('obras', obraId)
+        autorId = obra.getString('autor_id') || ''
+      } catch (_) {}
 
       if (!obraId) {
         logAcao(e.app, null, 'raio_x_job_gatilho', 'erro', 'arquivo sem obra; job não criado')
@@ -71,20 +99,60 @@ onRecordAfterCreateSuccess(function (e) {
             'job raio_x já em aberto; não duplicado job=' + abertos[0].id + ' obra=' + obraId,
           )
         } else {
-          var job = new Record(e.app.findCollectionByNameOrId('jobs'))
-          job.set('obra', obraId)
-          job.set('tipo', 'raio_x')
-          job.set('estado', 'pendente')
-          job.set('tentativas', 0)
-          job.set('etapa_indice', 0)
-          e.app.save(job)
-          logAcao(
-            e.app,
-            null,
-            'raio_x_job_criado',
-            'ok',
-            'job=' + job.id + ' obra=' + obraId + ' arquivo=' + e.record.id,
-          )
+          // Limite de Raio-X gratuitos por conta (config, editável). Conta
+          // quantas análises (registros raio_x) o autor JÁ tem; se já atingiu
+          // o limite, o job não é criado — o usuário recebe o aviso no app
+          // (o RaioX.tsx consulta config raio_x_gratuitos_por_conta e o
+          // próprio histórico) e a auditoria registra a recusa.
+          var limite = 2
+          try {
+            var cfgLim = parseInt(configValor(e.app, 'raio_x_gratuitos_por_conta', ''), 10)
+            if (!isNaN(cfgLim) && cfgLim >= 0) limite = cfgLim
+          } catch (_) {}
+          var usadas = 0
+          try {
+            var rx = e.app.findRecordsByFilter(
+              'raio_x',
+              "autor = '" + autorId + "'",
+              '-created',
+              500,
+              0,
+            )
+            usadas = rx.length
+          } catch (_) {}
+          if (usadas >= limite) {
+            logAcao(
+              e.app,
+              autorId,
+              'raio_x_limite_gratuito',
+              'recusado',
+              'autor=' +
+                autorId +
+                ' usadas=' +
+                usadas +
+                ' limite=' +
+                limite +
+                ' arquivo=' +
+                e.record.id +
+                ' — ' +
+                mensagemLimite(limite),
+            )
+          } else {
+            var job = new Record(e.app.findCollectionByNameOrId('jobs'))
+            job.set('obra', obraId)
+            job.set('tipo', 'raio_x')
+            job.set('estado', 'pendente')
+            job.set('tentativas', 0)
+            job.set('etapa_indice', 0)
+            e.app.save(job)
+            logAcao(
+              e.app,
+              autorId,
+              'raio_x_job_criado',
+              'ok',
+              'job=' + job.id + ' obra=' + obraId + ' arquivo=' + e.record.id,
+            )
+          }
         }
       }
     }
