@@ -77,8 +77,10 @@ export default function Orcamento({ children }: { children: ReactNode }) {
         <DialogHeader>
           <DialogTitle className="font-display text-3xl font-extrabold">Orçamento</DialogTitle>
           <DialogDescription className="font-serif text-base text-muted-foreground">
-            Faixas de referência por serviço. O valor firme é definido depois do Parecer, que é
-            descontado se você contratar a preparação do texto ou o projeto gráfico em até 15 dias.
+            Faixas de referência por serviço. O valor final é definido depois do Parecer. Se você
+            contratar todas as fases de editoração (preparação do texto, projeto gráfico e
+            publicação), o valor do Parecer é descontado do total. A impressão fica de fora desse
+            desconto.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-6">
