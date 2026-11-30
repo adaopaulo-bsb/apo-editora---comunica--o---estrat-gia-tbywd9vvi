@@ -43,7 +43,7 @@ function Campo({
 
 // Limite do Raio-X gratuito: só o início do manuscrito é analisado.
 // O mesmo valor é aplicado no backend (config), que é quem de fato corta o texto.
-const LIMITE_CARACTERES = 70000
+const LIMITE_CARACTERES = 60000
 const LIMITE_TEXTO = LIMITE_CARACTERES.toLocaleString('pt-BR')
 
 interface AntesDepois {
@@ -329,7 +329,7 @@ export default function RaioX() {
           <form onSubmit={enviar} className="mt-8 space-y-5">
             <Campo
               rotulo="Manuscrito"
-              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 35 páginas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
+              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 30 páginas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
             >
               <input
                 className={campo}
@@ -428,7 +428,7 @@ export default function RaioX() {
                 )}
                 <p className="font-sans text-xs text-muted-foreground">
                   Este diagnóstico é automático e prévio, feito sobre os primeiros {LIMITE_TEXTO}{' '}
-                  caracteres do manuscrito (cerca de 35 páginas). O parecer de um editor da APO lê a
+                  caracteres do manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a
                   obra inteira e é a etapa seguinte.
                 </p>
               </div>

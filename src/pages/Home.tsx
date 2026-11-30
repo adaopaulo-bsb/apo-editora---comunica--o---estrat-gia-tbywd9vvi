@@ -6,7 +6,7 @@ import FalarComEditor from '@/components/FalarComEditor'
 const etapas = [
   [
     'Raio-X da obra',
-    'Diagnóstico automático prévio dos primeiros 70 mil caracteres (cerca de 35 páginas), com nota de prontidão, pontos fortes, ajustes e um exemplo de antes e depois.',
+    'Diagnóstico automático prévio dos primeiros 60 mil caracteres (cerca de 30 páginas), com nota de prontidão, pontos fortes, ajustes e um exemplo de antes e depois.',
     'Gratuito',
   ],
   [
