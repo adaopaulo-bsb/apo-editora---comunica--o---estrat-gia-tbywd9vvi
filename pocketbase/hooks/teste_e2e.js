@@ -16,12 +16,21 @@
 // manuscritos, limpeza) permanecem no arquivo para uso futuro — religar =
 // descomentar o cronAdd e redeployar.
 //
-// cronAdd('apoTesteE2E', '*/1 * * * *', function () {
-//   // 'semear' = rodar o teste | 'limpar' = disparar a limpeza | 'reiniciar' =
-//   // voltar ao estado manuscrito1 (re-rodar o Teste 1; mudar aqui e redeployar)
-//   // Qualquer outro valor = neutro (a máquina de estados segue do ponto atual).
-//   var TESTE_E2E_COMANDO = 'seguir'
-function corpoCronApoTesteE2E() {
+cronAdd('apoTesteE2E', '*/1 * * * *', function () {
+  // 'semear' = rodar o teste | 'limpar' = disparar a limpeza | 'reiniciar' =
+  // voltar ao estado manuscrito1 (re-rodar o Teste 1 com a chave funcionando).
+  // O comando vem da config (teste_e2e_comando); padrão do deploy: 'reiniciar'.
+  // Após o reset do Teste 1 o próprio teste grava 'seguir' na config, e a
+  // máquina de estados segue sozinha até o Teste 2 e pronto_para_limpar.
+  function comandoAtual() {
+    try {
+      var cfg = $app.findFirstRecordByFilter('config', "chave = 'teste_e2e_comando'")
+      var v = String(cfg.getString('valor') || '')
+      if (v) return v
+    } catch (_) {}
+    return ''
+  }
+  var TESTE_E2E_COMANDO = comandoAtual() || 'reiniciar'
   var EMAIL = 'teste.e2e.raiox@apo.exemplo'
   var TITULO = 'O Relógio da Praça'
   var TITULO_OBRA = TITULO + ' (teste E2E)'
@@ -587,6 +596,7 @@ function corpoCronApoTesteE2E() {
       'teste_e2e_fmt_pdf',
     ]
     for (var c = 0; c < chaves.length; c++) apagarConfig(app, chaves[c])
+    apagarConfig(app, 'teste_e2e_comando')
     gravarConfig(app, 'teste_e2e', 'fim')
     logConsole('limpeza concluida ' + JSON.stringify(cont))
   }
@@ -608,6 +618,7 @@ function corpoCronApoTesteE2E() {
       if (
         estado === 'pronto_para_limpar' ||
         estado === 'aguardando_rx2' ||
+        estado === 'manuscrito2' ||
         estado === 'semear' ||
         estado === 'formato' ||
         estado === 'manuscrito1'
@@ -626,6 +637,7 @@ function corpoCronApoTesteE2E() {
         }
         if (etapaManuscrito($app, 1)) {
           gravarConfig($app, 'teste_e2e', 'aguardando_rx1')
+          gravarConfig($app, 'teste_e2e_comando', 'seguir')
           logConsole('reiniciado: manuscrito 1 recriado, aguardando raio_x')
         } else {
           logConsole('reiniciar: falha ao recriar manuscrito 1')
@@ -671,8 +683,9 @@ function corpoCronApoTesteE2E() {
   } catch (err) {
     logConsole('erro_no_cron ' + resumoErro(err))
   }
-}
-// corpoCronApoTesteE2E — fim (função preservada; cron desativado, ver topo).
+})
+// fim do callback do cron 'apoTesteE2E' (REATIVADO; comando via config
+// teste_e2e_comando; após a validação final o arquivo é removido do projeto).
 
 // Rota temporária de leitura do estado do teste (só ambiente de teste). Devolve
 // resultados do teste (dados fictícios) e contagens das coleções para conferência
