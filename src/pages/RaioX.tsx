@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
+import FalarComEditor from '@/components/FalarComEditor'
 
 type Passo = 1 | 2 | 3 | 4
 
@@ -90,7 +91,44 @@ export default function RaioX() {
   const [resultado, setResultado] = useState<ResultadoRaioX | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
-  useEffect(() => () => window.clearInterval(timer.current), [])
+  // Limite de Raio-X gratuitos por conta (a regra de verdade está no backend;
+  // aqui só avisamos antes, para ninguém enviar e ficar sem resposta).
+  const [limite, setLimite] = useState(2)
+  const [usados, setUsados] = useState(0)
+  const [demorou, setDemorou] = useState(false)
+  const espera = useRef<number | undefined>(undefined)
+  const limiteAtingido = usados >= limite
+
+  useEffect(() => {
+    if (passo !== 2 && passo !== 3) return
+    let ativo = true
+    void (async () => {
+      try {
+        const c = await pb.collection('config').getFirstListItem('chave = "raio_x_gratuitos_por_conta"')
+        const n = parseInt(String(c.valor), 10)
+        if (ativo && !Number.isNaN(n) && n >= 0) setLimite(n)
+      } catch {
+        /* mantém o padrão */
+      }
+      try {
+        const r = await pb.collection('raio_x').getList(1, 1)
+        if (ativo) setUsados(r.totalItems)
+      } catch {
+        /* sem leitura: o backend continua barrando */
+      }
+    })()
+    return () => {
+      ativo = false
+    }
+  }, [passo])
+
+  useEffect(
+    () => () => {
+      window.clearInterval(timer.current)
+      window.clearTimeout(espera.current)
+    },
+    [],
+  )
 
   async function garantirAutor(nomeCompleto: string): Promise<string> {
     const uid = pb.authStore.record?.id as string
@@ -177,12 +215,14 @@ export default function RaioX() {
           .getFirstListItem(`obra = "${id}"`, { sort: '-created' })
         setResultado((r.resultado as ResultadoRaioX) ?? {})
         window.clearInterval(timer.current)
+        window.clearTimeout(espera.current)
       } catch {
         /* ainda em análise */
       }
     }
     void buscar()
     timer.current = window.setInterval(buscar, 6000)
+    espera.current = window.setTimeout(() => setDemorou(true), 5 * 60 * 1000)
   }
 
   async function enviar(e: FormEvent) {
@@ -329,7 +369,21 @@ export default function RaioX() {
           </form>
         )}
 
-        {passo === 2 && (
+        {(passo === 2 || passo === 3) && limiteAtingido && (
+          <div className="mt-8 rounded-lg border border-border bg-card p-6">
+            <h2 className="font-display text-2xl">Você já usou seus {limite} Raio-X gratuitos</h2>
+            <p className="mt-2 font-serif text-lg text-foreground/80">
+              Para continuar, fale com um editor da APO: ele indica o melhor próximo passo para a sua obra.
+            </p>
+            <FalarComEditor>
+              <button type="button" className="mt-5 rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground">
+                Falar com um editor
+              </button>
+            </FalarComEditor>
+          </div>
+        )}
+
+        {passo === 2 && !limiteAtingido && (
           <form onSubmit={obra} className="mt-8 space-y-5">
             <Campo rotulo="Título da obra (provisório, se for o caso)">
               <input
@@ -390,7 +444,7 @@ export default function RaioX() {
           </form>
         )}
 
-        {passo === 3 && (
+        {passo === 3 && !limiteAtingido && (
           <form onSubmit={enviar} className="mt-8 space-y-5">
             <Campo
               rotulo="Manuscrito"
@@ -440,6 +494,19 @@ export default function RaioX() {
                   O Raio-X está sendo preparado. Esta página se atualiza sozinha quando ele ficar
                   pronto.
                 </p>
+                {demorou && (
+                  <div className="mt-4">
+                    <p className="font-serif text-base text-foreground/80">
+                      A análise está demorando mais que o normal. Se não aparecer em alguns minutos,
+                      fale com um editor.
+                    </p>
+                    <FalarComEditor>
+                      <button type="button" className="mt-3 font-sans text-sm text-primary underline">
+                        Falar com um editor
+                      </button>
+                    </FalarComEditor>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-5 rounded-lg border border-border bg-card p-6">
