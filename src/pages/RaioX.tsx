@@ -104,7 +104,9 @@ export default function RaioX() {
     let ativo = true
     void (async () => {
       try {
-        const c = await pb.collection('config').getFirstListItem('chave = "raio_x_gratuitos_por_conta"')
+        const c = await pb
+          .collection('config')
+          .getFirstListItem('chave = "raio_x_gratuitos_por_conta"')
         const n = parseInt(String(c.valor), 10)
         if (ativo && !Number.isNaN(n) && n >= 0) setLimite(n)
       } catch {
@@ -373,10 +375,14 @@ export default function RaioX() {
           <div className="mt-8 rounded-lg border border-border bg-card p-6">
             <h2 className="font-display text-2xl">Você já usou seus {limite} Raio-X gratuitos</h2>
             <p className="mt-2 font-serif text-lg text-foreground/80">
-              Para continuar, fale com um editor da APO: ele indica o melhor próximo passo para a sua obra.
+              Para continuar, fale com um editor da APO: ele indica o melhor próximo passo para a
+              sua obra.
             </p>
             <FalarComEditor>
-              <button type="button" className="mt-5 rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground">
+              <button
+                type="button"
+                className="mt-5 rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground"
+              >
                 Falar com um editor
               </button>
             </FalarComEditor>
@@ -501,7 +507,10 @@ export default function RaioX() {
                       fale com um editor.
                     </p>
                     <FalarComEditor>
-                      <button type="button" className="mt-3 font-sans text-sm text-primary underline">
+                      <button
+                        type="button"
+                        className="mt-3 font-sans text-sm text-primary underline"
+                      >
                         Falar com um editor
                       </button>
                     </FalarComEditor>
