@@ -93,15 +93,21 @@ function RaioXBloco({ rx }: { rx: RaioXRegistro }) {
       {r.antes_depois?.antes && r.antes_depois?.depois && (
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-md border border-border bg-card p-3">
-            <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">Antes</p>
+            <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Antes
+            </p>
             <p className="mt-1 font-serif">{r.antes_depois.antes}</p>
           </div>
           <div className="rounded-md border border-primary/40 bg-card p-3">
-            <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">Depois</p>
+            <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">
+              Depois
+            </p>
             <p className="mt-1 font-serif">{r.antes_depois.depois}</p>
           </div>
           {r.antes_depois.motivo && (
-            <p className="font-serif text-sm text-foreground/80 md:col-span-2">{r.antes_depois.motivo}</p>
+            <p className="font-serif text-sm text-foreground/80 md:col-span-2">
+              {r.antes_depois.motivo}
+            </p>
           )}
         </div>
       )}
@@ -175,8 +181,12 @@ export default function MinhaArea() {
       <div className="mx-auto max-w-3xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-sans text-xs font-semibold uppercase tracking-widest text-terracota">Minha área</p>
-            <h1 className="mt-2 font-display text-3xl md:text-4xl">{nome ? `Olá, ${nome}` : 'Minhas obras'}</h1>
+            <p className="font-sans text-xs font-semibold uppercase tracking-widest text-terracota">
+              Minha área
+            </p>
+            <h1 className="mt-2 font-display text-3xl md:text-4xl">
+              {nome ? `Olá, ${nome}` : 'Minhas obras'}
+            </h1>
           </div>
           <button type="button" onClick={sair} className="font-sans text-sm text-primary underline">
             Sair
@@ -184,7 +194,10 @@ export default function MinhaArea() {
         </div>
 
         {erro && (
-          <p role="alert" className="mt-6 rounded-md border border-terracota/40 bg-card px-4 py-3 font-sans text-sm text-terracota">
+          <p
+            role="alert"
+            className="mt-6 rounded-md border border-terracota/40 bg-card px-4 py-3 font-sans text-sm text-terracota"
+          >
             {erro}
           </p>
         )}
@@ -233,14 +246,17 @@ export default function MinhaArea() {
                     {aberto === o.id && <RaioXBloco rx={ultimo} />}
                   </>
                 ) : (
-                  <p className="mt-3 font-serif text-base text-foreground/80">O Raio-X desta obra ainda está sendo preparado.</p>
+                  <p className="mt-3 font-serif text-base text-foreground/80">
+                    O Raio-X desta obra ainda está sendo preparado.
+                  </p>
                 )}
 
                 {pedidosObra.length > 0 && (
                   <ul className="mt-3 font-sans text-sm text-foreground/80">
                     {pedidosObra.map((p) => (
                       <li key={p.id}>
-                        Pedido de {data(p.created)}: {ESTADOS_PEDIDO[p.estado ?? ''] ?? 'Em análise'}
+                        Pedido de {data(p.created)}:{' '}
+                        {ESTADOS_PEDIDO[p.estado ?? ''] ?? 'Em análise'}
                       </li>
                     ))}
                   </ul>
