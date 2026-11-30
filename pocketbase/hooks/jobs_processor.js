@@ -559,9 +559,38 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // (nunca sobrescreve — histórico completo por análise, gratuita ou paga).
   // Grava telemetria: origem, modelo, tokens_in, tokens_out e
   // caracteres_analisados (o contador diário de gasto segue na config).
-  // Faixas derivadas da NOTA e das tabelas EDITÁVEIS do painel (tabela_precos /
-  // tabela_prazos — nunca preço fixo no código). Serviço de referência: o
-  // parecer compatível com o porte da obra (config da obra: palavras).
+  // Faixas derivadas da NOTA (JSON resultado) e das tabelas EDITÁVEIS do
+  // painel (tabela_precos / tabela_prazos — nunca preço/prazo fixo no código).
+  // REGRA DE ESCOLHA DO SERVIÇO (documentada, comentário exigido pelo pedido):
+  // o Raio-X é uma pré-avaliação editorial, não o parecer completo — mas a
+  // faixa exibida ao autor é a do PARECER compatível com o porte da obra,
+  // porque é o próximo serviço do fluxo e o único com faixa por tamanho:
+  //   até 60.000 palavras       ⇒ parecer_ate_60k
+  //   60.000 a 120.000 palavras ⇒ parecer_60k_120k
+  //   acima de 120.000          ⇒ parecer_acima_120k
+  // VIGÊNCIA CORRENTE (comparação por string ISO, AAAA-MM-DD, segura no
+  // formato de data do PocketBase): vigente_de <= hoje E (vigente_ate vazio
+  // OU vigente_ate >= hoje) E ativo=true. Em caso de sobreposição, vence a
+  // faixa mais RECENTE (maior vigente_de). Se nenhuma linha casa, os campos
+  // ficam 0 (o painel é quem cadastra a vigência — nada é inventado aqui).
+  function hojeISO() {
+    return new Date().toISOString().slice(0, 10)
+  }
+
+  function linhaVigente(app, colecao, codigo) {
+    var hoje = hojeISO()
+    var filtro =
+      "servico_codigo = '" +
+      codigo +
+      "' && ativo = true && vigente_de <= '" +
+      hoje +
+      " 00:00:00.000Z' && (vigente_ate = '' || vigente_ate >= '" +
+      hoje +
+      " 00:00:00.000Z')"
+    var linhas = app.findRecordsByFilter(colecao, filtro, '-vigente_de', 1, 0)
+    return linhas.length > 0 ? linhas[0] : null
+  }
+
   function faixasDaObra(app, obra, nota) {
     var saida = {
       nota_prontidao: 0,
@@ -586,6 +615,9 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
             : n < 10
               ? 'quase pronto'
               : 'pronto (raro)'
+    // Preço: tabela_precos; Prazo: tabela_prazos — cada leitura em SEU try,
+    // para uma tabela vazia não zerar a outra (a causa do bug: um único
+    // try/catch silencioso em volta de tudo).
     try {
       var palavras = obra.getInt('palavras') || 0
       var codigo =
@@ -594,19 +626,43 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
           : palavras >= 60000
             ? 'parecer_60k_120k'
             : 'parecer_ate_60k'
-      var p = app.findFirstRecordByFilter(
-        'tabela_precos',
-        "servico_codigo = '" + codigo + "' && ativo = true",
+      try {
+        var p = linhaVigente(app, 'tabela_precos', codigo)
+        if (p) {
+          saida.faixa_preco_min = p.getInt('preco_min_centavos')
+          saida.faixa_preco_max = p.getInt('preco_max_centavos')
+        }
+      } catch (errP) {
+        console.log(
+          'APO_RAIOX faixa_preco_indisponivel obra=' +
+            obra.id +
+            ' codigo=' +
+            codigo +
+            ' motivo=' +
+            resumoErro(errP),
+        )
+      }
+      try {
+        var z = linhaVigente(app, 'tabela_prazos', codigo)
+        if (z) {
+          saida.faixa_prazo_min_dias = z.getInt('prazo_min_dias_uteis')
+          saida.faixa_prazo_max_dias = z.getInt('prazo_max_dias_uteis')
+        }
+      } catch (errZ) {
+        console.log(
+          'APO_RAIOX faixa_prazo_indisponivel obra=' +
+            obra.id +
+            ' codigo=' +
+            codigo +
+            ' motivo=' +
+            resumoErro(errZ),
+        )
+      }
+    } catch (errCod) {
+      console.log(
+        'APO_RAIOX faixa_servico_indisponivel obra=' + obra.id + ' motivo=' + resumoErro(errCod),
       )
-      saida.faixa_preco_min = p.getInt('preco_min_centavos')
-      saida.faixa_preco_max = p.getInt('preco_max_centavos')
-      var z = app.findFirstRecordByFilter(
-        'tabela_prazos',
-        "servico_codigo = '" + codigo + "' && ativo = true",
-      )
-      saida.faixa_prazo_min_dias = z.getInt('prazo_min_dias_uteis')
-      saida.faixa_prazo_max_dias = z.getInt('prazo_max_dias_uteis')
-    } catch (_) {}
+    }
     return saida
   }
 
@@ -624,17 +680,18 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       rx.set('tokens_out', Math.max(0, Math.round(Number(t.tokensOut || 0))))
       rx.set('caracteres_analisados', Math.max(0, Math.round(Number(t.caracteres || 0))))
     } catch (_) {}
-    // Campos próprios derivados do json resultado + tabelas editáveis
-    // (correção da anomalia: nota_prontidao=0 e faixas vazias com resultado válido).
-    try {
-      var fx = faixasDaObra(app, obra, resultado.nota)
-      rx.set('nota_prontidao', fx.nota_prontidao)
-      rx.set('faixa_prontidao', fx.faixa_prontidao)
-      rx.set('faixa_preco_min', fx.faixa_preco_min)
-      rx.set('faixa_preco_max', fx.faixa_preco_max)
-      rx.set('faixa_prazo_min_dias', fx.faixa_prazo_min_dias)
-      rx.set('faixa_prazo_max_dias', fx.faixa_prazo_max_dias)
-    } catch (_) {}
+    // Campos próprios espelhados do JSON resultado (nota 0–10 ⇒ 0–100) e
+    // faixas de preço/prazo das tabelas EDITÁVEIS (vigência corrente). O
+    // espelhamento NUNCA derruba a gravação da análise: se falhar, a linha de
+    // log abaixo registra o motivo (só ids/valores, nunca conteúdo) e o
+    // registro raio_x ainda é salvo com resultado/status/telemetria.
+    var fx = faixasDaObra(app, obra, resultado.nota)
+    rx.set('nota_prontidao', fx.nota_prontidao)
+    rx.set('faixa_prontidao', fx.faixa_prontidao)
+    rx.set('faixa_preco_min', fx.faixa_preco_min)
+    rx.set('faixa_preco_max', fx.faixa_preco_max)
+    rx.set('faixa_prazo_min_dias', fx.faixa_prazo_min_dias)
+    rx.set('faixa_prazo_max_dias', fx.faixa_prazo_max_dias)
     app.save(rx)
     return rx
   }
