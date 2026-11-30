@@ -228,14 +228,14 @@ const CartaoEquipe = ({
   return (
     <article className="bg-background p-7">
       {children}
-      <div onMouseLeave={() => setAberto(false)}>
+      <div onPointerLeave={(e) => e.pointerType === 'mouse' && setAberto(false)}>
         <button
           type="button"
           aria-expanded={aberto}
           aria-controls={id}
-          onMouseEnter={() => setAberto(true)}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setAberto(true)}
           onClick={() => setAberto((v) => !v)}
-          className="mt-5 font-sans text-sm font-semibold text-terracota underline-offset-4 hover:underline"
+          className="mt-5 font-sans text-sm font-semibold text-terracota underline-offset-4 [@media(hover:hover)]:hover:underline"
         >
           {aberto ? 'Ocultar trajetória' : 'Ver trajetória completa'}
         </button>
