@@ -282,7 +282,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-12 px-6 pb-10 pt-16">
+      <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-8 px-6 pb-6 pt-12 sm:gap-12 sm:pb-10 sm:pt-16">
         <div className="min-w-0 flex-1 basis-[420px]">
           <Rotulo>Talentos Humanos e IA de Última Geração</Rotulo>
           <h1 className="mt-4 font-display text-4xl sm:text-5xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">
@@ -319,8 +319,8 @@ export default function Home() {
             ))}
           </div>
         </div>
-        <div className="flex h-[17rem] w-full min-w-0 items-center justify-center overflow-hidden sm:h-[26rem] sm:flex-1 sm:basis-[400px]">
-          <div className="relative h-[26rem] w-[30rem] flex-none scale-[0.62] sm:scale-100">
+        <div className="flex h-[15rem] w-full min-w-0 items-center justify-center overflow-hidden sm:h-[26rem] sm:flex-1 sm:basis-[400px]">
+          <div className="relative h-[26rem] w-[34rem] flex-none scale-[0.55] sm:w-[30rem] sm:scale-100">
             {leque.map((l) => (
               <img
                 key={l.capa}
