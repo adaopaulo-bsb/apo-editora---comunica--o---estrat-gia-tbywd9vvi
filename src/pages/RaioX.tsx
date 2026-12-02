@@ -38,7 +38,11 @@ function Campo({
     <label className="block">
       <span className="mb-1.5 block font-pop text-[15px] font-bold text-[#141414]">{rotulo}</span>
       {children}
-      {ajuda && <span className="mt-1.5 block font-pop text-sm leading-snug text-muted-foreground">{ajuda}</span>}
+      {ajuda && (
+        <span className="mt-1.5 block font-pop text-sm leading-snug text-muted-foreground">
+          {ajuda}
+        </span>
+      )}
     </label>
   )
 }
@@ -301,7 +305,9 @@ export default function RaioX() {
 
         {passo === 1 && aguardandoEmail && (
           <div className="mt-8 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
-            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Confirme o seu e-mail</h2>
+            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
+              Confirme o seu e-mail
+            </h2>
             <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
               Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X
               gratuito só é liberado com e-mail confirmado.
@@ -378,7 +384,9 @@ export default function RaioX() {
 
         {(passo === 2 || passo === 3) && limiteAtingido && (
           <div className="mt-8 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
-            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Você já usou seus {limite} Raio-X gratuitos</h2>
+            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
+              Você já usou seus {limite} Raio-X gratuitos
+            </h2>
             <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
               Para continuar, fale com um editor da APO: ele indica o melhor próximo passo para a
               sua obra.
@@ -503,7 +511,9 @@ export default function RaioX() {
           <div className="mt-8" data-obra={obraId}>
             {!resultado ? (
               <div className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
-                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Recebemos a sua obra</h2>
+                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
+                  Recebemos a sua obra
+                </h2>
                 <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
                   O Raio-X está sendo preparado. Esta página se atualiza sozinha quando ele ficar
                   pronto.
@@ -530,16 +540,21 @@ export default function RaioX() {
                 <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
                   Análise prévia
                 </p>
-                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Raio-X de “{titulo}”</h2>
+                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
+                  Raio-X de “{titulo}”
+                </h2>
                 {resultado.nota !== undefined && (
                   <p className="inline-flex items-center gap-3 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
-                    Nota de prontidão: <strong className="text-3xl font-extrabold">{String(resultado.nota)}</strong>
+                    Nota de prontidão:{' '}
+                    <strong className="text-3xl font-extrabold">{String(resultado.nota)}</strong>
                   </p>
                 )}
                 {resultado.resumo && <p className="text-lg leading-relaxed">{resultado.resumo}</p>}
                 {!!resultado.pontos_fortes?.length && (
                   <div>
-                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">Pontos fortes</h3>
+                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">
+                      Pontos fortes
+                    </h3>
                     <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
                       {resultado.pontos_fortes.map((p) => (
                         <li key={p}>{p}</li>
@@ -549,7 +564,9 @@ export default function RaioX() {
                 )}
                 {!!resultado.ajustes?.length && (
                   <div>
-                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">Ajustes sugeridos</h3>
+                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">
+                      Ajustes sugeridos
+                    </h3>
                     <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
                       {resultado.ajustes.map((p) => (
                         <li key={p}>{p}</li>
@@ -567,13 +584,17 @@ export default function RaioX() {
                         <p className="font-pop text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Antes
                         </p>
-                        <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.antes}</p>
+                        <p className="mt-1 text-[17px] leading-relaxed">
+                          {resultado.antes_depois.antes}
+                        </p>
                       </div>
                       <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 shadow-[4px_4px_0_#141414]">
                         <p className="font-pop text-xs font-semibold uppercase tracking-wider text-terracota">
                           Depois
                         </p>
-                        <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.depois}</p>
+                        <p className="mt-1 text-[17px] leading-relaxed">
+                          {resultado.antes_depois.depois}
+                        </p>
                       </div>
                     </div>
                     {resultado.antes_depois.motivo && (
