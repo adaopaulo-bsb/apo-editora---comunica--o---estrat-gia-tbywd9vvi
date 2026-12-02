@@ -4,7 +4,6 @@ import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import Home from './pages/Home'
-import Index from './pages/Index'
 import RaioX from './pages/RaioX'
 import MinhaArea from './pages/MinhaArea'
 import NotFound from './pages/NotFound'
@@ -21,7 +20,6 @@ const App = () => (
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/capacidades" element={<Index />} />
           <Route path="/raio-x" element={<RaioX />} />
           <Route path="/minha-area" element={<MinhaArea />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}

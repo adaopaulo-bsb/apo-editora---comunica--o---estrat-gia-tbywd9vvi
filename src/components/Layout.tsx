@@ -1,4 +1,5 @@
 /* Layout: cabeçalho (estante "Pop do Cerrado") e rodapé do site público da APO Editora */
+import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import Orcamento from '@/components/Orcamento'
 
@@ -57,10 +58,34 @@ const classeLombada =
 const classeRotulo =
   'rotate-180 whitespace-nowrap rounded-[2px] border-2 border-[#141414] bg-[#FFF6E5] px-[2px] py-[7px] text-[15px] font-extrabold leading-none text-[#141414] [font-stretch:75%] [writing-mode:vertical-rl] sm:text-[17px]'
 
+/* Botão flutuante que aparece ao rolar a página e leva de volta à estante (menu) */
+function VoltarAoMenu() {
+  const [visivel, setVisivel] = useState(false)
+  useEffect(() => {
+    const aoRolar = () => setVisivel(window.scrollY > 500)
+    aoRolar()
+    window.addEventListener('scroll', aoRolar, { passive: true })
+    return () => window.removeEventListener('scroll', aoRolar)
+  }, [])
+  if (!visivel) return null
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      className="botao-pop fixed bottom-5 right-4 z-40 flex min-h-[52px] items-center gap-2 rounded-[6px_22px_6px_22px] border-[3px] border-[#FFF6E5] bg-[#141414] px-4 font-pop text-base font-extrabold text-[#FFC727] shadow-[4px_4px_0_#EC3D8A] sm:bottom-8 sm:right-8"
+    >
+      <svg width="18" height="22" viewBox="0 0 18 26" aria-hidden="true">
+        <path d="M9 25 V3 M2 10 L9 3 L16 10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Menu
+    </button>
+  )
+}
+
 export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-[#FFF6E5] font-pop text-[#141414]">
+      <header id="topo" className="bg-[#FFF6E5] font-pop text-[#141414]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
           <Link
             to="/"
@@ -121,20 +146,25 @@ export default function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="bg-[hsl(150_31%_18%)] text-[hsl(39_43%_93%)]">
-        <div className="mx-auto max-w-6xl px-6 py-10 font-sans text-sm">
-          <img
-            src="/logo/apo-completo-claro.png"
-            alt="APO Comunicação & Estratégia"
-            className="h-16 w-auto"
-          />
-          <p className="mt-3 font-display text-lg font-semibold">Editora</p>
-          <p className="mt-2 max-w-xl font-serif text-base opacity-80">
+      <footer className="border-t-4 border-[#141414] bg-[#141414] font-pop text-[#FFF6E5]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <img
+              src="/logo/apo-completo-claro.png"
+              alt="APO Comunicação & Estratégia"
+              className="h-16 w-auto"
+            />
+            <span className="-rotate-[4deg] rounded-[4px_16px_4px_16px] border-[3px] border-[#FFF6E5] bg-[#EC3D8A] px-2.5 py-0.5 text-lg font-extrabold text-[#141414]">
+              Editora
+            </span>
+          </div>
+          <p className="max-w-xl text-base leading-relaxed text-[#FFF6E5]">
             Uma iniciativa da APO Comunicação &amp; Estratégia. Cada obra é conduzida por um editor,
             com apoio de inteligência artificial em etapas do trabalho.
           </p>
         </div>
       </footer>
+      <VoltarAoMenu />
     </div>
   )
 }
