@@ -223,6 +223,20 @@ const leque = [
   },
 ]
 
+/* Seta dos botões "Pop do Cerrado": a mesma em todos */
+const Seta = () => (
+  <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" className="flex-none">
+    <path
+      d="M1 9 H23 M16 2 L23 9 L16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 const Rotulo = ({ children }: { children: string }) => (
   <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-primary">
     {children}
@@ -318,18 +332,26 @@ export default function Home() {
             Responda a um questionário, envie seu manuscrito e receba, sem custo, o Raio-X da obra:
             um diagnóstico com pontos fortes, ajustes e o caminho até a publicação.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3 font-sans text-[15px] font-semibold">
+          <div className="mt-8 flex flex-col gap-[18px] font-pop text-[#141414] sm:flex-row sm:flex-wrap">
             <a
               href="/raio-x"
-              className="rounded bg-primary px-6 py-4 text-primary-foreground hover:opacity-90"
+              className="botao-pop flex min-h-[64px] items-stretch overflow-hidden rounded-[6px_30px_6px_30px] border-[3px] border-[#141414] bg-[#FFC727] text-lg font-extrabold shadow-[6px_6px_0_#141414]"
             >
-              Fazer o Raio-X gratuito
+              <span className="flex flex-1 items-center justify-between gap-3 pl-5 pr-4">
+                Fazer o Raio-X gratuito
+                <Seta />
+              </span>
+              <span
+                aria-hidden="true"
+                className="w-[26px] border-l-[3px] border-[#141414] bg-[repeating-linear-gradient(#FFF6E5_0_3px,#141414_3px_4px)]"
+              />
             </a>
             <a
               href="#equipe"
-              className="rounded border-[1.5px] border-foreground px-6 py-[14px] hover:bg-secondary"
+              className="botao-pop flex min-h-[58px] items-center justify-between gap-3 rounded-[30px_6px_30px_6px] border-[3px] border-[#141414] bg-[#FFF6E5] px-5 text-lg font-bold shadow-[6px_6px_0_#EC3D8A]"
             >
               Conhecer a equipe
+              <Seta />
             </a>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">

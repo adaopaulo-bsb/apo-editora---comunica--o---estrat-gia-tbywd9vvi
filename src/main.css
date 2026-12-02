@@ -1,7 +1,7 @@
 /* Global styles - Theme, font, utilities, animations and global components */
 
 /* CHANGE THE FONT BELOW TO WHATEVER YOU WANT */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Inter:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Inter:wght@500;600&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -297,5 +297,50 @@
 
   .animate-spotlight {
     animation: spotlight 2s ease forwards;
+  }
+}
+
+/* Pop do Cerrado: estante do menu e botões */
+.lombada {
+  transition: transform 0.25s;
+}
+.lombada:hover,
+.lombada:focus-visible {
+  transform: translateY(-10px);
+}
+.lombada-onda {
+  animation: lombada-onda 0.7s ease-out;
+}
+@keyframes lombada-onda {
+  40% {
+    transform: translateY(-12px);
+  }
+}
+.rotulo-pulsa {
+  animation: rotulo-pulsa 2.4s ease-in-out infinite;
+}
+@keyframes rotulo-pulsa {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 199, 39, 0.95);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 199, 39, 0);
+  }
+}
+.botao-pop {
+  transition: transform 0.15s;
+}
+.botao-pop:hover {
+  transform: translate(3px, 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lombada,
+  .botao-pop {
+    transition: none;
+  }
+  .lombada-onda,
+  .rotulo-pulsa {
+    animation: none;
   }
 }

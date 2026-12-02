@@ -30,6 +30,7 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         serif: ['Newsreader', 'Georgia', 'serif'],
         display: ['Fraunces', 'Georgia', 'serif'],
+        pop: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
       },
       colors: {
         terracota: 'hsl(var(--terracota))',
