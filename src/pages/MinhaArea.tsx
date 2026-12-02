@@ -62,7 +62,7 @@ function RaioXBloco({ rx }: { rx: RaioXRegistro }) {
   return (
     <div className="mt-3 space-y-4 rounded-md border border-border bg-background p-4">
       <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">
-        Raio-X de {data(rx.created)} · análise automática prévia
+        Raio-X de {data(rx.created)} · análise prévia
       </p>
       {r.nota !== undefined && (
         <p className="font-sans text-sm">
