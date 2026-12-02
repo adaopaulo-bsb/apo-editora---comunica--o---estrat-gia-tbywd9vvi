@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:15:51.476Z",
+  "generatedAt": "2026-12-02T14:18:33.799Z",
   "collections": [
     {
       "name": "users",
@@ -1732,9 +1732,9 @@
       "apiRules": {
         "list": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
         "view": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
-        "create": "@request.auth.role = 'admin' || @request.auth.role = 'editor' || @request.auth.role = 'autor'",
-        "update": null,
-        "delete": null
+        "create": "(@request.auth.role = 'admin' || @request.auth.role = 'editor') && autor_recado = @request.auth.id",
+        "update": "@request.auth.role = 'admin'",
+        "delete": "@request.auth.role = 'admin'"
       },
       "fields": [
         {
