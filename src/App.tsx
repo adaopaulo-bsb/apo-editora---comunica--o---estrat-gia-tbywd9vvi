@@ -30,6 +30,7 @@ const App = () => (
           <Route path="/editor" element={<Editor />} />
           <Route path="/editor/obra/:id" element={<EditorObra />} />
           <Route path="/_" element={<ConfirmarEmail />} />
+          <Route path="/verify-email" element={<ConfirmarEmail />} />
           <Route path="/verificar/:token" element={<ConfirmarEmail />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>

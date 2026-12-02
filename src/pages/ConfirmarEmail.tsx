@@ -1,21 +1,23 @@
 /* Página que recebe o link do e-mail de confirmação e confirma o cadastro do autor */
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
 import { CORES, Destaque, LivroVoando, Seta, classeBotaoLivro } from '@/components/pop'
 
 type Estado = 'confirmando' | 'ok' | 'erro'
 
-/* O link padrão do e-mail tem a forma /_/#/auth/confirm-verification/CÓDIGO;
-   a rota /verificar/CÓDIGO também é aceita */
-function lerCodigo(parametro?: string): string {
+/* O link do e-mail enviado em produção tem a forma /verify-email?token=CÓDIGO.
+   Também são aceitos /verificar/CÓDIGO e o link padrão /_/#/auth/confirm-verification/CÓDIGO */
+function lerCodigo(parametro?: string | null): string {
   if (parametro) return parametro
   const achado = window.location.hash.match(/confirm-verification\/([^/?#]+)/)
   return achado ? decodeURIComponent(achado[1]) : ''
 }
 
 const ConfirmarEmail = () => {
-  const { token } = useParams()
+  const { token: tokenRota } = useParams()
+  const [busca] = useSearchParams()
+  const token = tokenRota || busca.get('token')
   const [estado, setEstado] = useState<Estado>('confirmando')
   const jaTentou = useRef(false)
 
