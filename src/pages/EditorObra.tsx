@@ -422,6 +422,7 @@ export default function EditorObra() {
                           <BotoesArquivo
                             registro={e}
                             nome={e.anexo_autor}
+                            campo="anexo_autor"
                             titulo={`Anexo do autor: ${e.titulo}`}
                             className="mt-1"
                           />

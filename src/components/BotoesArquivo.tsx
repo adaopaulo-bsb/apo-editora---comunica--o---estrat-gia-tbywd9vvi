@@ -1,9 +1,45 @@
-/* Botões "Ver" e "Baixar" para um arquivo: "Ver" abre uma janela de leitura (PDF e imagens) sem baixar */
-import { useEffect, useState } from 'react'
+/* Botões "Ver" e "Baixar" para um arquivo: "Ver" abre uma janela de leitura sem baixar
+   (PDF e imagens direto; Word e similares como texto, convertido no servidor) */
+import { Fragment, useEffect, useState } from 'react'
+import pb from '@/lib/pocketbase/client'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { urlArquivoSeguro } from '@/lib/editorial'
 
 const IMAGENS = ['jpg', 'jpeg', 'png', 'gif', 'webp']
+const TEXTUAIS = ['docx', 'doc', 'odt', 'rtf', 'txt']
+const COLECOES_TEXTO = ['arquivos', 'entregas']
+
+/* Texto em Markdown simples (títulos e negrito) mostrado como leitura */
+function TextoLido({ texto }: { texto: string }) {
+  const blocos = texto.split(/\n{2,}/).filter((b) => b.trim())
+  const negrito = (t: string) =>
+    t.split(/(\*\*[^*]+\*\*)/g).map((parte, i) =>
+      parte.startsWith('**') && parte.endsWith('**') && parte.length > 4 ? (
+        <strong key={i}>{parte.slice(2, -2)}</strong>
+      ) : (
+        <Fragment key={i}>{parte}</Fragment>
+      ),
+    )
+  return (
+    <div className="mx-auto max-w-[72ch] space-y-3 p-5 text-[17px] leading-relaxed">
+      {blocos.map((b, i) => {
+        const titulo = b.match(/^(#{1,4})\s+(.*)$/s)
+        if (titulo) {
+          return (
+            <p key={i} className="pt-2 text-xl font-extrabold">
+              {negrito(titulo[2])}
+            </p>
+          )
+        }
+        return (
+          <p key={i} className="whitespace-pre-wrap">
+            {negrito(b)}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
 
 function extensao(nome: string): string {
   return nome.includes('.') ? (nome.split('.').pop() ?? '').toLowerCase() : ''
@@ -15,19 +51,22 @@ const classeBotao =
 interface Props {
   registro: { collectionId: string; collectionName: string; id: string }
   nome?: string
+  campo?: 'arquivo' | 'anexo_autor'
   titulo: string
   className?: string
 }
 
-const BotoesArquivo = ({ registro, nome, titulo, className = '' }: Props) => {
+const BotoesArquivo = ({ registro, nome, campo = 'arquivo', titulo, className = '' }: Props) => {
   const [aberto, setAberto] = useState(false)
   const [previa, setPrevia] = useState<string | null>(null)
   const [estado, setEstado] = useState<'carregando' | 'ok' | 'indisponivel'>('carregando')
+  const [texto, setTexto] = useState<{ conteudo: string; truncado: boolean } | null>(null)
   const [baixando, setBaixando] = useState(false)
   const [erroBaixar, setErroBaixar] = useState('')
   const ext = extensao(nome ?? '')
   const ehPdf = ext === 'pdf'
   const ehImagem = IMAGENS.includes(ext)
+  const ehTexto = TEXTUAIS.includes(ext) && COLECOES_TEXTO.includes(registro.collectionName)
 
   // Lê o arquivo para a memória do navegador só quando a janela é aberta
   useEffect(() => {
@@ -51,6 +90,26 @@ const BotoesArquivo = ({ registro, nome, titulo, className = '' }: Props) => {
       setPrevia(null)
     }
   }, [aberto, registro, nome, ehPdf, ehImagem])
+
+  // Word e similares: o servidor converte para texto e a janela mostra a leitura
+  useEffect(() => {
+    if (!aberto || !nome || !ehTexto) return
+    let cancelado = false
+    setEstado('carregando')
+    pb.send(`/backend/v1/texto/${registro.collectionName}/${registro.id}?campo=${campo}`, {
+      method: 'GET',
+    })
+      .then((r: { texto?: string; truncado?: boolean }) => {
+        if (cancelado) return
+        setTexto({ conteudo: String(r.texto ?? ''), truncado: !!r.truncado })
+        setEstado('ok')
+      })
+      .catch(() => !cancelado && setEstado('indisponivel'))
+    return () => {
+      cancelado = true
+      setTexto(null)
+    }
+  }, [aberto, nome, ehTexto, registro.collectionName, registro.id, campo])
 
   if (!nome) return null
 
@@ -77,7 +136,7 @@ const BotoesArquivo = ({ registro, nome, titulo, className = '' }: Props) => {
     if (url) window.open(url, '_blank', 'noopener,noreferrer')
   }
 
-  const semPrevia = !ehPdf && !ehImagem
+  const semPrevia = !ehPdf && !ehImagem && !ehTexto
 
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
@@ -102,22 +161,31 @@ const BotoesArquivo = ({ registro, nome, titulo, className = '' }: Props) => {
               <div className="flex h-full flex-col items-start justify-center gap-4 p-6">
                 <p className="text-[17px] leading-relaxed">
                   {semPrevia
-                    ? 'Este formato (por exemplo, Word) não pode ser exibido aqui. Baixe o arquivo para ler.'
-                    : 'Não foi possível exibir o arquivo aqui. Abra em outra aba ou baixe.'}
+                    ? 'Este formato não pode ser exibido aqui. Baixe o arquivo para ler.'
+                    : 'Não foi possível exibir o arquivo aqui. Baixe para ler.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={baixar} disabled={baixando} className={classeBotao}>
                     {baixando ? 'Baixando…' : 'Baixar'}
                   </button>
-                  {!semPrevia && (
+                  {!semPrevia && !ehTexto && (
                     <button type="button" onClick={abrirEmOutraAba} className={classeBotao}>
                       Abrir em outra aba
                     </button>
                   )}
                 </div>
               </div>
-            ) : estado === 'carregando' || !previa ? (
+            ) : estado === 'carregando' || (ehTexto ? !texto : !previa) ? (
               <p className="p-6 text-[17px]">Carregando…</p>
+            ) : ehTexto && texto ? (
+              <>
+                {texto.truncado && (
+                  <p className="border-b-2 border-[#141414] bg-[#FFE08A] px-5 py-2 text-sm font-bold">
+                    O texto é muito longo e foi cortado aqui. Baixe o arquivo para ler tudo.
+                  </p>
+                )}
+                <TextoLido texto={texto.conteudo} />
+              </>
             ) : ehPdf ? (
               <iframe src={previa} title={titulo} className="h-full w-full" />
             ) : (
