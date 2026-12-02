@@ -273,8 +273,8 @@ export default function RaioX() {
           Conte sobre a sua obra e envie o manuscrito
         </h1>
         <p className="mt-3 font-serif text-lg text-foreground/80">
-          Em poucos minutos você recebe uma análise prévia, sem custo: nota de prontidão,
-          pontos fortes e ajustes. Depois, um editor da APO pode aprofundar.
+          Em poucos minutos você recebe uma análise prévia, sem custo: nota de prontidão, pontos
+          fortes e ajustes. Depois, um editor da APO pode aprofundar.
         </p>
 
         <ol className="mt-8 flex gap-2 font-sans text-xs">
@@ -472,8 +472,8 @@ export default function RaioX() {
                 onChange={(e) => setAceite(e.target.checked)}
               />
               <span>
-                Autorizo o uso do manuscrito para gerar a análise prévia. O texto é
-                privado: só eu e os editores da APO temos acesso.
+                Autorizo o uso do manuscrito para gerar a análise prévia. O texto é privado: só eu e
+                os editores da APO temos acesso.
               </span>
             </label>
             <button
@@ -591,9 +591,9 @@ export default function RaioX() {
                   </div>
                 )}
                 <p className="font-sans text-xs text-muted-foreground">
-                  Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO}{' '}
-                  caracteres do manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a
-                  obra inteira e é a etapa seguinte.
+                  Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
+                  manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a obra inteira
+                  e é a etapa seguinte.
                 </p>
               </div>
             )}
