@@ -175,7 +175,7 @@ const trajetoriaAdao = {
 
 const trajetoriaTati = {
   rotulo: 'Trajetória de Tati Rocha',
-  titulo: 'Professora de texto, autora e Editora-associada',
+  titulo: 'Professora de texto, autora e editora-associada',
   texto:
     'Quase uma década em sala de aula ensinando a ler e a escrever, e hoje autora publicada. Esse olhar de professora orienta a leitura e a coordenação editorial de contos e crônicas na APO.',
   itens: [
