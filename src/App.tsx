@@ -6,6 +6,9 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import Home from './pages/Home'
 import RaioX from './pages/RaioX'
 import MinhaArea from './pages/MinhaArea'
+import ObraAutor from './pages/ObraAutor'
+import Editor from './pages/Editor'
+import EditorObra from './pages/EditorObra'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 
@@ -22,6 +25,9 @@ const App = () => (
           <Route path="/" element={<Home />} />
           <Route path="/raio-x" element={<RaioX />} />
           <Route path="/minha-area" element={<MinhaArea />} />
+          <Route path="/minha-area/obra/:id" element={<ObraAutor />} />
+          <Route path="/editor" element={<Editor />} />
+          <Route path="/editor/obra/:id" element={<EditorObra />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />
