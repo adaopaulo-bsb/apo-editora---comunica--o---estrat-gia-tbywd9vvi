@@ -45,20 +45,6 @@ const obras: {
   creditos: [string, string][]
 }[] = [
   {
-    capa: '/capas/stf.jpg',
-    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal, gestão 2018-2020',
-    titulo: 'Balanço da Presidência do Supremo Tribunal Federal',
-    ano: 'Gestão 2018 a 2020',
-    tags: ['juridico'],
-    desc: 'Balanço da gestão da Presidência do STF, sob o lema Eficiência, Transparência, Responsabilidade.',
-    creditos: [
-      ['Publicação', 'Supremo Tribunal Federal'],
-      ['Impressão', 'Secretaria de Documentação STF'],
-      ['Papel', 'Supervisão e edição: Adão Paulo Oliveira'],
-      ['Formato', '170 páginas'],
-    ],
-  },
-  {
     capa: '/capas/fc2.jpg',
     alt: 'Capa de Fígado e Coração, 2ª edição',
     titulo: 'Fígado e Coração: Amor & Superação',
@@ -112,6 +98,20 @@ const obras: {
       ['Editores', 'Adão Paulo Oliveira e Tati Rocha'],
       ['Coordenação editorial', 'Tati Rocha'],
       ['Formato', '182 páginas'],
+    ],
+  },
+  {
+    capa: '/capas/stf.jpg',
+    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal, gestão 2018-2020',
+    titulo: 'Balanço da Presidência do Supremo Tribunal Federal',
+    ano: 'Gestão 2018 a 2020',
+    tags: ['juridico'],
+    desc: 'Balanço da gestão da Presidência do STF, sob o lema Eficiência, Transparência, Responsabilidade.',
+    creditos: [
+      ['Publicação', 'Supremo Tribunal Federal'],
+      ['Impressão', 'Secretaria de Documentação STF'],
+      ['Papel', 'Supervisão e edição: Adão Paulo Oliveira'],
+      ['Formato', '170 páginas'],
     ],
   },
   {
