@@ -2,6 +2,14 @@
 import { useId, useState, type ReactNode } from 'react'
 import Orcamento from '@/components/Orcamento'
 import FalarComEditor from '@/components/FalarComEditor'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 
 const etapas = [
   [
@@ -43,6 +51,7 @@ const obras: {
   tags: Filtro[]
   desc: string
   creditos: [string, string][]
+  paginaCreditos?: { src: string; alt: string }
 }[] = [
   {
     capa: '/capas/fc2.jpg',
@@ -99,6 +108,24 @@ const obras: {
       ['Coordenação editorial', 'Tati Rocha'],
       ['Formato', '182 páginas'],
     ],
+  },
+  {
+    capa: '/capas/stf.jpg',
+    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal, gestão 2018-2020',
+    titulo: 'Balanço da Presidência do Supremo Tribunal Federal',
+    ano: 'Gestão 2018 a 2020',
+    tags: ['juridico'],
+    desc: 'Balanço da gestão da Presidência do STF, sob o lema Eficiência, Transparência, Responsabilidade.',
+    creditos: [
+      ['Publicação', 'Supremo Tribunal Federal'],
+      ['Impressão', 'Secretaria de Documentação do STF'],
+      ['Papel', 'Supervisão e edição: Adão Paulo Oliveira'],
+      ['Formato', '170 páginas'],
+    ],
+    paginaCreditos: {
+      src: '/capas/stf-creditos.jpg',
+      alt: 'Página de créditos do Balanço da Presidência do STF, com o nome de Adão Paulo Oliveira em supervisão e edição',
+    },
   },
   {
     capa: '/capas/anuario.jpg',
@@ -523,6 +550,27 @@ export default function Home() {
                     </div>
                   ))}
                 </dl>
+                {o.paginaCreditos && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        className="mt-3 font-sans text-xs font-semibold text-primary underline underline-offset-2"
+                      >
+                        Ver página de créditos
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+                      <DialogHeader>
+                        <DialogTitle>Página de créditos</DialogTitle>
+                        <DialogDescription>
+                          Os demais nomes foram desfocados; os cargos permanecem visíveis.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <img src={o.paginaCreditos.src} alt={o.paginaCreditos.alt} className="w-full" />
+                    </DialogContent>
+                  </Dialog>
+                )}
               </div>
             </article>
           ))}
