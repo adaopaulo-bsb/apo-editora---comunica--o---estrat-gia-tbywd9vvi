@@ -27,9 +27,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        serif: ['Newsreader', 'Georgia', 'serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        /* Pop do Cerrado: uma só família em todo o site */
+        sans: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        serif: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
         pop: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
       },
       colors: {
