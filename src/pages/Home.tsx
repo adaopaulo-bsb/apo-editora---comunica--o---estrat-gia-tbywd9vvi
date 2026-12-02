@@ -211,6 +211,9 @@ const trajetoriaTati = {
   ],
 }
 
+/* Fundo do palco das capas: tons suaves e pontilhado discreto, para as capas serem o destaque */
+const FUNDO_PALCO = `radial-gradient(rgba(20, 20, 20, 0.14) 1.6px, transparent 2px) 0 0 / 14px 14px, #EBD59A`
+
 /* Capas que flutuam no palco da abertura (composição de 560 × 500, reduzida no celular) */
 const palco = [
   {
@@ -445,19 +448,19 @@ export default function Home() {
 
         <div
           className="relative h-[310px] overflow-hidden rounded-[4px_40px_4px_40px] border-[3px] border-[#141414] sm:h-[470px] sm:rounded-[6px_60px_6px_60px] sm:border-4"
-          style={{ background: PADROES.bolinhasAmarelo }}
+          style={{ background: FUNDO_PALCO }}
         >
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#EC3D8A] [clip-path:polygon(0_64%,100%_28%,100%_100%,0_100%)]"
+            className="absolute inset-0 bg-[#E2B7A5] [clip-path:polygon(0_64%,100%_28%,100%_100%,0_100%)]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#1E9BD7] [clip-path:polygon(60%_100%,100%_56%,100%_100%)]"
+            className="absolute inset-0 bg-[#A9C0D0] [clip-path:polygon(60%_100%,100%_56%,100%_100%)]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#1FA463] [clip-path:polygon(0_0,22%_0,0_30%)]"
+            className="absolute inset-0 bg-[#B5C7A8] [clip-path:polygon(0_0,22%_0,0_30%)]"
           />
           <div className="absolute left-1/2 top-0 h-[500px] w-[560px] origin-top -translate-x-1/2 scale-[0.62] sm:scale-[0.94]">
             <LivroVoando
