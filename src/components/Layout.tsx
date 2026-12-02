@@ -112,15 +112,19 @@ export default function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="bg-[hsl(150_31%_18%)] text-[hsl(39_43%_93%)]">
-        <div className="mx-auto max-w-6xl px-6 py-10 font-sans text-sm">
-          <img
-            src="/logo/apo-completo-claro.png"
-            alt="APO Comunicação & Estratégia"
-            className="h-16 w-auto"
-          />
-          <p className="mt-3 font-display text-lg font-semibold">Editora</p>
-          <p className="mt-2 max-w-xl font-serif text-base opacity-80">
+      <footer className="border-t-4 border-[#141414] bg-[#141414] font-pop text-[#FFF6E5]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <img
+              src="/logo/apo-completo-claro.png"
+              alt="APO Comunicação & Estratégia"
+              className="h-16 w-auto"
+            />
+            <span className="-rotate-[4deg] rounded-[4px_16px_4px_16px] border-[3px] border-[#FFF6E5] bg-[#EC3D8A] px-2.5 py-0.5 text-lg font-extrabold text-[#141414]">
+              Editora
+            </span>
+          </div>
+          <p className="max-w-xl text-base leading-relaxed text-[#FFF6E5]">
             Uma iniciativa da APO Comunicação &amp; Estratégia. Cada obra é conduzida por um editor,
             com apoio de inteligência artificial em etapas do trabalho.
           </p>
