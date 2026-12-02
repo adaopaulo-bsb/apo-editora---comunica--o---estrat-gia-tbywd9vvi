@@ -86,4 +86,16 @@ export const urlArquivo = (
   nome?: string,
 ) => (nome ? pb.files.getURL(registro as never, nome) : '')
 
+/* Endereço de um arquivo com token de acesso temporário: necessário para arquivos protegidos
+   (como o manuscrito), que o servidor só entrega a quem está conectado e tem permissão */
+export const urlArquivoSeguro = async (
+  registro: { collectionId: string; collectionName: string; id: string },
+  nome: string,
+  baixar = false,
+) => {
+  const token = await pb.files.getToken()
+  const url = pb.files.getURL(registro as never, nome, { token })
+  return baixar ? `${url}&download=1` : url
+}
+
 export const dataBR = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '')
