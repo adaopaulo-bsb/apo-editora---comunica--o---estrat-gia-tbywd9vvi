@@ -173,7 +173,7 @@ export const SOL =
 
 /* Faixa da rotativa: dois rolos girando e uma fita de papel impressa passando */
 export const Rotativa = ({ itens }: { itens: string[] }) => {
-  const texto = `A ROTATIVA DA APO IMPRIME ● ${itens.map((i) => i.toUpperCase()).join(' ● ')} ●`
+  const texto = `${itens.map((i) => i.toUpperCase()).join(' ● ')} ●`
   return (
     <section
       aria-label="Gêneros que editamos"

@@ -310,7 +310,7 @@
   transform: translateY(-10px);
 }
 .lombada-onda {
-  animation: lombada-onda 0.7s ease-out;
+  animation: lombada-onda 1.3s ease-in-out;
 }
 @keyframes lombada-onda {
   40% {

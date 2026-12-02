@@ -405,7 +405,7 @@ export default function Home() {
           <LivroVoando
             esquerda={CORES.terra}
             direita={CORES.buriti}
-            className="absolute -top-2 right-0 w-16 sm:w-20"
+            className="absolute -top-14 right-0 z-10 w-16 sm:-top-12 sm:w-20"
             style={giro('12deg', '-2s')}
           />
           <Fita>Talentos humanos e IA de última geração</Fita>
