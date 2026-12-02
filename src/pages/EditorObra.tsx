@@ -12,7 +12,6 @@ import {
   dataBR,
   ehEditor,
   situacaoEtapa,
-  urlArquivo,
   type Entrega,
   type ObraEditorial,
   type Recado,
@@ -403,7 +402,8 @@ export default function EditorObra() {
                     <div className="min-w-0">
                       <p className="text-[17px] font-extrabold">{e.titulo}</p>
                       <BotoesArquivo
-                        url={urlArquivo(e, e.arquivo)}
+                        registro={e}
+                        nome={e.arquivo}
                         titulo={e.titulo}
                         className="mt-1.5"
                       />
@@ -420,7 +420,9 @@ export default function EditorObra() {
                         <div className="mt-2">
                           <p className="text-sm font-bold">Anexo do autor</p>
                           <BotoesArquivo
-                            url={urlArquivo(e, e.anexo_autor)}
+                            registro={e}
+                            nome={e.anexo_autor}
+                            campo="anexo_autor"
                             titulo={`Anexo do autor: ${e.titulo}`}
                             className="mt-1"
                           />
@@ -522,7 +524,8 @@ export default function EditorObra() {
             )}
             {manuscrito?.arquivo ? (
               <BotoesArquivo
-                url={urlArquivo(manuscrito, manuscrito.arquivo)}
+                registro={manuscrito}
+                nome={manuscrito.arquivo}
                 titulo="Manuscrito"
                 className="mt-3"
               />
