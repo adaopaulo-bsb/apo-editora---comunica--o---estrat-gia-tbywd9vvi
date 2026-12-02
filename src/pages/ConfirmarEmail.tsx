@@ -31,7 +31,11 @@ const ConfirmarEmail = () => {
       .confirmVerification(codigo)
       .then(async () => {
         // Se o autor estiver conectado neste aparelho, atualiza a sessão para refletir o e-mail confirmado
-        if (pb.authStore.isValid) await pb.collection('users').authRefresh().catch(() => undefined)
+        if (pb.authStore.isValid)
+          await pb
+            .collection('users')
+            .authRefresh()
+            .catch(() => undefined)
         setEstado('ok')
       })
       .catch(() => setEstado('erro'))
@@ -58,8 +62,8 @@ const ConfirmarEmail = () => {
               </Destaque>
             </h1>
             <p className="text-[17px] leading-relaxed text-muted-foreground">
-              Tudo certo com o seu cadastro. Se você começou o Raio-X em outro aparelho, volte a
-              ele e toque em &ldquo;Já confirmei&rdquo;. Se preferir, continue por aqui.
+              Tudo certo com o seu cadastro. Se você começou o Raio-X em outro aparelho, volte a ele
+              e toque em &ldquo;Já confirmei&rdquo;. Se preferir, continue por aqui.
             </p>
             <Link to="/raio-x" className={classeBotaoLivro()}>
               <span className="flex flex-1 items-center justify-between gap-3 pl-5 pr-4">
