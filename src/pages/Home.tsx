@@ -43,7 +43,6 @@ const obras: {
   tags: Filtro[]
   desc: string
   creditos: [string, string][]
-  paginaCreditos?: { src: string; alt: string }
 }[] = [
   {
     capa: '/capas/stf.jpg',
@@ -54,14 +53,10 @@ const obras: {
     desc: 'Balanço da gestão da Presidência do STF, sob o lema Eficiência, Transparência, Responsabilidade.',
     creditos: [
       ['Publicação', 'Supremo Tribunal Federal'],
-      ['Impressão', 'Secretaria de Documentação do STF'],
+      ['Impressão', 'Secretaria de Documentação STF'],
       ['Papel', 'Supervisão e edição: Adão Paulo Oliveira'],
       ['Formato', '170 páginas'],
     ],
-    paginaCreditos: {
-      src: '/capas/stf-creditos.jpg',
-      alt: 'Página de créditos do Balanço da Presidência do STF, com o nome de Adão Paulo Oliveira em supervisão e edição',
-    },
   },
   {
     capa: '/capas/fc2.jpg',
@@ -520,28 +515,12 @@ export default function Home() {
         </div>
         <div className="grid gap-8 md:grid-cols-2">
           {visiveis.map((o) => (
-            <article
-              key={o.capa}
-              className={`flex flex-col gap-5 bg-card p-5 sm:flex-row ${
-                o.paginaCreditos ? 'md:col-span-2' : ''
-              }`}
-            >
-              <div className="flex flex-none gap-3 self-center sm:self-start">
-                <img
-                  src={o.capa}
-                  alt={o.alt}
-                  className={`w-auto flex-none shadow-[0_8px_20px_rgba(28,26,23,0.25)] ${
-                    o.paginaCreditos ? 'h-44 sm:h-56' : 'h-72 sm:h-56'
-                  }`}
-                />
-                {o.paginaCreditos && (
-                  <img
-                    src={o.paginaCreditos.src}
-                    alt={o.paginaCreditos.alt}
-                    className="h-44 w-auto flex-none shadow-[0_8px_20px_rgba(28,26,23,0.25)] sm:h-56"
-                  />
-                )}
-              </div>
+            <article key={o.capa} className="flex flex-col gap-5 bg-card p-5 sm:flex-row">
+              <img
+                src={o.capa}
+                alt={o.alt}
+                className="h-72 w-auto flex-none self-center shadow-[0_8px_20px_rgba(28,26,23,0.25)] sm:h-56 sm:self-start"
+              />
               <div className="min-w-0">
                 <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
                   {o.ano}
