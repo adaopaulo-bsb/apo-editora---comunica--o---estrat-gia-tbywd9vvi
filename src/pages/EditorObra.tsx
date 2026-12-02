@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { Fita, Seta } from '@/components/pop'
+import BotoesArquivo from '@/components/BotoesArquivo'
 import { SemAcesso } from '@/pages/Editor'
 import {
   ETAPAS,
@@ -400,14 +401,12 @@ export default function EditorObra() {
                     className="grid gap-2 border-t-2 border-dashed border-[#141414]/30 py-3 sm:grid-cols-[1fr_auto]"
                   >
                     <div className="min-w-0">
-                      <a
-                        href={urlArquivo(e, e.arquivo)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[17px] font-extrabold underline decoration-[#1E9BD7] decoration-2 underline-offset-4"
-                      >
-                        {e.titulo}
-                      </a>
+                      <p className="text-[17px] font-extrabold">{e.titulo}</p>
+                      <BotoesArquivo
+                        url={urlArquivo(e, e.arquivo)}
+                        titulo={e.titulo}
+                        className="mt-1.5"
+                      />
                       <p className="text-[13px] text-muted-foreground">
                         enviada em {dataBR(e.created)}
                         {e.respondida_em ? ` · respondida em ${dataBR(e.respondida_em)}` : ''}
@@ -418,14 +417,14 @@ export default function EditorObra() {
                         </p>
                       )}
                       {e.anexo_autor && (
-                        <a
-                          href={urlArquivo(e, e.anexo_autor)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-1 inline-block text-sm font-bold underline"
-                        >
-                          Anexo do autor
-                        </a>
+                        <div className="mt-2">
+                          <p className="text-sm font-bold">Anexo do autor</p>
+                          <BotoesArquivo
+                            url={urlArquivo(e, e.anexo_autor)}
+                            titulo={`Anexo do autor: ${e.titulo}`}
+                            className="mt-1"
+                          />
+                        </div>
                       )}
                     </div>
                     <span
@@ -522,14 +521,11 @@ export default function EditorObra() {
               </p>
             )}
             {manuscrito?.arquivo ? (
-              <a
-                href={urlArquivo(manuscrito, manuscrito.arquivo)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex min-h-[44px] items-center text-base font-extrabold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
-              >
-                Baixar o manuscrito
-              </a>
+              <BotoesArquivo
+                url={urlArquivo(manuscrito, manuscrito.arquivo)}
+                titulo="Manuscrito"
+                className="mt-3"
+              />
             ) : (
               <p className="mt-3 text-muted-foreground">Manuscrito não encontrado.</p>
             )}
