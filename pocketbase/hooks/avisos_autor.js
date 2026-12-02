@@ -2,7 +2,7 @@
 //
 // Fase 6: quando uma ENTREGA criada exige aprovação do autor
 // (precisa_aprovacao=true), ou um RECADO é criado para uma obra, o AUTOR:
-//   1. recebe uma linha em notificacoes (padrão existente; usuario_id);
+//   1. recebe uma linha em notificacoes (padrão existente; destinatario);
 //   2. recebe um E-MAIL CURTO ("Há novidade sobre a sua obra"), com o link
 //      /minha-area — SEM o conteúdo do arquivo ou do recado, em nenhum
 //      cenário.
@@ -16,9 +16,13 @@
 // o hook registra a pendência na auditoria (acao=avisos_email_sem_smtp) e a
 // notificação in-app é gravada do mesmo jeito — sem bibliotecas externas.
 //
-// O token da notificação in-app usa o padrão: usuario_id = id do user.
-// A auditoria usa usuario_id/acao/entidade/entidade_id/antes/depois/ip
-// (coleção auditoria, migração 0005).
+// A auditoria usa usuario/acao/resultado/detalhe (coleção auditoria, 0005).
+//
+// DEFESA (produção): coleções opcionais (entregas, recados) podem não existir
+// ainda em alguma cópia da base. O registro do hook e a lógica de aviso NUNCA
+// podem derrubar uma operação principal (ex.: criação de usuário) — por isso
+// cada registro de hook fica em try/catch e a lógica só é ligada se a coleção
+// existir. Nenhum caminho deste arquivo lança para fora do callback.
 //
 // REGRA DE PROTEÇÃO: este hook roda server-side apenas; nada de src/.
 //
@@ -28,37 +32,67 @@ cronAdd('apoAvisosHealthcheck', '0 3 * * *', function () {
   console.log('APO_AVISOS ok')
 })
 
-onRecordCreateRequest('entregas').add(function (e) {
+function colecaoExiste(app, nome) {
   try {
-    e.next()
-  } catch (errNext) {}
-  try {
-    avisarAutorEntrega($app, e.record)
-  } catch (err) {
-    console.log(
-      'APO_AVISOS falha_pos_entrega entrega=' +
-        e.record.id +
-        ' motivo=' +
-        String(err && err.message ? err.message : err).slice(0, 200),
-    )
+    return !!app.findCollectionByNameOrId(nome)
+  } catch (_) {
+    return false
   }
-})
+}
 
-onRecordCreateRequest('recados').add(function (e) {
-  try {
-    e.next()
-  } catch (errNext) {}
-  try {
-    avisarAutorRecado($app, e.record)
-  } catch (err) {
-    console.log(
-      'APO_AVISOS falha_pos_recado recado=' +
-        e.record.id +
-        ' motivo=' +
-        String(err && err.message ? err.message : err).slice(0, 200),
-    )
+try {
+  if (colecaoExiste($app, 'entregas')) {
+    onRecordCreateRequest('entregas').add(function (e) {
+      try {
+        e.next()
+      } catch (errNext) {}
+      try {
+        avisarAutorEntrega($app, e.record)
+      } catch (err) {
+        console.log(
+          'APO_AVISOS falha_pos_entrega entrega=' +
+            e.record.id +
+            ' motivo=' +
+            String(err && err.message ? err.message : err).slice(0, 200),
+        )
+      }
+    })
+  } else {
+    console.log('APO_AVISOS colecao entregas ausente; aviso de entrega desligado')
   }
-})
+} catch (errRegEnt) {
+  console.log(
+    'APO_AVISOS registro_entrega_falhou motivo=' +
+      String(errRegEnt && errRegEnt.message ? errRegEnt.message : errRegEnt).slice(0, 200),
+  )
+}
+
+try {
+  if (colecaoExiste($app, 'recados')) {
+    onRecordCreateRequest('recados').add(function (e) {
+      try {
+        e.next()
+      } catch (errNext) {}
+      try {
+        avisarAutorRecado($app, e.record)
+      } catch (err) {
+        console.log(
+          'APO_AVISOS falha_pos_recado recado=' +
+            e.record.id +
+            ' motivo=' +
+            String(err && err.message ? err.message : err).slice(0, 200),
+        )
+      }
+    })
+  } else {
+    console.log('APO_AVISOS colecao recados ausente; aviso de recado desligado')
+  }
+} catch (errRegRec) {
+  console.log(
+    'APO_AVISOS registro_recado_falhou motivo=' +
+      String(errRegRec && errRegRec.message ? errRegRec.message : errRegRec).slice(0, 200),
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Auxiliares (declarações TOP-LEVEL; usadas pelos callbacks acima).
@@ -80,17 +114,18 @@ function avisarAutorEntrega(app, entrega) {
     console.log('APO_AVISOS entrega=' + entrega.id + ' motivo=sem_obra')
     return
   }
-  var obra = app.findRecordById('obras', obraId)
-  var autorUserId = obra.getString('autor_id') || ''
-  if (!autorUserId) {
-    // Compatibilidade: obras antigas ligam por autores.usuario.
-    try {
-      var autorId = obra.getString('autor')
-      if (autorId) {
-        var perfil = app.findRecordById('autores', autorId)
-        autorUserId = perfil.getString('usuario') || ''
-      }
-    } catch (_) {}
+
+  var autorUserId = ''
+  try {
+    autorUserId = resolverAutorDaObra(app, obraId)
+  } catch (errAutor) {
+    console.log(
+      'APO_AVISOS entrega=' +
+        entrega.id +
+        ' motivo=autor_nao_resolvido detalhe=' +
+        String(errAutor && errAutor.message ? errAutor.message : errAutor).slice(0, 120),
+    )
+    return
   }
   if (!autorUserId) {
     console.log('APO_AVISOS entrega=' + entrega.id + ' motivo=autor_nao_resolvido')
@@ -116,16 +151,18 @@ function avisarAutorRecado(app, recado) {
     console.log('APO_AVISOS recado=' + recado.id + ' motivo=sem_obra')
     return
   }
-  var obra = app.findRecordById('obras', obraId)
-  var autorUserId = obra.getString('autor_id') || ''
-  if (!autorUserId) {
-    try {
-      var autorId = obra.getString('autor')
-      if (autorId) {
-        var perfil = app.findRecordById('autores', autorId)
-        autorUserId = perfil.getString('usuario') || ''
-      }
-    } catch (_) {}
+
+  var autorUserId = ''
+  try {
+    autorUserId = resolverAutorDaObra(app, obraId)
+  } catch (errAutor) {
+    console.log(
+      'APO_AVISOS recado=' +
+        recado.id +
+        ' motivo=autor_nao_resolvido detalhe=' +
+        String(errAutor && errAutor.message ? errAutor.message : errAutor).slice(0, 120),
+    )
+    return
   }
   if (!autorUserId) {
     console.log('APO_AVISOS recado=' + recado.id + ' motivo=autor_nao_resolvido')
@@ -152,14 +189,42 @@ function avisarAutorRecado(app, recado) {
   )
 }
 
+// Resolve o user do autor da obra: obras.autor_id; reserva obras.autor
+// (perfil autores.usuario) para obras antigas. TODA falha vira string vazia —
+// nunca propaga erro para o gatilho.
+function resolverAutorDaObra(app, obraId) {
+  var obra = null
+  try {
+    obra = app.findRecordById('obras', obraId)
+  } catch (_) {
+    return ''
+  }
+  if (!obra) return ''
+
+  var autorUserId = ''
+  try {
+    autorUserId = obra.getString('autor_id') || ''
+  } catch (_) {}
+
+  if (!autorUserId) {
+    try {
+      var autorId = obra.getString('autor') || ''
+      if (autorId) {
+        var perfil = app.findRecordById('autores', autorId)
+        autorUserId = perfil.getString('usuario') || ''
+      }
+    } catch (_) {}
+  }
+  return autorUserId
+}
+
 // Linha na coleção notificacoes (padrão da migração 0006: destinatario,
 // titulo, conteudo, lida — só o que existe é gravado; campo ausente é
 // ignorado silenciosamente para não derrubar a notificação).
 function criarNotificacao(app, usuarioId, entidadeId, tipo) {
   try {
     var not = new Record(app.findCollectionByNameOrId('notificacoes'))
-    var titulo =
-      tipo === 'entrega' ? 'Há novidade sobre a sua obra' : 'Há novidade sobre a sua obra'
+    var titulo = 'Há novidade sobre a sua obra'
     var corpo =
       tipo === 'entrega'
         ? 'Uma nova entrega da sua obra está aguardando a sua resposta em Minha área.'
@@ -189,9 +254,9 @@ function criarNotificacao(app, usuarioId, entidadeId, tipo) {
 }
 
 // E-MAIL CURTO, SEM CONTEÚDO (nem título da obra, nem trecho de recado).
-// Envia via $os.mailer nativo do PocketBase com SMTP do ambiente. Se o SMTP
-// não estiver configurado, registra a pendência (acao=avisos_email_sem_smtp)
-// e NÃO quebra o fluxo da entrega/recado.
+// Envia via $app.newMailClient() nativo do PocketBase com SMTP do ambiente. Se
+// o SMTP não estiver configurado, registra a pendência
+// (acao=avisos_email_sem_smtp) e NÃO quebra o fluxo da entrega/recado.
 function enviarEmailAviso(app, usuarioId, tipo) {
   var email = ''
   var nome = ''
@@ -279,8 +344,8 @@ function SITE_LINK() {
   return base.replace(/\/+$/, '')
 }
 
-// Auditoria (padrão da migração 0005): usuario_id, acao, entidade, entidade_id,
-// antes, depois, ip — só ids/contagens, NUNCA conteúdo.
+// Auditoria (padrão da migração 0005): usuario, acao, resultado, detalhe —
+// só ids/contagens, NUNCA conteúdo.
 function registrarAuditoria(app, detalhe, resultado) {
   try {
     var rec = new Record(app.findCollectionByNameOrId('auditoria'))
