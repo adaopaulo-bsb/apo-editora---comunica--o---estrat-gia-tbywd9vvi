@@ -69,14 +69,22 @@ const grupos: { titulo: string; nota?: string; linhas: Linha[] }[] = [
   },
 ]
 
+/* Cor da faixa de título de cada grupo de serviços */
+const CORES_GRUPO = ['#FFC727', '#8FD0F0', '#F9C6DD', '#9FDDB9', '#F7B49C']
+
 export default function Orcamento({ children }: { children: ReactNode }) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto text-left">
         <DialogHeader>
-          <DialogTitle className="text-[32px]">Orçamento</DialogTitle>
-          <DialogDescription className="text-base text-muted-foreground">
+          <DialogTitle className="text-left text-[34px]">
+            Orçamento{' '}
+            <span className="inline-block -rotate-2 border-[3px] border-[#141414] bg-[#FFC727] px-2 shadow-[3px_3px_0_#141414]">
+              de referência
+            </span>
+          </DialogTitle>
+          <DialogDescription className="text-left text-base leading-relaxed text-muted-foreground">
             Faixas de referência por serviço. O valor final é definido depois do Parecer. Se você
             contratar todas as fases de editoração (preparação do texto, projeto gráfico e
             publicação), o valor do Parecer é descontado do total. A impressão fica de fora desse
@@ -84,18 +92,21 @@ export default function Orcamento({ children }: { children: ReactNode }) {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-6">
-          {grupos.map((g) => (
+          {grupos.map((g, gi) => (
             <section key={g.titulo}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-[3px] border-[#141414] pb-1">
-                <h3 className="text-xl font-extrabold">{g.titulo}</h3>
+              <div
+                className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] px-3 py-2"
+                style={{ background: CORES_GRUPO[gi % CORES_GRUPO.length] }}
+              >
+                <h3 className="text-xl font-extrabold leading-tight text-[#141414]">{g.titulo}</h3>
                 {g.nota && (
-                  <p className="text-sm font-semibold text-terracota">{g.nota}</p>
+                  <p className="text-sm font-bold text-[#141414]">{g.nota}</p>
                 )}
               </div>
               {g.linhas.map(([servico, detalhe, preco, prazo]) => (
                 <div
                   key={servico}
-                  className="grid gap-1 border-b border-border py-3 sm:grid-cols-[1fr_auto] sm:gap-6"
+                  className="grid gap-2 border-b-2 border-dashed border-[#141414]/30 px-1 py-3 sm:grid-cols-[1fr_auto] sm:gap-6"
                 >
                   <div>
                     <p className="text-lg font-bold leading-tight">{servico}</p>
@@ -104,16 +115,18 @@ export default function Orcamento({ children }: { children: ReactNode }) {
                     )}
                   </div>
                   <div className="text-sm sm:text-right">
-                    <p className="font-semibold text-terracota">{preco}</p>
-                    {prazo && <p className="text-muted-foreground">{prazo}</p>}
+                    <p className="inline-block rounded-[4px_12px_4px_12px] border-2 border-[#141414] bg-white px-2.5 py-1 text-base font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]">
+                      {preco}
+                    </p>
+                    {prazo && <p className="mt-1.5 text-muted-foreground">{prazo}</p>}
                   </div>
                 </div>
               ))}
             </section>
           ))}
           <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 text-base leading-snug">
-            <p className="font-semibold">O que é uma lauda</p>
-            <p className="mt-1 text-muted-foreground">
+            <p className="font-extrabold">O que é uma lauda</p>
+            <p className="mt-1 text-[#141414]">
               Lauda é a unidade usada para medir o tamanho de um texto e calcular o trabalho de
               revisão e edição. Ela não equivale a uma página do livro. Aqui, cada lauda tem{' '}
               {fmt(LAUDA)} caracteres, contando os espaços. Cada profissional pode adotar outro
@@ -121,10 +134,10 @@ export default function Orcamento({ children }: { children: ReactNode }) {
             </p>
           </div>
           <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 text-base leading-snug">
-            <p className="font-semibold">
+            <p className="font-extrabold">
               Exemplo: obra de 170 laudas e 160 páginas, com revisão e copydesk (nível 2)
             </p>
-            <p className="mt-1 text-muted-foreground">
+            <p className="mt-1 text-[#141414]">
               Total estimado, sem impressão: R$ 4.970 a R$ 9.710, em 21 a 40 dias úteis.
             </p>
           </div>
