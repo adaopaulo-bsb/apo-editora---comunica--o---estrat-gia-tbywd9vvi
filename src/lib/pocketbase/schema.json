@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T21:27:21.606Z",
+  "generatedAt": "2026-12-02T14:15:51.476Z",
   "collections": [
     {
       "name": "users",
@@ -329,7 +329,7 @@
         "list": "@request.auth.id != '' && (autor_id = @request.auth.id || autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
         "view": "@request.auth.id != '' && (autor_id = @request.auth.id || autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
         "create": "@request.auth.id != '' && @request.auth.verified = true && (@request.auth.id != '')",
-        "update": "@request.auth.id != '' && (autor_id = @request.auth.id || autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
+        "update": "@request.auth.role = 'admin' || @request.auth.role = 'editor'",
         "delete": "@request.auth.id != '' && (autor_id = @request.auth.id || autor.usuario = @request.auth.id || @request.auth.role = 'admin')"
       },
       "fields": [
@@ -441,6 +441,18 @@
           "required": false,
           "system": false,
           "selectValues": ["rascunho", "em_andamento", "concluida", "arquivada"]
+        },
+        {
+          "name": "etapas_contratadas",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "prazos_etapas",
+          "type": "json",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE INDEX idx_obras_autor_created ON obras (autor, created DESC)"]
@@ -901,7 +913,7 @@
       "apiRules": {
         "list": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
         "view": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
-        "create": "@request.auth.role = 'admin'",
+        "create": "@request.auth.role = 'admin' || @request.auth.role = 'editor'",
         "update": "@request.auth.role = 'admin' || @request.auth.role = 'editor'",
         "delete": null
       },
@@ -1478,20 +1490,13 @@
       "name": "entregas",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != '' && (etapa_id.pedido_item_id.pedido_id.obra.autor_id = @request.auth.id || etapa_id.pedido_item_id.pedido_id.obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
-        "view": "@request.auth.id != '' && (etapa_id.pedido_item_id.pedido_id.obra.autor_id = @request.auth.id || etapa_id.pedido_item_id.pedido_id.obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
+        "list": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || etapa_id.pedido_item_id.pedido_id.obra.autor_id = @request.auth.id || etapa_id.pedido_item_id.pedido_id.obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
+        "view": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || etapa_id.pedido_item_id.pedido_id.obra.autor_id = @request.auth.id || etapa_id.pedido_item_id.pedido_id.obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
         "create": "@request.auth.role = 'admin' || @request.auth.role = 'editor'",
-        "update": "@request.auth.id != '' && (etapa_id.pedido_item_id.pedido_id.obra.autor_id = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
+        "update": "@request.auth.role = 'admin' || @request.auth.role = 'editor'",
         "delete": "@request.auth.role = 'admin'"
       },
       "fields": [
-        {
-          "name": "etapa_id",
-          "type": "relation",
-          "required": true,
-          "system": false,
-          "collectionRef": "etapas"
-        },
         {
           "name": "arquivo_id",
           "type": "relation",
@@ -1524,11 +1529,69 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "etapa_id",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "etapas"
+        },
+        {
+          "name": "obra",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "obras"
+        },
+        {
+          "name": "titulo",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "arquivo",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "precisa_aprovacao",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["enviada", "aguardando_autor", "aprovada", "ajustes_pedidos"]
+        },
+        {
+          "name": "comentario_autor",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "anexo_autor",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "respondida_em",
+          "type": "date",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
         "CREATE INDEX idx_entregas_etapa ON entregas (etapa_id)",
-        "CREATE INDEX idx_entregas_arquivo ON entregas (arquivo_id)"
+        "CREATE INDEX idx_entregas_arquivo ON entregas (arquivo_id)",
+        "CREATE INDEX `idx_entregas_obra` ON `entregas` (obra)"
       ]
     },
     {
@@ -1661,6 +1724,57 @@
         "CREATE INDEX idx_contatos_obra ON contatos_comerciais (obra_id)",
         "CREATE INDEX idx_contatos_usuario ON contatos_comerciais (usuario_id)",
         "CREATE INDEX idx_contatos_status ON contatos_comerciais (status)"
+      ]
+    },
+    {
+      "name": "recados",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
+        "view": "@request.auth.id != '' && (obra.autor_id = @request.auth.id || obra.autor.usuario = @request.auth.id || @request.auth.role = 'admin' || @request.auth.role = 'editor')",
+        "create": "@request.auth.role = 'admin' || @request.auth.role = 'editor' || @request.auth.role = 'autor'",
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "obra",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "obras"
+        },
+        {
+          "name": "autor_recado",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "texto",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_recados_obra_created ON recados (obra, created DESC)",
+        "CREATE INDEX idx_recados_autor_recado ON recados (autor_recado)"
       ]
     }
   ]
