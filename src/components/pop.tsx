@@ -217,10 +217,26 @@ export const Rotativa = ({ itens }: { itens: string[] }) => {
 
 /* Estante de gêneros: livros deitados numa pilha sobre a prateleira, conversando com o menu-estante */
 const livrosDeitados = [
-  { fundo: PADROES.xadrezRosa, largura: 'w-[210px] sm:w-[260px]', desvio: 'translate-x-[18px] -rotate-[2deg]' },
-  { fundo: PADROES.bolinhasCeu, largura: 'w-[240px] sm:w-[300px]', desvio: '-translate-x-[10px] rotate-[1.5deg]' },
-  { fundo: PADROES.listrasAmarelo, largura: 'w-[230px] sm:w-[290px]', desvio: 'translate-x-[8px] -rotate-1' },
-  { fundo: PADROES.listrasBuriti, largura: 'w-[260px] sm:w-[330px]', desvio: '-translate-x-[6px] rotate-[0.8deg]' },
+  {
+    fundo: PADROES.xadrezRosa,
+    largura: 'w-[210px] sm:w-[260px]',
+    desvio: 'translate-x-[18px] -rotate-[2deg]',
+  },
+  {
+    fundo: PADROES.bolinhasCeu,
+    largura: 'w-[240px] sm:w-[300px]',
+    desvio: '-translate-x-[10px] rotate-[1.5deg]',
+  },
+  {
+    fundo: PADROES.listrasAmarelo,
+    largura: 'w-[230px] sm:w-[290px]',
+    desvio: 'translate-x-[8px] -rotate-1',
+  },
+  {
+    fundo: PADROES.listrasBuriti,
+    largura: 'w-[260px] sm:w-[330px]',
+    desvio: '-translate-x-[6px] rotate-[0.8deg]',
+  },
   {
     fundo: `radial-gradient(#D9A441 1.8px, transparent 2.2px) 0 0 / 10px 10px, ${CORES.cerrado}`,
     largura: 'w-[290px] sm:w-[360px]',
@@ -243,7 +259,9 @@ export const EstanteGeneros = ({
       >
         Gêneros que editamos
       </p>
-      <p className="-mt-2 text-sm text-muted-foreground">Toque num livro para ver as obras daquele gênero.</p>
+      <p className="-mt-2 text-sm text-muted-foreground">
+        Toque num livro para ver as obras daquele gênero.
+      </p>
       <ul className="flex flex-col items-center">
         {itens.map((g, i) => {
           const l = livrosDeitados[i % livrosDeitados.length]
