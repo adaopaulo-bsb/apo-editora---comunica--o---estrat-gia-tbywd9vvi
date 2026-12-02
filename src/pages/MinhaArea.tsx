@@ -262,6 +262,15 @@ export default function MinhaArea() {
               {nome ? `Olá, ${nome}` : 'Minhas obras'}
             </h1>
           </div>
+          {['editor', 'admin'].includes(String(pb.authStore.record?.role ?? '')) && (
+            <Link
+              to="/editor"
+              className="botao-pop inline-flex min-h-[48px] items-center gap-2 rounded-[6px_22px_6px_22px] border-[3px] border-[#141414] bg-[#141414] px-4 font-pop text-base font-extrabold text-[#FFC727]"
+            >
+              Área do editor
+              <Seta />
+            </Link>
+          )}
           <button
             type="button"
             onClick={sair}
@@ -346,6 +355,13 @@ export default function MinhaArea() {
                   </ul>
                 )}
 
+                <Link
+                  to={`/minha-area/obra/${o.id}`}
+                  className="botao-pop mt-5 flex min-h-[54px] items-center justify-between gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-5 font-pop text-lg font-extrabold text-[#141414] shadow-[5px_5px_0_#141414]"
+                >
+                  Acompanhar a obra
+                  <Seta />
+                </Link>
                 <FalarComEditor>
                   <button
                     type="button"
