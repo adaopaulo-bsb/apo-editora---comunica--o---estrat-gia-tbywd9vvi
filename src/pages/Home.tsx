@@ -6,7 +6,7 @@ import FalarComEditor from '@/components/FalarComEditor'
 const etapas = [
   [
     'Raio-X da obra',
-    'Diagnóstico automático prévio com nota de prontidão, pontos fortes, ajustes e um exemplo de antes e depois.',
+    'Diagnóstico prévio com nota de prontidão, pontos fortes, ajustes e um exemplo de antes e depois.',
     'Gratuito',
   ],
   [
@@ -204,17 +204,22 @@ const leque = [
   {
     capa: '/capas/fc1.jpg',
     alt: 'Capa de Fígado e Coração, 1ª edição',
-    cls: 'left-28 top-4 h-80 -rotate-[3deg]',
+    cls: 'left-24 top-4 h-80 -rotate-[3deg]',
   },
   {
     capa: '/capas/dv.jpg',
     alt: 'Capa de O Direito à Vida',
-    cls: 'left-56 top-10 h-[19rem] rotate-[4deg]',
+    cls: 'left-48 top-10 h-[19rem] rotate-[2deg]',
+  },
+  {
+    capa: '/capas/stf.jpg',
+    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal',
+    cls: 'left-[17rem] top-14 h-[17rem] rotate-[5deg]',
   },
   {
     capa: '/capas/fc2.jpg',
     alt: 'Capa de Fígado e Coração, 2ª edição',
-    cls: 'left-80 top-2 h-80 rotate-[9deg]',
+    cls: 'left-96 top-2 h-80 rotate-[9deg]',
   },
 ]
 
@@ -334,7 +339,7 @@ export default function Home() {
           </div>
         </div>
         <div className="flex h-[15rem] w-full min-w-0 items-center justify-center overflow-hidden sm:h-[26rem] sm:flex-1 sm:basis-[400px]">
-          <div className="relative h-[26rem] w-[34rem] flex-none scale-[0.55] sm:w-[30rem] sm:scale-100">
+          <div className="relative h-[26rem] w-[38rem] flex-none scale-[0.5] sm:scale-[0.85]">
             {leque.map((l) => (
               <img
                 key={l.capa}

@@ -591,7 +591,7 @@ export default function RaioX() {
                   </div>
                 )}
                 <p className="font-sans text-xs text-muted-foreground">
-                  Este diagnóstico é automático e prévio, feito sobre os primeiros {LIMITE_TEXTO}{' '}
+                  Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO}{' '}
                   caracteres do manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a
                   obra inteira e é a etapa seguinte.
                 </p>
