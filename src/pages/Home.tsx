@@ -213,19 +213,61 @@ const trajetoriaTati = {
 
 /* Capas que flutuam no palco da abertura (composição de 560 × 500, reduzida no celular) */
 const palco = [
-  { capa: '/capas/anuario.jpg', alt: 'Capa do Anuário da Advocacia Pública', pos: 'left-[30px] top-[96px] h-[200px]', r: '-8deg', atraso: '0s' },
-  { capa: '/capas/dv.jpg', alt: 'Capa de O Direito à Vida', pos: 'left-[200px] top-[40px] h-[210px]', r: '3deg', atraso: '-1.7s' },
-  { capa: '/capas/fc1.jpg', alt: 'Capa de Fígado e Coração, 1ª edição', pos: 'left-[380px] top-[60px] h-[210px]', r: '7deg', atraso: '-3.1s' },
-  { capa: '/capas/stf.jpg', alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal', pos: 'left-[110px] top-[280px] h-[180px]', r: '-4deg', atraso: '-0.9s' },
-  { capa: '/capas/fc2.jpg', alt: 'Capa de Fígado e Coração, 2ª edição', pos: 'left-[330px] top-[262px] h-[214px]', r: '5deg', atraso: '-2.4s' },
+  {
+    capa: '/capas/anuario.jpg',
+    alt: 'Capa do Anuário da Advocacia Pública',
+    pos: 'left-[30px] top-[96px] h-[200px]',
+    r: '-8deg',
+    atraso: '0s',
+  },
+  {
+    capa: '/capas/dv.jpg',
+    alt: 'Capa de O Direito à Vida',
+    pos: 'left-[200px] top-[40px] h-[210px]',
+    r: '3deg',
+    atraso: '-1.7s',
+  },
+  {
+    capa: '/capas/fc1.jpg',
+    alt: 'Capa de Fígado e Coração, 1ª edição',
+    pos: 'left-[380px] top-[60px] h-[210px]',
+    r: '7deg',
+    atraso: '-3.1s',
+  },
+  {
+    capa: '/capas/stf.jpg',
+    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal',
+    pos: 'left-[110px] top-[280px] h-[180px]',
+    r: '-4deg',
+    atraso: '-0.9s',
+  },
+  {
+    capa: '/capas/fc2.jpg',
+    alt: 'Capa de Fígado e Coração, 2ª edição',
+    pos: 'left-[330px] top-[262px] h-[214px]',
+    r: '5deg',
+    atraso: '-2.4s',
+  },
 ]
 
 /* Cada etapa é uma folha que sai da rotativa, com estampa, canto e sombra próprios */
 const estiloEtapa = [
-  { fundo: PADROES.listrasAmarelo, cls: 'rounded-[4px_4px_36px_4px] shadow-[6px_6px_0_#1E9BD7] -rotate-[1.2deg]' },
-  { fundo: PADROES.bolinhasCeu, cls: 'rounded-[4px_4px_4px_36px] shadow-[-6px_6px_0_#EC3D8A] rotate-1' },
-  { fundo: PADROES.xadrezRosa, cls: 'rounded-[4px_4px_36px_4px] shadow-[6px_6px_0_#1FA463] -rotate-[0.8deg]' },
-  { fundo: PADROES.listrasBuriti, cls: 'rounded-[4px_4px_4px_36px] shadow-[-6px_6px_0_#E2491F] rotate-[1.2deg]' },
+  {
+    fundo: PADROES.listrasAmarelo,
+    cls: 'rounded-[4px_4px_36px_4px] shadow-[6px_6px_0_#1E9BD7] -rotate-[1.2deg]',
+  },
+  {
+    fundo: PADROES.bolinhasCeu,
+    cls: 'rounded-[4px_4px_4px_36px] shadow-[-6px_6px_0_#EC3D8A] rotate-1',
+  },
+  {
+    fundo: PADROES.xadrezRosa,
+    cls: 'rounded-[4px_4px_36px_4px] shadow-[6px_6px_0_#1FA463] -rotate-[0.8deg]',
+  },
+  {
+    fundo: PADROES.listrasBuriti,
+    cls: 'rounded-[4px_4px_4px_36px] shadow-[-6px_6px_0_#E2491F] rotate-[1.2deg]',
+  },
 ]
 
 const sombraObra = [
@@ -303,7 +345,14 @@ const CartaoEquipe = ({
             aria-hidden="true"
             className={`transition-transform ${aberto ? 'rotate-180' : ''}`}
           >
-            <path d="M2 5 L8 11 L14 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M2 5 L8 11 L14 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <div
@@ -477,7 +526,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="equipe" className="py-16 text-[#FFF6E5]" style={{ background: PADROES.bolinhasCerrado }}>
+      <section
+        id="equipe"
+        className="py-16 text-[#FFF6E5]"
+        style={{ background: PADROES.bolinhasCerrado }}
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col gap-4">
             <Fita clara>Quem edita o seu livro</Fita>
@@ -583,7 +636,11 @@ export default function Home() {
             Alguns trabalhos que mostram a nossa experiência com diferentes tipos de texto.
           </p>
         </div>
-        <div className="mb-10 mt-7 flex flex-wrap gap-3" role="group" aria-label="Filtrar obras por área">
+        <div
+          className="mb-10 mt-7 flex flex-wrap gap-3"
+          role="group"
+          aria-label="Filtrar obras por área"
+        >
           {filtros.map(([id, nome]) => (
             <button
               key={id}

@@ -45,7 +45,13 @@ export const classeBotaoLivro = (tinta = false) =>
       : 'bg-[#FFC727] text-[#141414] shadow-[6px_6px_0_#141414]'
   }`
 
-export const MioloBotaoLivro = ({ children, tinta = false }: { children: ReactNode; tinta?: boolean }) => (
+export const MioloBotaoLivro = ({
+  children,
+  tinta = false,
+}: {
+  children: ReactNode
+  tinta?: boolean
+}) => (
   <>
     <span className="flex flex-1 items-center justify-between gap-3 pl-5 pr-4 text-left">
       {children}
@@ -169,7 +175,10 @@ export const SOL =
 export const Rotativa = ({ itens }: { itens: string[] }) => {
   const texto = `A ROTATIVA DA APO IMPRIME ● ${itens.map((i) => i.toUpperCase()).join(' ● ')} ●`
   return (
-    <section aria-label="Gêneros que editamos" className="relative h-[140px] overflow-hidden bg-[#141414]">
+    <section
+      aria-label="Gêneros que editamos"
+      className="relative h-[140px] overflow-hidden bg-[#141414]"
+    >
       <p className="sr-only">Gêneros que editamos: {itens.join(', ')}.</p>
       <div
         aria-hidden="true"
@@ -187,14 +196,18 @@ export const Rotativa = ({ itens }: { itens: string[] }) => {
       <div
         aria-hidden="true"
         className="gira absolute -left-[38px] top-[18px] flex h-[104px] w-[104px] items-center justify-center rounded-full border-4 border-[#FFF6E5] sm:left-[60px]"
-        style={{ background: `repeating-conic-gradient(${CORES.amarelo} 0 26deg, ${TINTA} 26deg 32deg)` }}
+        style={{
+          background: `repeating-conic-gradient(${CORES.amarelo} 0 26deg, ${TINTA} 26deg 32deg)`,
+        }}
       >
         <span className="h-[30px] w-[30px] rounded-full border-4 border-[#141414] bg-[#EC3D8A]" />
       </div>
       <div
         aria-hidden="true"
         className="gira absolute -right-[38px] top-[18px] flex h-[104px] w-[104px] items-center justify-center rounded-full border-4 border-[#FFF6E5] [animation-direction:reverse] sm:right-[60px]"
-        style={{ background: `repeating-conic-gradient(${CORES.rosa} 0 26deg, ${TINTA} 26deg 32deg)` }}
+        style={{
+          background: `repeating-conic-gradient(${CORES.rosa} 0 26deg, ${TINTA} 26deg 32deg)`,
+        }}
       >
         <span className="h-[30px] w-[30px] rounded-full border-4 border-[#141414] bg-[#1E9BD7]" />
       </div>
