@@ -175,7 +175,7 @@ const trajetoriaAdao = {
 
 const trajetoriaTati = {
   rotulo: 'Trajetória de Tati Rocha',
-  titulo: 'Professora de texto, autora e Editora-Associada',
+  titulo: 'Professora de texto, autora e Editora-associada',
   texto:
     'Quase uma década em sala de aula ensinando a ler e a escrever, e hoje autora publicada. Esse olhar de professora orienta a leitura e a coordenação editorial de contos e crônicas na APO.',
   itens: [
@@ -452,7 +452,7 @@ export default function Home() {
                 />
                 <div>
                   <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
-                    Editora-Associada
+                    Editora-associada
                   </p>
                   <h3 className="font-display text-2xl font-semibold">Tati Rocha</h3>
                 </div>
@@ -526,12 +526,12 @@ export default function Home() {
                 o.paginaCreditos ? 'md:col-span-2' : ''
               }`}
             >
-              <div className="flex flex-none gap-3 self-start">
+              <div className="flex flex-none gap-3 self-center sm:self-start">
                 <img
                   src={o.capa}
                   alt={o.alt}
                   className={`w-auto flex-none shadow-[0_8px_20px_rgba(28,26,23,0.25)] ${
-                    o.paginaCreditos ? 'h-44 sm:h-56' : 'h-56'
+                    o.paginaCreditos ? 'h-44 sm:h-56' : 'h-72 sm:h-56'
                   }`}
                 />
                 {o.paginaCreditos && (

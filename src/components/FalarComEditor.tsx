@@ -11,7 +11,7 @@ import {
 
 const editores = [
   { nome: 'Adão Paulo Oliveira', papel: 'Editor', telefone: '5561999656652' },
-  { nome: 'Tati Rocha', papel: 'Editora-Associada', telefone: '5561999395260' },
+  { nome: 'Tati Rocha', papel: 'Editora-associada', telefone: '5561999395260' },
 ]
 
 const mensagem = 'Olá! Vim pelo site da APO Editora e gostaria de falar sobre a minha obra.'
