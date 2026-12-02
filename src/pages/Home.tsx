@@ -235,6 +235,13 @@ const palco = [
     atraso: '-3.1s',
   },
   {
+    capa: '/capas/cartas.jpg',
+    alt: 'Capa de Cartas de Adão',
+    pos: 'left-[220px] top-[228px] h-[130px]',
+    r: '-6deg',
+    atraso: '-4s',
+  },
+  {
     capa: '/capas/stf.jpg',
     alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal',
     pos: 'left-[110px] top-[280px] h-[180px]',
