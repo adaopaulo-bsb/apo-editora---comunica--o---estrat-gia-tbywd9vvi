@@ -13,7 +13,6 @@ import {
   PADROES,
   PAPEL,
   EstanteGeneros,
-  SOL,
   Seta,
   classeBotaoFolha,
   classeBotaoLivro,
@@ -313,18 +312,12 @@ const CartaoEquipe = ({
       className={`rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 text-[#141414] sm:p-7 ${sombra}`}
     >
       <div className="flex items-center gap-4">
-        <div className="relative h-[132px] w-[132px] flex-none">
-          <div
-            aria-hidden="true"
-            className="gira-lento absolute inset-0"
-            style={{ background: corSol, clipPath: SOL }}
-          />
-          <img
-            src={retrato}
-            alt={nome}
-            className="absolute inset-[18px] h-[96px] w-[96px] rounded-full border-4 border-[#141414] object-cover"
-          />
-        </div>
+        <img
+          src={retrato}
+          alt={nome}
+          className="h-[104px] w-[104px] flex-none rounded-full border-[3px] border-[#141414] object-cover"
+          style={{ boxShadow: `4px 4px 0 ${corSol}` }}
+        />
         <div className="min-w-0">
           <span
             className="inline-block border-2 border-[#141414] px-2.5 py-0.5 font-pop text-xs font-extrabold uppercase tracking-[1px]"
