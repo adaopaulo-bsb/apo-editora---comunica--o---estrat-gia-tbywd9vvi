@@ -303,17 +303,23 @@
 
 /* Pop do Cerrado: estante do menu e botões */
 .lombada {
-  transition: transform 0.25s;
+  transition: translate 0.25s;
 }
 .lombada:hover,
 .lombada:focus-visible {
-  transform: translateY(-10px);
+  translate: 0 -10px;
 }
+/* A onda percorre a estante e se repete a cada 12 segundos */
 .lombada-onda {
-  animation: lombada-onda 1.3s ease-in-out;
+  animation: lombada-onda 12s ease-in-out infinite;
 }
 @keyframes lombada-onda {
-  40% {
+  0%,
+  12%,
+  100% {
+    transform: translateY(0);
+  }
+  6% {
     transform: translateY(-12px);
   }
 }
@@ -412,5 +418,19 @@
   .corre,
   .corre-rapido {
     animation: none;
+  }
+}
+
+/* Revisão final: foco visível no teclado e rolagem suave para as âncoras */
+.botao-pop:focus-visible {
+  outline: 3px solid #1e9bd7;
+  outline-offset: 3px;
+}
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
