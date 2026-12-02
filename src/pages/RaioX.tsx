@@ -241,8 +241,11 @@ export default function RaioX() {
     e.preventDefault()
     if (!arquivo) return setErro('Escolha o arquivo do manuscrito.')
     if (arquivo.size === 0)
-      return setErro('Este arquivo está vazio. Abra-o no seu computador, salve de novo e envie outra vez.')
-    if (arquivo.size > 25 * 1024 * 1024) return setErro('O arquivo passa de 25 MB. Envie uma versão menor.')
+      return setErro(
+        'Este arquivo está vazio. Abra-o no seu computador, salve de novo e envie outra vez.',
+      )
+    if (arquivo.size > 25 * 1024 * 1024)
+      return setErro('O arquivo passa de 25 MB. Envie uma versão menor.')
     if (!aceite) return setErro('É preciso aceitar o uso do manuscrito para a análise.')
     setErro('')
     setEnviando(true)
