@@ -13,13 +13,15 @@ const COLECOES_TEXTO = ['arquivos', 'entregas']
 function TextoLido({ texto }: { texto: string }) {
   const blocos = texto.split(/\n{2,}/).filter((b) => b.trim())
   const negrito = (t: string) =>
-    t.split(/(\*\*[^*]+\*\*)/g).map((parte, i) =>
-      parte.startsWith('**') && parte.endsWith('**') && parte.length > 4 ? (
-        <strong key={i}>{parte.slice(2, -2)}</strong>
-      ) : (
-        <Fragment key={i}>{parte}</Fragment>
-      ),
-    )
+    t
+      .split(/(\*\*[^*]+\*\*)/g)
+      .map((parte, i) =>
+        parte.startsWith('**') && parte.endsWith('**') && parte.length > 4 ? (
+          <strong key={i}>{parte.slice(2, -2)}</strong>
+        ) : (
+          <Fragment key={i}>{parte}</Fragment>
+        ),
+      )
   return (
     <div className="mx-auto max-w-[72ch] space-y-3 p-5 text-[17px] leading-relaxed">
       {blocos.map((b, i) => {
@@ -165,7 +167,12 @@ const BotoesArquivo = ({ registro, nome, campo = 'arquivo', titulo, className = 
                     : 'Não foi possível exibir o arquivo aqui. Baixe para ler.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={baixar} disabled={baixando} className={classeBotao}>
+                  <button
+                    type="button"
+                    onClick={baixar}
+                    disabled={baixando}
+                    className={classeBotao}
+                  >
                     {baixando ? 'Baixando…' : 'Baixar'}
                   </button>
                   {!semPrevia && !ehTexto && (
