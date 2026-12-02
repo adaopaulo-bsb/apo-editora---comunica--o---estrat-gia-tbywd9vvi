@@ -472,7 +472,19 @@ export default function Home() {
         </div>
       </section>
 
-      <EstanteGeneros itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']} />
+      <EstanteGeneros
+        itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']}
+        aoEscolher={(g) => {
+          const mapa: Record<string, Filtro> = {
+            Contos: 'contos',
+            Crônicas: 'contos',
+            Poesia: 'poesia',
+            Jurídico: 'juridico',
+          }
+          setFiltro(mapa[g] ?? 'todas')
+          document.getElementById('obras')?.scrollIntoView({ behavior: 'smooth' })
+        }}
+      />
 
       <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="flex flex-col gap-4">

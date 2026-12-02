@@ -228,7 +228,13 @@ const livrosDeitados = [
   },
 ]
 
-export const EstanteGeneros = ({ itens }: { itens: string[] }) => (
+export const EstanteGeneros = ({
+  itens,
+  aoEscolher,
+}: {
+  itens: string[]
+  aoEscolher: (genero: string) => void
+}) => (
   <section aria-labelledby="generos-titulo" className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6">
     <div className="flex flex-col items-center gap-4 text-center">
       <p
@@ -237,18 +243,23 @@ export const EstanteGeneros = ({ itens }: { itens: string[] }) => (
       >
         Gêneros que editamos
       </p>
+      <p className="-mt-2 text-sm text-muted-foreground">Toque num livro para ver as obras daquele gênero.</p>
       <ul className="flex flex-col items-center">
         {itens.map((g, i) => {
           const l = livrosDeitados[i % livrosDeitados.length]
           return (
-            <li
-              key={g}
-              className={`lombada flex h-[46px] items-center justify-center rounded-[4px] border-[3px] border-[#141414] sm:h-[52px] ${l.largura} ${l.desvio} ${i > 0 ? '-mt-[3px]' : ''}`}
-              style={{ background: l.fundo }}
-            >
-              <span className="border-2 border-[#141414] bg-[#FFF6E5] px-3 py-1 font-pop text-[17px] font-extrabold leading-none text-[#141414] sm:text-lg">
-                {g}
-              </span>
+            <li key={g} className={`${i > 0 ? '-mt-[3px]' : ''}`}>
+              <button
+                type="button"
+                onClick={() => aoEscolher(g)}
+                aria-label={`Ver obras de ${g}`}
+                className={`lombada flex h-[46px] items-center justify-center rounded-[4px] border-[3px] border-[#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1E9BD7] sm:h-[52px] ${l.largura} ${l.desvio}`}
+                style={{ background: l.fundo }}
+              >
+                <span className="border-2 border-[#141414] bg-[#FFF6E5] px-3 py-1 font-pop text-[17px] font-extrabold leading-none text-[#141414] sm:text-lg">
+                  {g}
+                </span>
+              </button>
             </li>
           )
         })}
