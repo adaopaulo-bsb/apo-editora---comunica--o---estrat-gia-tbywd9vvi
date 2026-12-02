@@ -99,9 +99,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
                 style={{ background: CORES_GRUPO[gi % CORES_GRUPO.length] }}
               >
                 <h3 className="text-xl font-extrabold leading-tight text-[#141414]">{g.titulo}</h3>
-                {g.nota && (
-                  <p className="text-sm font-bold text-[#141414]">{g.nota}</p>
-                )}
+                {g.nota && <p className="text-sm font-bold text-[#141414]">{g.nota}</p>}
               </div>
               {g.linhas.map(([servico, detalhe, preco, prazo]) => (
                 <div
@@ -110,9 +108,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
                 >
                   <div>
                     <p className="text-lg font-bold leading-tight">{servico}</p>
-                    {detalhe && (
-                      <p className="text-sm text-muted-foreground">{detalhe}</p>
-                    )}
+                    {detalhe && <p className="text-sm text-muted-foreground">{detalhe}</p>}
                   </div>
                   <div className="text-sm sm:text-right">
                     <p className="inline-block rounded-[4px_12px_4px_12px] border-2 border-[#141414] bg-white px-2.5 py-1 text-base font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]">
