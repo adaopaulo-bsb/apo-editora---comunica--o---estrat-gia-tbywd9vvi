@@ -420,3 +420,17 @@
     animation: none;
   }
 }
+
+/* Revisão final: foco visível no teclado e rolagem suave para as âncoras */
+.botao-pop:focus-visible {
+  outline: 3px solid #1e9bd7;
+  outline-offset: 3px;
+}
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
