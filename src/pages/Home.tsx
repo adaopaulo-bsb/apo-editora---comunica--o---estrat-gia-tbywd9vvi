@@ -1,7 +1,23 @@
-/* Home pública da APO Editora: identidade "Papel e Cerrado" */
-import { useId, useState, type ReactNode } from 'react'
+/* Home pública da APO Editora: visual "Pop do Cerrado" */
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import Orcamento from '@/components/Orcamento'
 import FalarComEditor from '@/components/FalarComEditor'
+import {
+  CORES,
+  Destaque,
+  Fita,
+  LivroVoando,
+  Marcador,
+  MioloBotaoLivro,
+  NumeroEstampado,
+  PADROES,
+  PAPEL,
+  Rotativa,
+  SOL,
+  Seta,
+  classeBotaoFolha,
+  classeBotaoLivro,
+} from '@/components/pop'
 
 const etapas = [
   [
@@ -195,71 +211,80 @@ const trajetoriaTati = {
   ],
 }
 
-const leque = [
-  {
-    capa: '/capas/anuario.jpg',
-    alt: 'Capa do Anuário da Advocacia Pública',
-    cls: 'left-0 top-16 h-72 -rotate-[9deg]',
-  },
-  {
-    capa: '/capas/fc1.jpg',
-    alt: 'Capa de Fígado e Coração, 1ª edição',
-    cls: 'left-24 top-4 h-80 -rotate-[3deg]',
-  },
-  {
-    capa: '/capas/dv.jpg',
-    alt: 'Capa de O Direito à Vida',
-    cls: 'left-48 top-10 h-[19rem] rotate-[2deg]',
-  },
-  {
-    capa: '/capas/stf.jpg',
-    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal',
-    cls: 'left-[17rem] top-14 h-[17rem] rotate-[5deg]',
-  },
-  {
-    capa: '/capas/fc2.jpg',
-    alt: 'Capa de Fígado e Coração, 2ª edição',
-    cls: 'left-96 top-2 h-80 rotate-[9deg]',
-  },
+/* Capas que flutuam no palco da abertura (composição de 560 × 500, reduzida no celular) */
+const palco = [
+  { capa: '/capas/anuario.jpg', alt: 'Capa do Anuário da Advocacia Pública', pos: 'left-[30px] top-[96px] h-[200px]', r: '-8deg', atraso: '0s' },
+  { capa: '/capas/dv.jpg', alt: 'Capa de O Direito à Vida', pos: 'left-[200px] top-[40px] h-[210px]', r: '3deg', atraso: '-1.7s' },
+  { capa: '/capas/fc1.jpg', alt: 'Capa de Fígado e Coração, 1ª edição', pos: 'left-[380px] top-[60px] h-[210px]', r: '7deg', atraso: '-3.1s' },
+  { capa: '/capas/stf.jpg', alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal', pos: 'left-[110px] top-[280px] h-[180px]', r: '-4deg', atraso: '-0.9s' },
+  { capa: '/capas/fc2.jpg', alt: 'Capa de Fígado e Coração, 2ª edição', pos: 'left-[330px] top-[262px] h-[214px]', r: '5deg', atraso: '-2.4s' },
 ]
 
-/* Seta dos botões "Pop do Cerrado": a mesma em todos */
-const Seta = () => (
-  <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" className="flex-none">
-    <path
-      d="M1 9 H23 M16 2 L23 9 L16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-)
+/* Cada etapa é uma folha que sai da rotativa, com estampa, canto e sombra próprios */
+const estiloEtapa = [
+  { fundo: PADROES.listrasAmarelo, cls: 'rounded-[4px_4px_36px_4px] shadow-[6px_6px_0_#1E9BD7] -rotate-[1.2deg]' },
+  { fundo: PADROES.bolinhasCeu, cls: 'rounded-[4px_4px_4px_36px] shadow-[-6px_6px_0_#EC3D8A] rotate-1' },
+  { fundo: PADROES.xadrezRosa, cls: 'rounded-[4px_4px_36px_4px] shadow-[6px_6px_0_#1FA463] -rotate-[0.8deg]' },
+  { fundo: PADROES.listrasBuriti, cls: 'rounded-[4px_4px_4px_36px] shadow-[-6px_6px_0_#E2491F] rotate-[1.2deg]' },
+]
 
-const Rotulo = ({ children }: { children: string }) => (
-  <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-    {children}
-  </p>
-)
+const sombraObra = [
+  'shadow-[6px_6px_0_#1E9BD7]',
+  'shadow-[6px_6px_0_#EC3D8A]',
+  'shadow-[6px_6px_0_#1FA463]',
+  'shadow-[6px_6px_0_#FFC727]',
+]
 
-const Chip = ({ children }: { children: string }) => (
-  <span className="rounded-full border border-foreground/25 px-3 py-1 font-sans text-xs font-medium text-muted-foreground">
-    {children}
-  </span>
-)
+const giro = (r: string, atraso = '0s') => ({ '--r': r, animationDelay: atraso }) as CSSProperties
 
 const CartaoEquipe = ({
   dados,
+  retrato,
+  nome,
+  papel,
+  corSol,
+  sombra,
   children,
 }: {
   dados: typeof trajetoriaAdao
+  retrato: string
+  nome: string
+  papel: string
+  corSol: string
+  sombra: string
   children: ReactNode
 }) => {
   const [aberto, setAberto] = useState(false)
   const id = useId()
   return (
-    <article className="bg-background p-7">
+    <article
+      className={`rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 text-[#141414] sm:p-7 ${sombra}`}
+    >
+      <div className="flex items-center gap-4">
+        <div className="relative h-[132px] w-[132px] flex-none">
+          <div
+            aria-hidden="true"
+            className="gira-lento absolute inset-0"
+            style={{ background: corSol, clipPath: SOL }}
+          />
+          <img
+            src={retrato}
+            alt={nome}
+            className="absolute inset-[18px] h-[96px] w-[96px] rounded-full border-4 border-[#141414] object-cover"
+          />
+        </div>
+        <div className="min-w-0">
+          <span
+            className="inline-block border-2 border-[#141414] px-2.5 py-0.5 font-pop text-xs font-extrabold uppercase tracking-[1px]"
+            style={{ background: corSol }}
+          >
+            {papel}
+          </span>
+          <h3 className="mt-2 font-pop text-[28px] font-extrabold leading-[1.05] text-[#141414] [font-stretch:85%]">
+            {nome}
+          </h3>
+        </div>
+      </div>
       {children}
       <div onPointerLeave={(e) => e.pointerType === 'mouse' && setAberto(false)}>
         <button
@@ -268,9 +293,18 @@ const CartaoEquipe = ({
           aria-controls={id}
           onPointerEnter={(e) => e.pointerType === 'mouse' && setAberto(true)}
           onClick={() => setAberto((v) => !v)}
-          className="mt-5 font-sans text-sm font-semibold text-terracota underline-offset-4 [@media(hover:hover)]:hover:underline"
+          className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-pop text-base font-extrabold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
         >
           {aberto ? 'Ocultar trajetória' : 'Ver trajetória completa'}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            className={`transition-transform ${aberto ? 'rotate-180' : ''}`}
+          >
+            <path d="M2 5 L8 11 L14 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
         <div
           id={id}
@@ -279,25 +313,21 @@ const CartaoEquipe = ({
           }`}
         >
           <div className="overflow-hidden">
-            <div className="mt-4 border-t-2 border-terracota pt-4">
-              <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-terracota">
+            <div className="mt-4 border-t-[3px] border-[#141414] pt-4">
+              <p className="font-pop text-xs font-bold uppercase tracking-[1px] text-terracota">
                 {dados.rotulo}
               </p>
-              <h4 className="mt-1 font-display text-xl font-extrabold leading-tight text-primary">
-                {dados.titulo}
-              </h4>
-              <p className="mt-2 font-serif text-base leading-snug text-muted-foreground">
-                {dados.texto}
-              </p>
+              <h4 className="mt-1 font-pop text-xl font-extrabold leading-tight">{dados.titulo}</h4>
+              <p className="mt-2 text-base leading-snug text-muted-foreground">{dados.texto}</p>
               <div className="mt-3">
                 {dados.itens.map(([quando, cargo, onde, texto]) => (
-                  <div key={cargo} className="border-t border-foreground/15 py-3">
-                    <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">
+                  <div key={cargo} className="border-t-2 border-dashed border-[#141414]/30 py-3">
+                    <p className="font-pop text-xs font-bold uppercase tracking-wider text-terracota">
                       {quando}
                     </p>
-                    <p className="font-display text-lg font-semibold leading-tight">{cargo}</p>
-                    {onde && <p className="font-sans text-xs text-muted-foreground">{onde}</p>}
-                    <p className="mt-1 font-serif text-base leading-snug">{texto}</p>
+                    <p className="font-pop text-lg font-extrabold leading-tight">{cargo}</p>
+                    {onde && <p className="text-xs text-muted-foreground">{onde}</p>}
+                    <p className="mt-1 text-base leading-snug">{texto}</p>
                   </div>
                 ))}
               </div>
@@ -309,144 +339,177 @@ const CartaoEquipe = ({
   )
 }
 
+const tituloSecao =
+  'font-pop text-[40px] font-extrabold leading-[1.08] text-[#141414] [font-stretch:82%] sm:text-5xl'
+
 export default function Home() {
   const [filtro, setFiltro] = useState<Filtro>('todas')
   const visiveis = obras.filter((o) => filtro === 'todas' || o.tags.includes(filtro))
 
   return (
-    <>
-      <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-8 px-6 pb-6 pt-12 sm:gap-12 sm:pb-10 sm:pt-16">
-        <div className="min-w-0 flex-1 basis-[420px]">
-          <Rotulo>Talentos Humanos e IA de Última Geração</Rotulo>
-          <h1 className="mt-4 font-display text-4xl sm:text-5xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">
-            Seu livro merece uma edição à altura da{' '}
-            <span className="bg-[linear-gradient(transparent_60%,hsl(var(--accent))_60%)]">
-              sua história
-            </span>
+    <div className="font-pop text-[#141414]">
+      <section
+        id="inicio"
+        className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:pt-10"
+      >
+        <div className="relative flex min-w-0 flex-col gap-5">
+          <LivroVoando
+            esquerda={CORES.terra}
+            direita={CORES.buriti}
+            className="absolute -top-2 right-0 w-16 sm:w-20"
+            style={giro('12deg', '-2s')}
+          />
+          <Fita>Talentos humanos e IA de última geração</Fita>
+          <h1 className="font-pop text-[44px] font-extrabold leading-[1.14] tracking-[-0.5px] text-[#141414] [font-stretch:82%] sm:text-6xl lg:text-[66px]">
+            Seu{' '}
+            <Destaque cor={CORES.rosa} giro={-3}>
+              livro
+            </Destaque>{' '}
+            merece uma edição à altura da <Destaque>sua história</Destaque>
           </h1>
-          <p className="mt-6 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground">
+          <p className="max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
             A APO Comunicação e Estratégia trabalha com um time de profissionais com vasta
             experiência em editoração, e suporte de Inteligência Artificial.
           </p>
-          <p className="mt-3 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-            Responda a um questionário, envie seu manuscrito e receba, sem custo, o Raio-X da obra:
-            um diagnóstico com pontos fortes, ajustes e o caminho até a publicação.
+          <p className="max-w-xl rounded-[4px_26px_4px_26px] border-[3px] border-[#141414] bg-white px-[18px] py-4 text-base leading-relaxed shadow-[6px_6px_0_#1E9BD7] sm:text-[17px]">
+            Responda a um questionário, envie seu manuscrito e receba, sem custo, o{' '}
+            <strong>Raio-X da obra</strong>: um diagnóstico com pontos fortes, ajustes e o caminho
+            até a publicação.
           </p>
-          <div className="mt-8 flex flex-col gap-[18px] font-pop text-[#141414] sm:flex-row sm:flex-wrap">
-            <a
-              href="/raio-x"
-              className="botao-pop flex min-h-[64px] items-stretch overflow-hidden rounded-[6px_30px_6px_30px] border-[3px] border-[#141414] bg-[#FFC727] text-lg font-extrabold shadow-[6px_6px_0_#141414]"
-            >
-              <span className="flex flex-1 items-center justify-between gap-3 pl-5 pr-4">
-                Fazer o Raio-X gratuito
-                <Seta />
-              </span>
-              <span
-                aria-hidden="true"
-                className="w-[26px] border-l-[3px] border-[#141414] bg-[repeating-linear-gradient(#FFF6E5_0_3px,#141414_3px_4px)]"
-              />
+          <div className="mt-2 flex flex-col gap-[18px] sm:flex-row sm:flex-wrap">
+            <a href="/raio-x" className={classeBotaoLivro()}>
+              <MioloBotaoLivro>Fazer o Raio-X gratuito</MioloBotaoLivro>
             </a>
-            <a
-              href="#equipe"
-              className="botao-pop flex min-h-[58px] items-center justify-between gap-3 rounded-[30px_6px_30px_6px] border-[3px] border-[#141414] bg-[#FFF6E5] px-5 text-lg font-bold shadow-[6px_6px_0_#EC3D8A]"
-            >
+            <a href="#equipe" className={classeBotaoFolha()}>
               Conhecer a equipe
               <Seta />
             </a>
           </div>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas'].map((c) => (
-              <Chip key={c}>{c}</Chip>
-            ))}
-          </div>
         </div>
-        <div className="flex h-[15rem] w-full min-w-0 items-center justify-center overflow-hidden sm:h-[26rem] sm:flex-1 sm:basis-[400px]">
-          <div className="relative h-[26rem] w-[38rem] flex-none scale-[0.5] sm:scale-[0.85]">
-            {leque.map((l) => (
+
+        <div
+          className="relative h-[310px] overflow-hidden rounded-[4px_40px_4px_40px] border-[3px] border-[#141414] sm:h-[470px] sm:rounded-[6px_60px_6px_60px] sm:border-4"
+          style={{ background: PADROES.bolinhasAmarelo }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#EC3D8A] [clip-path:polygon(0_64%,100%_28%,100%_100%,0_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#1E9BD7] [clip-path:polygon(60%_100%,100%_56%,100%_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#1FA463] [clip-path:polygon(0_0,22%_0,0_30%)]"
+          />
+          <div className="absolute left-1/2 top-0 h-[500px] w-[560px] origin-top -translate-x-1/2 scale-[0.62] sm:scale-[0.94]">
+            <LivroVoando
+              esquerda={CORES.terra}
+              direita={PAPEL}
+              className="absolute left-[30px] top-[24px] w-20"
+              style={giro('-12deg', '-1.2s')}
+            />
+            {palco.map((c) => (
               <img
-                key={l.capa}
-                src={l.capa}
-                alt={l.alt}
-                className={`absolute w-auto shadow-[0_14px_30px_rgba(28,26,23,0.35)] ${l.cls}`}
+                key={c.capa}
+                src={c.capa}
+                alt={c.alt}
+                className={`flutua absolute w-auto border-[3px] border-[#141414] shadow-[6px_6px_0_#141414] ${c.pos}`}
+                style={giro(c.r, c.atraso)}
               />
             ))}
           </div>
         </div>
       </section>
 
-      <section id="como-funciona" className="mx-auto max-w-6xl px-6 py-14">
-        <Rotulo>Do manuscrito ao livro</Rotulo>
-        <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight">Como funciona</h2>
-        <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Você começa de graça e só contrata o que a sua obra realmente precisa.
-        </p>
-        <ol className="mt-8 grid gap-6 md:grid-cols-2">
+      <Rotativa itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']} />
+
+      <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="flex flex-col gap-4">
+          <Fita>Do manuscrito ao livro</Fita>
+          <h2 className={tituloSecao}>
+            Como{' '}
+            <Destaque cor={CORES.ceu} giro={-2}>
+              funciona
+            </Destaque>
+          </h2>
+          <p className="max-w-2xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
+            Você começa de graça e só contrata o que a sua obra realmente precisa.
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-8 h-[38px] overflow-hidden rounded-[19px] border-[3px] border-[#141414] bg-[#FFC727]"
+        >
+          <div className="corre-rapido h-full w-[200%] bg-[repeating-linear-gradient(90deg,#141414_0_4px,transparent_4px_24px)]" />
+        </div>
+        <ol className="mt-7 grid gap-7 px-1.5 md:grid-cols-2 md:gap-9">
           {etapas.map(([nome, texto, tag], i) => (
-            <li key={nome} className="flex gap-4 border border-border bg-card p-5 sm:gap-5 sm:p-6">
-              <span className="w-10 flex-none font-display text-3xl sm:w-12 font-extrabold leading-none text-terracota">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-xl font-semibold">{nome}</h3>
-                <p className="mt-1 font-serif text-lg leading-snug text-muted-foreground">
+            <li
+              key={nome}
+              className={`relative flex gap-3.5 border-[3px] border-[#141414] bg-white px-4 pb-5 pt-[22px] ${estiloEtapa[i].cls}`}
+            >
+              {tag && (
+                <span className="absolute -top-[15px] right-4 rotate-[4deg] rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-[#EC3D8A] px-3 py-0.5 text-[13px] font-extrabold">
+                  {tag}
+                </span>
+              )}
+              <NumeroEstampado n={i + 1} fundo={estiloEtapa[i].fundo} />
+              <div className="min-w-0">
+                <h3 className="font-pop text-[22px] font-extrabold leading-[1.15] text-[#141414] [font-stretch:88%]">
+                  {nome}
+                </h3>
+                <p className="mt-1.5 text-[15px] leading-[1.45] text-muted-foreground sm:text-base">
                   {texto}
                 </p>
-                {tag && (
-                  <span className="mt-3 inline-block rounded-full bg-secondary px-3 py-1 font-sans text-xs font-semibold">
-                    {tag}
-                  </span>
-                )}
               </div>
             </li>
           ))}
         </ol>
-        <div className="mt-8">
+        <div className="mt-10 flex">
           <Orcamento>
-            <button
-              type="button"
-              className="rounded bg-primary px-6 py-4 font-sans text-[15px] font-semibold text-primary-foreground hover:opacity-90"
-            >
+            <button type="button" className={`${classeBotaoFolha('#1E9BD7')} w-full sm:w-auto`}>
               Orçamento: veja preços e prazos
+              <Seta />
             </button>
           </Orcamento>
         </div>
       </section>
 
-      <section id="equipe" className="bg-secondary py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <Rotulo>Quem edita o seu livro</Rotulo>
-          <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight">
-            Equipe editorial
-          </h2>
-          <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-muted-foreground">
-            Experiência em editoração, texto jurídico, jornalismo e literatura, com uma rede de
-            revisores, diagramadores e ilustradores parceiros.
-          </p>
-          <div className="mt-9 grid items-start gap-8 md:grid-cols-2">
-            <CartaoEquipe dados={trajetoriaAdao}>
-              <div className="flex items-center gap-4">
-                <img
-                  src="/equipe/adao.jpg"
-                  alt="Adão Paulo Oliveira"
-                  className="h-24 w-24 rounded-full object-cover"
-                />
-                <div>
-                  <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
-                    Editor
-                  </p>
-                  <h3 className="font-display text-2xl font-semibold">Adão Paulo Oliveira</h3>
-                </div>
-              </div>
-              <p className="mt-4 font-serif text-lg leading-snug">
+      <section id="equipe" className="py-16 text-[#FFF6E5]" style={{ background: PADROES.bolinhasCerrado }}>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col gap-4">
+            <Fita clara>Quem edita o seu livro</Fita>
+            <h2 className={`${tituloSecao} text-[#FFF6E5]`}>
+              Equipe <Destaque>editorial</Destaque>
+            </h2>
+            <p className="max-w-2xl text-[17px] leading-relaxed text-[#FFF6E5] sm:text-lg">
+              Experiência em editoração, texto jurídico, jornalismo e literatura, com uma rede de
+              revisores, diagramadores e ilustradores parceiros.
+            </p>
+          </div>
+          <div className="mt-10 grid items-start gap-10 md:grid-cols-2">
+            <CartaoEquipe
+              dados={trajetoriaAdao}
+              retrato="/equipe/adao.jpg"
+              nome="Adão Paulo Oliveira"
+              papel="Editor"
+              corSol={CORES.amarelo}
+              sombra="shadow-[8px_8px_0_#FFC727]"
+            >
+              <p className="mt-4 text-[17px] leading-snug">
                 Jornalista e psicólogo, com mais de 30 anos de atuação em comunicação institucional.
                 Conduz a linha editorial, a revisão e o relacionamento com os autores.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {['Ficção (contos)', 'Poesia', 'Jurídico', 'Jornalismo'].map((c) => (
-                  <Chip key={c}>{c}</Chip>
+                  <Marcador key={c} cor="#FFE08A">
+                    {c}
+                  </Marcador>
                 ))}
               </div>
-              <ul className="mt-4 list-disc space-y-1.5 pl-5 font-serif text-base leading-snug text-muted-foreground">
+              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-base leading-snug text-muted-foreground">
                 <li>
                   Editor de <i>Fígado e Coração: Amor &amp; Superação</i>, de Tati Rocha (1ª e 2ª
                   edições)
@@ -465,31 +528,27 @@ export default function Home() {
                 </li>
               </ul>
             </CartaoEquipe>
-            <CartaoEquipe dados={trajetoriaTati}>
-              <div className="flex items-center gap-4">
-                <img
-                  src="/equipe/tati.jpg"
-                  alt="Tati Rocha"
-                  className="h-24 w-24 rounded-full object-cover"
-                />
-                <div>
-                  <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
-                    Editora-associada
-                  </p>
-                  <h3 className="font-display text-2xl font-semibold">Tati Rocha</h3>
-                </div>
-              </div>
-              <p className="mt-4 font-serif text-lg leading-snug">
+            <CartaoEquipe
+              dados={trajetoriaTati}
+              retrato="/equipe/tati.jpg"
+              nome="Tati Rocha"
+              papel="Editora-associada"
+              corSol={CORES.rosa}
+              sombra="shadow-[8px_8px_0_#EC3D8A]"
+            >
+              <p className="mt-4 text-[17px] leading-snug">
                 De Brasília, formada em Letras, professora e terapeuta integrativa. Escritora e
                 palestrante, autora de <i>Fígado e Coração</i>, seu primeiro livro. Apoia a equipe
                 editorial e acolhe autores estreantes.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {['Crônicas e relatos', 'Autores estreantes', 'Apoio editorial'].map((c) => (
-                  <Chip key={c}>{c}</Chip>
+                  <Marcador key={c} cor="#F9C6DD">
+                    {c}
+                  </Marcador>
                 ))}
               </div>
-              <ul className="mt-4 list-disc space-y-1.5 pl-5 font-serif text-base leading-snug text-muted-foreground">
+              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-base leading-snug text-muted-foreground">
                 <li>
                   Editora e coordenadora editorial de <i>O Direito à Vida</i> (OAB Águas Claras/DF,
                   2026)
@@ -504,62 +563,66 @@ export default function Home() {
               </ul>
             </CartaoEquipe>
           </div>
-          <p className="mt-6 border-l-2 border-primary pl-4 font-serif text-base text-muted-foreground">
+          <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5]">
             Cada obra é conduzida por um editor da APO, com a colaboração de Inteligência Artificial
             em etapas do trabalho.
           </p>
         </div>
       </section>
 
-      <section id="obras" className="mx-auto max-w-6xl px-6 py-16">
-        <Rotulo>Experiência editorial</Rotulo>
-        <h2 className="mt-3 font-display text-4xl font-extrabold leading-tight">
-          Obras e áreas de atuação
-        </h2>
-        <p className="mt-3 font-serif text-lg text-muted-foreground">
-          Alguns trabalhos que mostram a nossa experiência com diferentes tipos de texto.
-        </p>
-        <div
-          className="mb-8 mt-6 flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filtrar obras por área"
-        >
+      <section id="obras" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="flex flex-col gap-4">
+          <Fita>Experiência editorial</Fita>
+          <h2 className={tituloSecao}>
+            Obras e áreas de{' '}
+            <Destaque cor={CORES.rosa} giro={-2}>
+              atuação
+            </Destaque>
+          </h2>
+          <p className="text-[17px] text-muted-foreground sm:text-lg">
+            Alguns trabalhos que mostram a nossa experiência com diferentes tipos de texto.
+          </p>
+        </div>
+        <div className="mb-10 mt-7 flex flex-wrap gap-3" role="group" aria-label="Filtrar obras por área">
           {filtros.map(([id, nome]) => (
             <button
               key={id}
               type="button"
               aria-pressed={filtro === id}
               onClick={() => setFiltro(id)}
-              className={`rounded-full border px-4 py-2 font-sans text-sm font-medium ${
+              className={`min-h-[44px] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] px-4 text-sm font-bold ${
                 filtro === id
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-foreground/25 text-muted-foreground hover:bg-secondary'
+                  ? 'bg-[#141414] text-[#FFC727]'
+                  : 'bg-[#FFF6E5] text-[#141414] hover:bg-[#FFE08A]'
               }`}
             >
               {nome}
             </button>
           ))}
         </div>
-        <div className="grid gap-8 md:grid-cols-2">
-          {visiveis.map((o) => (
-            <article key={o.capa} className="flex flex-col gap-5 bg-card p-5 sm:flex-row">
+        <div className="grid gap-9 md:grid-cols-2">
+          {visiveis.map((o, i) => (
+            <article
+              key={o.capa}
+              className={`flex flex-col gap-5 rounded-[4px_4px_36px_4px] border-[3px] border-[#141414] bg-white p-5 sm:flex-row ${
+                sombraObra[i % sombraObra.length]
+              }`}
+            >
               <img
                 src={o.capa}
                 alt={o.alt}
-                className="h-72 w-auto flex-none self-center shadow-[0_8px_20px_rgba(28,26,23,0.25)] sm:h-56 sm:self-start"
+                className="h-72 w-auto flex-none self-center border-[3px] border-[#141414] shadow-[5px_5px_0_#141414] sm:h-56 sm:self-start"
               />
               <div className="min-w-0">
-                <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
-                  {o.ano}
-                </p>
-                <h3 className="mt-1 font-display text-xl font-semibold leading-tight">
+                <p className="text-xs font-bold uppercase tracking-wider text-terracota">{o.ano}</p>
+                <h3 className="mt-1 font-pop text-xl font-extrabold leading-tight text-[#141414]">
                   {o.titulo}
                 </h3>
-                <p className="mt-2 font-serif text-base leading-snug">{o.desc}</p>
-                <dl className="mt-3 space-y-0.5 font-sans text-xs text-muted-foreground">
+                <p className="mt-2 text-base leading-snug">{o.desc}</p>
+                <dl className="mt-3 space-y-0.5 text-[13px] text-muted-foreground">
                   {o.creditos.map(([k, v]) => (
                     <div key={k} className="flex gap-1.5">
-                      <dt className="font-semibold">{k}:</dt>
+                      <dt className="font-bold">{k}:</dt>
                       <dd>{v}</dd>
                     </div>
                   ))}
@@ -570,32 +633,35 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="raio-x" className="bg-primary py-20 text-primary-foreground">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-8 px-6 text-center">
-          <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-            Próximo passo
-          </p>
-          <h2 className="font-display text-4xl font-extrabold leading-tight text-primary-foreground md:text-5xl">
+      <section
+        id="raio-x"
+        className="relative overflow-hidden border-t-4 border-[#141414] py-16 sm:py-20"
+        style={{ background: PADROES.listrasCeu }}
+      >
+        <LivroVoando
+          esquerda={CORES.amarelo}
+          direita={CORES.rosa}
+          className="absolute right-5 top-4 w-[70px] sm:right-[12%] sm:top-10 sm:w-24"
+          style={giro('10deg')}
+        />
+        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 sm:px-6">
+          <Fita>Próximo passo</Fita>
+          <h2 className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-[#FFF6E5] px-[18px] py-3.5 font-pop text-[38px] font-extrabold leading-[1.08] text-[#141414] shadow-[6px_6px_0_#141414] [font-stretch:82%] sm:text-5xl">
             Comece pelo Raio-X, ou fale com um editor
           </h2>
-          <div className="flex flex-wrap items-center justify-center gap-4 font-sans text-lg font-semibold">
-            <a
-              href="/raio-x"
-              className="rounded bg-accent px-10 py-5 text-accent-foreground hover:opacity-90"
-            >
-              Fazer o Raio-X gratuito
+          <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap">
+            <a href="/raio-x" className={classeBotaoLivro(true)}>
+              <MioloBotaoLivro tinta>Fazer o Raio-X gratuito</MioloBotaoLivro>
             </a>
             <FalarComEditor>
-              <button
-                type="button"
-                className="rounded border-2 border-primary-foreground px-10 py-[18px] hover:bg-white/10"
-              >
+              <button type="button" className={classeBotaoFolha()}>
                 Falar com um editor
+                <Seta />
               </button>
             </FalarComEditor>
           </div>
         </div>
       </section>
-    </>
+    </div>
   )
 }
