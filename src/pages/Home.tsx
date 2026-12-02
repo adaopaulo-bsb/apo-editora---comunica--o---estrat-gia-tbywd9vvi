@@ -12,7 +12,7 @@ import {
   NumeroEstampado,
   PADROES,
   PAPEL,
-  Rotativa,
+  EstanteGeneros,
   SOL,
   Seta,
   classeBotaoFolha,
@@ -235,6 +235,13 @@ const palco = [
     atraso: '-3.1s',
   },
   {
+    capa: '/capas/cartas.jpg',
+    alt: 'Capa de Cartas de Adão',
+    pos: 'left-[220px] top-[228px] h-[130px]',
+    r: '-6deg',
+    atraso: '-4s',
+  },
+  {
     capa: '/capas/stf.jpg',
     alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal',
     pos: 'left-[110px] top-[280px] h-[180px]',
@@ -405,7 +412,7 @@ export default function Home() {
           <LivroVoando
             esquerda={CORES.terra}
             direita={CORES.buriti}
-            className="absolute -top-2 right-0 w-16 sm:w-20"
+            className="absolute -top-14 right-0 z-10 w-16 sm:-top-12 sm:w-20"
             style={giro('12deg', '-2s')}
           />
           <Fita>Talentos humanos e IA de última geração</Fita>
@@ -472,7 +479,19 @@ export default function Home() {
         </div>
       </section>
 
-      <Rotativa itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']} />
+      <EstanteGeneros
+        itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']}
+        aoEscolher={(g) => {
+          const mapa: Record<string, Filtro> = {
+            Contos: 'contos',
+            Crônicas: 'contos',
+            Poesia: 'poesia',
+            Jurídico: 'juridico',
+          }
+          setFiltro(mapa[g] ?? 'todas')
+          document.getElementById('obras')?.scrollIntoView({ behavior: 'smooth' })
+        }}
+      />
 
       <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="flex flex-col gap-4">

@@ -75,7 +75,7 @@ export default function Layout() {
           <nav aria-label="Principal" className="w-full sm:w-auto">
             <div className="flex items-end justify-center gap-[5px] px-1 sm:gap-[7px] sm:px-0">
               {lombadas.map((l, i) => {
-                const estilo = { background: l.fundo, animationDelay: `${i * 0.08}s` }
+                const estilo = { background: l.fundo, animationDelay: `${i * 0.18}s` }
                 const rotulo = <span className={classeRotulo}>{l.rotulo}</span>
                 return l.orcamento ? (
                   <Orcamento key={l.rotulo}>
@@ -102,7 +102,7 @@ export default function Layout() {
                 <a
                   href="/raio-x"
                   className={`${classeLombada} h-[160px] w-[54px] bg-[#141414] sm:h-[182px] sm:w-[74px]`}
-                  style={{ animationDelay: `${lombadas.length * 0.08}s` }}
+                  style={{ animationDelay: `${lombadas.length * 0.18}s` }}
                 >
                   <span className="rotulo-pulsa rotate-180 whitespace-nowrap rounded-[2px] border-2 border-[#FFF6E5] bg-[#FFC727] px-[3px] py-2 text-base font-extrabold leading-none text-[#141414] [font-stretch:75%] [writing-mode:vertical-rl] sm:text-[19px]">
                     Raio-X gratuito
