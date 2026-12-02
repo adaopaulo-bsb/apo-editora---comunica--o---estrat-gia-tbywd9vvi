@@ -1,42 +1,42 @@
 /* Botões "Ver" e "Baixar" para um arquivo: "Ver" abre uma janela de leitura (PDF e imagens) sem baixar */
 import { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { urlArquivoSeguro } from '@/lib/editorial'
 
 const IMAGENS = ['jpg', 'jpeg', 'png', 'gif', 'webp']
 
-function extensao(url: string): string {
-  const nome = url.split('?')[0].split('/').pop() ?? ''
+function extensao(nome: string): string {
   return nome.includes('.') ? (nome.split('.').pop() ?? '').toLowerCase() : ''
 }
 
 const classeBotao =
   'inline-flex min-h-[44px] items-center justify-center rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-4 text-[15px] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414] hover:bg-[#FFE08A]'
 
-export function urlDownload(url: string): string {
-  return `${url}${url.includes('?') ? '&' : '?'}download=1`
-}
-
 interface Props {
-  url: string
+  registro: { collectionId: string; collectionName: string; id: string }
+  nome?: string
   titulo: string
   className?: string
 }
 
-const BotoesArquivo = ({ url, titulo, className = '' }: Props) => {
+const BotoesArquivo = ({ registro, nome, titulo, className = '' }: Props) => {
   const [aberto, setAberto] = useState(false)
   const [previa, setPrevia] = useState<string | null>(null)
   const [estado, setEstado] = useState<'carregando' | 'ok' | 'indisponivel'>('carregando')
-  const ext = extensao(url)
+  const [baixando, setBaixando] = useState(false)
+  const [erroBaixar, setErroBaixar] = useState('')
+  const ext = extensao(nome ?? '')
   const ehPdf = ext === 'pdf'
   const ehImagem = IMAGENS.includes(ext)
 
   // Lê o arquivo para a memória do navegador só quando a janela é aberta
   useEffect(() => {
-    if (!aberto || !url || (!ehPdf && !ehImagem)) return
+    if (!aberto || !nome || (!ehPdf && !ehImagem)) return
     let objeto: string | null = null
     let cancelado = false
     setEstado('carregando')
-    fetch(url)
+    urlArquivoSeguro(registro, nome)
+      .then((url) => fetch(url))
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('falha'))))
       .then((blob) => {
         if (cancelado) return
@@ -50,9 +50,32 @@ const BotoesArquivo = ({ url, titulo, className = '' }: Props) => {
       if (objeto) URL.revokeObjectURL(objeto)
       setPrevia(null)
     }
-  }, [aberto, url, ehPdf, ehImagem])
+  }, [aberto, registro, nome, ehPdf, ehImagem])
 
-  if (!url) return null
+  if (!nome) return null
+
+  async function baixar() {
+    setErroBaixar('')
+    setBaixando(true)
+    try {
+      const url = await urlArquivoSeguro(registro, nome as string, true)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = nome as string
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+    } catch {
+      setErroBaixar('Não foi possível baixar agora. Entre novamente e tente de novo.')
+    } finally {
+      setBaixando(false)
+    }
+  }
+
+  async function abrirEmOutraAba() {
+    const url = await urlArquivoSeguro(registro, nome as string).catch(() => '')
+    if (url) window.open(url, '_blank', 'noopener,noreferrer')
+  }
 
   const semPrevia = !ehPdf && !ehImagem
 
@@ -61,9 +84,14 @@ const BotoesArquivo = ({ url, titulo, className = '' }: Props) => {
       <button type="button" onClick={() => setAberto(true)} className={classeBotao}>
         Ver
       </button>
-      <a href={urlDownload(url)} download className={classeBotao}>
-        Baixar
-      </a>
+      <button type="button" onClick={baixar} disabled={baixando} className={classeBotao}>
+        {baixando ? 'Baixando…' : 'Baixar'}
+      </button>
+      {erroBaixar && (
+        <p role="alert" className="w-full text-sm font-bold">
+          {erroBaixar}
+        </p>
+      )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="flex h-[90vh] max-w-4xl flex-col gap-3 border-[3px] border-[#141414] bg-[#FFF6E5]">
@@ -78,13 +106,13 @@ const BotoesArquivo = ({ url, titulo, className = '' }: Props) => {
                     : 'Não foi possível exibir o arquivo aqui. Abra em outra aba ou baixe.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <a href={urlDownload(url)} download className={classeBotao}>
-                    Baixar
-                  </a>
+                  <button type="button" onClick={baixar} disabled={baixando} className={classeBotao}>
+                    {baixando ? 'Baixando…' : 'Baixar'}
+                  </button>
                   {!semPrevia && (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className={classeBotao}>
+                    <button type="button" onClick={abrirEmOutraAba} className={classeBotao}>
                       Abrir em outra aba
-                    </a>
+                    </button>
                   )}
                 </div>
               </div>
