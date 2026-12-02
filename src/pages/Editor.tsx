@@ -50,10 +50,14 @@ export default function Editor() {
     ;(async () => {
       try {
         const [o, e] = await Promise.all([
-          pb.collection('obras').getFullList<ObraEditorial>({ sort: '-updated', expand: 'autor_id' }),
+          pb
+            .collection('obras')
+            .getFullList<ObraEditorial>({ sort: '-updated', expand: 'autor_id' }),
           pb
             .collection('entregas')
-            .getFullList<Entrega>({ filter: "status = 'ajustes_pedidos' || status = 'aguardando_autor'" })
+            .getFullList<Entrega>({
+              filter: "status = 'ajustes_pedidos' || status = 'aguardando_autor'",
+            })
             .catch(() => [] as Entrega[]),
         ])
         setObras(o)
@@ -70,19 +74,31 @@ export default function Editor() {
 
   const nome = String(pb.authStore.record?.name ?? '').split(' ')[0]
   const ajustes = new Set(entregas.filter((e) => e.status === 'ajustes_pedidos').map((e) => e.obra))
-  const aguardando = new Set(entregas.filter((e) => e.status === 'aguardando_autor').map((e) => e.obra))
+  const aguardando = new Set(
+    entregas.filter((e) => e.status === 'aguardando_autor').map((e) => e.obra),
+  )
   const contadores = [
-    { n: obras.filter((o) => o.estado === 'raio_x').length, rotulo: 'Raio-X recebidos', cor: '#FFC727' },
+    {
+      n: obras.filter((o) => o.estado === 'raio_x').length,
+      rotulo: 'Raio-X recebidos',
+      cor: '#FFC727',
+    },
     { n: ajustes.size, rotulo: 'Autor pediu ajustes', cor: '#F9C6DD' },
     { n: aguardando.size, rotulo: 'Esperando o autor', cor: '#8FD0F0' },
     {
-      n: obras.filter((o) => ['preparacao', 'projeto_grafico', 'producao', 'posicionamento'].includes(o.estado ?? '')).length,
+      n: obras.filter((o) =>
+        ['preparacao', 'projeto_grafico', 'producao', 'posicionamento'].includes(o.estado ?? ''),
+      ).length,
       rotulo: 'Em produção',
       cor: '#9FDDB9',
     },
   ]
   const precisam = obras.filter((o) => o.estado === 'raio_x' || ajustes.has(o.id)).length
-  const filtros = [['todas', 'Todas'], ...ETAPAS.map((e) => [e.codigo, e.nome]), ['concluida', 'Concluídas']]
+  const filtros = [
+    ['todas', 'Todas'],
+    ...ETAPAS.map((e) => [e.codigo, e.nome]),
+    ['concluida', 'Concluídas'],
+  ]
   const visiveis = obras.filter((o) => filtro === 'todas' || o.estado === filtro)
 
   const situacao = (o: ObraEditorial) =>
@@ -106,7 +122,10 @@ export default function Editor() {
       </h1>
 
       {erro && (
-        <p role="alert" className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 font-semibold shadow-[4px_4px_0_#E2491F]">
+        <p
+          role="alert"
+          className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 font-semibold shadow-[4px_4px_0_#E2491F]"
+        >
           {erro}
         </p>
       )}
@@ -172,7 +191,8 @@ export default function Editor() {
                           className="w-[18px] rounded-t-[3px] border-2 border-b-0 border-[#141414]"
                           style={{
                             height: `${20 + ((k * 7) % 12)}px`,
-                            background: st === 'feita' ? '#1FA463' : st === 'atual' ? '#FFC727' : '#FFF6E5',
+                            background:
+                              st === 'feita' ? '#1FA463' : st === 'atual' ? '#FFC727' : '#FFF6E5',
                           }}
                         />
                       )
@@ -188,7 +208,9 @@ export default function Editor() {
                   >
                     {s.t}
                   </span>
-                  <p className="mt-1 text-[13px] text-muted-foreground">atualizada em {dataBR(o.updated)}</p>
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    atualizada em {dataBR(o.updated)}
+                  </p>
                 </div>
                 <span className="flex items-center gap-2 text-base font-extrabold">
                   Abrir

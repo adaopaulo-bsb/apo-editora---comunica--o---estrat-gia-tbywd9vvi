@@ -39,7 +39,9 @@ const campo =
 const botao =
   'botao-pop inline-flex min-h-[52px] items-center gap-3 rounded-[6px_26px_6px_26px] border-[3px] border-[#141414] bg-[#FFC727] px-5 text-[17px] font-extrabold shadow-[5px_5px_0_#141414] disabled:opacity-60'
 const reais = (c?: number) =>
-  typeof c === 'number' ? (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '—'
+  typeof c === 'number'
+    ? (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    : '—'
 
 export default function EditorObra() {
   const { id = '' } = useParams()
@@ -66,15 +68,34 @@ export default function EditorObra() {
     try {
       const o = await pb.collection('obras').getOne<ObraEditorial>(id, { expand: 'autor_id' })
       setObra(o)
-      setContratadas(Array.isArray(o.etapas_contratadas) && o.etapas_contratadas.length ? o.etapas_contratadas : ETAPAS.map((e) => e.codigo))
+      setContratadas(
+        Array.isArray(o.etapas_contratadas) && o.etapas_contratadas.length
+          ? o.etapas_contratadas
+          : ETAPAS.map((e) => e.codigo),
+      )
       setPrazos(o.prazos_etapas ?? {})
       const f = pb.filter('obra = {:id}', { id })
       const [e, r, a, p, rx] = await Promise.all([
-        pb.collection('entregas').getFullList<Entrega>({ filter: f, sort: '-created' }).catch(() => []),
-        pb.collection('recados').getFullList<Recado>({ filter: f, sort: '-created', expand: 'autor_recado' }).catch(() => []),
-        pb.collection('arquivos').getFullList<ArquivoObra>({ filter: f, sort: '-created' }).catch(() => []),
-        pb.collection('pedidos').getFullList<PedidoObra>({ filter: f, expand: 'servico' }).catch(() => []),
-        pb.collection('raio_x').getList(1, 1, { filter: f, sort: '-created' }).catch(() => null),
+        pb
+          .collection('entregas')
+          .getFullList<Entrega>({ filter: f, sort: '-created' })
+          .catch(() => []),
+        pb
+          .collection('recados')
+          .getFullList<Recado>({ filter: f, sort: '-created', expand: 'autor_recado' })
+          .catch(() => []),
+        pb
+          .collection('arquivos')
+          .getFullList<ArquivoObra>({ filter: f, sort: '-created' })
+          .catch(() => []),
+        pb
+          .collection('pedidos')
+          .getFullList<PedidoObra>({ filter: f, expand: 'servico' })
+          .catch(() => []),
+        pb
+          .collection('raio_x')
+          .getList(1, 1, { filter: f, sort: '-created' })
+          .catch(() => null),
       ])
       setEntregas(e)
       setRecados(r)
@@ -101,7 +122,9 @@ export default function EditorObra() {
     setAviso('')
     setSalvando(true)
     try {
-      const o = await pb.collection('obras').update<ObraEditorial>(id, dados, { expand: 'autor_id' })
+      const o = await pb
+        .collection('obras')
+        .update<ObraEditorial>(id, dados, { expand: 'autor_id' })
       setObra(o)
       setAviso(msg)
     } catch (err) {
@@ -141,7 +164,9 @@ export default function EditorObra() {
     setErro('')
     setSalvando(true)
     try {
-      await pb.collection('recados').create({ obra: id, texto: texto.trim(), autor_recado: pb.authStore.record?.id })
+      await pb
+        .collection('recados')
+        .create({ obra: id, texto: texto.trim(), autor_recado: pb.authStore.record?.id })
       setTexto('')
       setAviso('Recado publicado.')
       await carregar()
@@ -157,7 +182,10 @@ export default function EditorObra() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 font-pop text-[#141414] sm:px-6">
-      <Link to="/editor" className="inline-flex min-h-[44px] items-center gap-2 text-base font-bold">
+      <Link
+        to="/editor"
+        className="inline-flex min-h-[44px] items-center gap-2 text-base font-bold"
+      >
         <span className="rotate-180">
           <Seta />
         </span>
@@ -165,13 +193,18 @@ export default function EditorObra() {
       </Link>
       <div className="mt-3">
         <Fita>{`${obra.genero || 'Obra'} · enviada em ${dataBR(obra.created)}`}</Fita>
-        <h1 className="mt-3 text-[38px] font-extrabold leading-[1.05] [font-stretch:82%] sm:text-5xl">{obra.titulo}</h1>
+        <h1 className="mt-3 text-[38px] font-extrabold leading-[1.05] [font-stretch:82%] sm:text-5xl">
+          {obra.titulo}
+        </h1>
         <p className="mt-2 text-[17px] text-muted-foreground">
           {autor?.name || 'Autor'}
           {autor?.email && (
             <>
               {' · '}
-              <a href={`mailto:${autor.email}`} className="underline decoration-[#EC3D8A] decoration-2 underline-offset-4">
+              <a
+                href={`mailto:${autor.email}`}
+                className="underline decoration-[#EC3D8A] decoration-2 underline-offset-4"
+              >
                 {autor.email}
               </a>
             </>
@@ -180,12 +213,18 @@ export default function EditorObra() {
       </div>
 
       {erro && (
-        <p role="alert" className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 font-semibold shadow-[4px_4px_0_#E2491F]">
+        <p
+          role="alert"
+          className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 font-semibold shadow-[4px_4px_0_#E2491F]"
+        >
           {erro}
         </p>
       )}
       {aviso && (
-        <p role="status" className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#9FDDB9] px-4 py-3 font-semibold">
+        <p
+          role="status"
+          className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#9FDDB9] px-4 py-3 font-semibold"
+        >
           {aviso}
         </p>
       )}
@@ -193,8 +232,12 @@ export default function EditorObra() {
       {/* Etapas */}
       <section aria-labelledby="t-etapas" className={`mt-8 ${cartao} shadow-[6px_6px_0_#1E9BD7]`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="t-etapas" className="text-[26px] font-extrabold">Etapas contratadas</h2>
-          <p className="text-[15px] text-muted-foreground">Toque numa lombada para torná-la a etapa atual. O autor vê na hora.</p>
+          <h2 id="t-etapas" className="text-[26px] font-extrabold">
+            Etapas contratadas
+          </h2>
+          <p className="text-[15px] text-muted-foreground">
+            Toque numa lombada para torná-la a etapa atual. O autor vê na hora.
+          </p>
         </div>
         <div className="mt-5 flex flex-wrap items-end gap-2">
           {ETAPAS.filter((e) => contratadas.includes(e.codigo)).map((e, k) => {
@@ -217,9 +260,15 @@ export default function EditorObra() {
                         : 'repeating-linear-gradient(45deg,#FFF6E5 0 6px,#F2E6CC 6px 12px)',
                 }}
               >
-                <span className="border-2 border-[#141414] bg-[#FFF6E5] px-1.5 py-1 text-[15px] font-extrabold leading-tight">{e.nome}</span>
+                <span className="border-2 border-[#141414] bg-[#FFF6E5] px-1.5 py-1 text-[15px] font-extrabold leading-tight">
+                  {e.nome}
+                </span>
                 <span className="border-2 border-[#141414] bg-[#FFF6E5] px-1.5 py-0.5 text-xs font-bold">
-                  {st === 'feita' ? 'feita' : prazos[e.codigo] ? `até ${dataBR(prazos[e.codigo] + 'T12:00:00')}` : 'sem prazo'}
+                  {st === 'feita'
+                    ? 'feita'
+                    : prazos[e.codigo]
+                      ? `até ${dataBR(prazos[e.codigo] + 'T12:00:00')}`
+                      : 'sem prazo'}
                 </span>
               </button>
             )
@@ -227,7 +276,12 @@ export default function EditorObra() {
         </div>
         <div className="h-3 rounded-[3px] bg-[#141414]" />
         <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" disabled={salvando} onClick={() => salvarObra({ estado: 'concluida' }, 'Obra marcada como concluída.')} className="min-h-[44px] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFF6E5] px-4 text-[15px] font-bold">
+          <button
+            type="button"
+            disabled={salvando}
+            onClick={() => salvarObra({ estado: 'concluida' }, 'Obra marcada como concluída.')}
+            className="min-h-[44px] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFF6E5] px-4 text-[15px] font-bold"
+          >
             Marcar a obra como concluída
           </button>
         </div>
@@ -237,14 +291,19 @@ export default function EditorObra() {
           </summary>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {ETAPAS.map((e) => (
-              <div key={e.codigo} className="flex flex-wrap items-center gap-3 rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFF6E5] p-3">
+              <div
+                key={e.codigo}
+                className="flex flex-wrap items-center gap-3 rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFF6E5] p-3"
+              >
                 <label className="flex flex-1 items-center gap-2 text-base font-bold">
                   <input
                     type="checkbox"
                     className="h-5 w-5 accent-[#141414]"
                     checked={contratadas.includes(e.codigo)}
                     onChange={(ev) =>
-                      setContratadas((c) => (ev.target.checked ? [...c, e.codigo] : c.filter((x) => x !== e.codigo)))
+                      setContratadas((c) =>
+                        ev.target.checked ? [...c, e.codigo] : c.filter((x) => x !== e.codigo),
+                      )
                     }
                   />
                   {e.nome}
@@ -266,7 +325,12 @@ export default function EditorObra() {
             disabled={salvando}
             onClick={() =>
               salvarObra(
-                { etapas_contratadas: ETAPAS.map((e) => e.codigo).filter((c) => contratadas.includes(c)), prazos_etapas: prazos },
+                {
+                  etapas_contratadas: ETAPAS.map((e) => e.codigo).filter((c) =>
+                    contratadas.includes(c),
+                  ),
+                  prazos_etapas: prazos,
+                },
                 'Etapas e prazos salvos.',
               )
             }
@@ -282,18 +346,41 @@ export default function EditorObra() {
         <div className="space-y-8">
           {/* Entregas */}
           <section aria-labelledby="t-entregas" className={`${cartao} shadow-[6px_6px_0_#EC3D8A]`}>
-            <h2 id="t-entregas" className="text-[26px] font-extrabold">Entregas ao autor</h2>
-            <form onSubmit={enviarEntrega} className="mt-4 space-y-3 rounded-[4px_20px_4px_20px] border-[3px] border-dashed border-[#141414] bg-[#FFF6E5] p-4">
+            <h2 id="t-entregas" className="text-[26px] font-extrabold">
+              Entregas ao autor
+            </h2>
+            <form
+              onSubmit={enviarEntrega}
+              className="mt-4 space-y-3 rounded-[4px_20px_4px_20px] border-[3px] border-dashed border-[#141414] bg-[#FFF6E5] p-4"
+            >
               <label className="block">
                 <span className="mb-1 block text-[15px] font-bold">Nome da entrega</span>
-                <input className={campo} required placeholder="Ex.: Capa, prova 1" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+                <input
+                  className={campo}
+                  required
+                  placeholder="Ex.: Capa, prova 1"
+                  value={titulo}
+                  onChange={(e) => setTitulo(e.target.value)}
+                />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[15px] font-bold">Arquivo (PDF, Word ou imagem, até 25 MB)</span>
-                <input className={campo} type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
+                <span className="mb-1 block text-[15px] font-bold">
+                  Arquivo (PDF, Word ou imagem, até 25 MB)
+                </span>
+                <input
+                  className={campo}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                  onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+                />
               </label>
               <label className="flex items-center gap-3 text-base font-bold">
-                <input type="checkbox" className="h-5 w-5 accent-[#141414]" checked={aprovar} onChange={(e) => setAprovar(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-[#141414]"
+                  checked={aprovar}
+                  onChange={(e) => setAprovar(e.target.checked)}
+                />
                 O autor precisa aprovar
               </label>
               <button disabled={salvando} className={botao}>
@@ -302,13 +389,23 @@ export default function EditorObra() {
               </button>
             </form>
             <ul className="mt-4">
-              {entregas.length === 0 && <li className="py-2 text-muted-foreground">Nenhuma entrega ainda.</li>}
+              {entregas.length === 0 && (
+                <li className="py-2 text-muted-foreground">Nenhuma entrega ainda.</li>
+              )}
               {entregas.map((e) => {
                 const st = STATUS_ENTREGA[e.status ?? 'enviada']
                 return (
-                  <li key={e.id} className="grid gap-2 border-t-2 border-dashed border-[#141414]/30 py-3 sm:grid-cols-[1fr_auto]">
+                  <li
+                    key={e.id}
+                    className="grid gap-2 border-t-2 border-dashed border-[#141414]/30 py-3 sm:grid-cols-[1fr_auto]"
+                  >
                     <div className="min-w-0">
-                      <a href={urlArquivo(e, e.arquivo)} target="_blank" rel="noopener noreferrer" className="text-[17px] font-extrabold underline decoration-[#1E9BD7] decoration-2 underline-offset-4">
+                      <a
+                        href={urlArquivo(e, e.arquivo)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[17px] font-extrabold underline decoration-[#1E9BD7] decoration-2 underline-offset-4"
+                      >
                         {e.titulo}
                       </a>
                       <p className="text-[13px] text-muted-foreground">
@@ -316,15 +413,25 @@ export default function EditorObra() {
                         {e.respondida_em ? ` · respondida em ${dataBR(e.respondida_em)}` : ''}
                       </p>
                       {e.comentario_autor && (
-                        <p className="mt-2 rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#F9C6DD] px-3 py-2 text-[15px]">“{e.comentario_autor}”</p>
+                        <p className="mt-2 rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#F9C6DD] px-3 py-2 text-[15px]">
+                          “{e.comentario_autor}”
+                        </p>
                       )}
                       {e.anexo_autor && (
-                        <a href={urlArquivo(e, e.anexo_autor)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm font-bold underline">
+                        <a
+                          href={urlArquivo(e, e.anexo_autor)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-block text-sm font-bold underline"
+                        >
                           Anexo do autor
                         </a>
                       )}
                     </div>
-                    <span className="self-start whitespace-nowrap rounded-[4px_12px_4px_12px] border-2 border-[#141414] px-2.5 py-0.5 text-[13px] font-extrabold" style={{ background: st.cor }}>
+                    <span
+                      className="self-start whitespace-nowrap rounded-[4px_12px_4px_12px] border-2 border-[#141414] px-2.5 py-0.5 text-[13px] font-extrabold"
+                      style={{ background: st.cor }}
+                    >
                       {st.rotulo}
                     </span>
                   </li>
@@ -335,11 +442,19 @@ export default function EditorObra() {
 
           {/* Recados */}
           <section aria-labelledby="t-recados" className={`${cartao} shadow-[6px_6px_0_#FFC727]`}>
-            <h2 id="t-recados" className="text-[26px] font-extrabold">Recados para o autor</h2>
+            <h2 id="t-recados" className="text-[26px] font-extrabold">
+              Recados para o autor
+            </h2>
             <form onSubmit={publicarRecado} className="mt-4">
               <label className="block">
                 <span className="mb-1 block text-[15px] font-bold">Novo recado</span>
-                <textarea rows={3} maxLength={2000} className={campo} value={texto} onChange={(e) => setTexto(e.target.value)} />
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  className={campo}
+                  value={texto}
+                  onChange={(e) => setTexto(e.target.value)}
+                />
               </label>
               <button disabled={salvando || !texto.trim()} className={`mt-3 ${botao}`}>
                 Publicar recado
@@ -348,7 +463,10 @@ export default function EditorObra() {
             </form>
             <ul className="mt-4 space-y-2.5">
               {recados.map((r) => (
-                <li key={r.id} className="rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFF6E5] px-3 py-2">
+                <li
+                  key={r.id}
+                  className="rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFF6E5] px-3 py-2"
+                >
                   <p className="text-[13px] font-bold text-muted-foreground">
                     {r.expand?.autor_recado?.name || 'Equipe'} · {dataBR(r.created)}
                   </p>
@@ -361,14 +479,22 @@ export default function EditorObra() {
 
         <div className="space-y-8">
           {/* Orçamento */}
-          <section aria-labelledby="t-orc" className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-[#FFE08A] p-5 shadow-[6px_6px_0_#141414] sm:p-6">
-            <h2 id="t-orc" className="text-[26px] font-extrabold">Orçamento</h2>
+          <section
+            aria-labelledby="t-orc"
+            className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-[#FFE08A] p-5 shadow-[6px_6px_0_#141414] sm:p-6"
+          >
+            <h2 id="t-orc" className="text-[26px] font-extrabold">
+              Orçamento
+            </h2>
             {pedidos.length === 0 ? (
               <p className="mt-2 text-base">Nenhum serviço registrado ainda.</p>
             ) : (
               <ul className="mt-2">
                 {pedidos.map((p) => (
-                  <li key={p.id} className="flex justify-between gap-3 border-t-2 border-dashed border-[#141414]/35 py-2 text-base">
+                  <li
+                    key={p.id}
+                    className="flex justify-between gap-3 border-t-2 border-dashed border-[#141414]/35 py-2 text-base"
+                  >
                     <span>
                       {p.expand?.servico?.nome || p.expand?.servico?.titulo || 'Serviço'}
                       <span className="block text-xs">{p.estado || 'orçado'}</span>
@@ -387,14 +513,21 @@ export default function EditorObra() {
 
           {/* Raio-X e manuscrito */}
           <section aria-labelledby="t-rx" className={`${cartao} shadow-[6px_6px_0_#1FA463]`}>
-            <h2 id="t-rx" className="text-[26px] font-extrabold">Raio-X e manuscrito</h2>
+            <h2 id="t-rx" className="text-[26px] font-extrabold">
+              Raio-X e manuscrito
+            </h2>
             {nota && (
               <p className="mt-3 inline-flex items-center gap-3 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
                 Nota de prontidão <strong className="text-2xl">{nota}</strong>
               </p>
             )}
             {manuscrito?.arquivo ? (
-              <a href={urlArquivo(manuscrito, manuscrito.arquivo)} target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-[44px] items-center text-base font-extrabold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]">
+              <a
+                href={urlArquivo(manuscrito, manuscrito.arquivo)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex min-h-[44px] items-center text-base font-extrabold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
+              >
                 Baixar o manuscrito
               </a>
             ) : (

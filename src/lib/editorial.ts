@@ -81,7 +81,9 @@ export const ehEditor = () => {
   return pb.authStore.isValid && (papel === 'editor' || papel === 'admin')
 }
 
-export const urlArquivo = (registro: { collectionId: string; collectionName: string; id: string }, nome?: string) =>
-  nome ? pb.files.getURL(registro as never, nome) : ''
+export const urlArquivo = (
+  registro: { collectionId: string; collectionName: string; id: string },
+  nome?: string,
+) => (nome ? pb.files.getURL(registro as never, nome) : '')
 
 export const dataBR = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '')
