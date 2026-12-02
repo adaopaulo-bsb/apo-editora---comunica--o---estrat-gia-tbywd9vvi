@@ -73,10 +73,10 @@ export default function Orcamento({ children }: { children: ReactNode }) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto bg-background">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-3xl font-extrabold">Orçamento</DialogTitle>
-          <DialogDescription className="font-serif text-base text-muted-foreground">
+          <DialogTitle className="text-[32px]">Orçamento</DialogTitle>
+          <DialogDescription className="text-base text-muted-foreground">
             Faixas de referência por serviço. O valor final é definido depois do Parecer. Se você
             contratar todas as fases de editoração (preparação do texto, projeto gráfico e
             publicação), o valor do Parecer é descontado do total. A impressão fica de fora desse
@@ -86,10 +86,10 @@ export default function Orcamento({ children }: { children: ReactNode }) {
         <div className="space-y-6">
           {grupos.map((g) => (
             <section key={g.titulo}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-2 border-terracota pb-1">
-                <h3 className="font-display text-lg font-semibold">{g.titulo}</h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-[3px] border-[#141414] pb-1">
+                <h3 className="text-xl font-extrabold">{g.titulo}</h3>
                 {g.nota && (
-                  <p className="font-sans text-sm font-semibold text-terracota">{g.nota}</p>
+                  <p className="text-sm font-semibold text-terracota">{g.nota}</p>
                 )}
               </div>
               {g.linhas.map(([servico, detalhe, preco, prazo]) => (
@@ -98,12 +98,12 @@ export default function Orcamento({ children }: { children: ReactNode }) {
                   className="grid gap-1 border-b border-border py-3 sm:grid-cols-[1fr_auto] sm:gap-6"
                 >
                   <div>
-                    <p className="font-serif text-lg font-semibold leading-tight">{servico}</p>
+                    <p className="text-lg font-bold leading-tight">{servico}</p>
                     {detalhe && (
-                      <p className="font-serif text-sm text-muted-foreground">{detalhe}</p>
+                      <p className="text-sm text-muted-foreground">{detalhe}</p>
                     )}
                   </div>
-                  <div className="font-sans text-sm sm:text-right">
+                  <div className="text-sm sm:text-right">
                     <p className="font-semibold text-terracota">{preco}</p>
                     {prazo && <p className="text-muted-foreground">{prazo}</p>}
                   </div>
@@ -111,7 +111,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
               ))}
             </section>
           ))}
-          <div className="bg-card p-4 font-serif text-base leading-snug">
+          <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 text-base leading-snug">
             <p className="font-semibold">O que é uma lauda</p>
             <p className="mt-1 text-muted-foreground">
               Lauda é a unidade usada para medir o tamanho de um texto e calcular o trabalho de
@@ -120,7 +120,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
               padrão. Por exemplo, um manuscrito de {fmt(170 * LAUDA)} caracteres tem 170 laudas.
             </p>
           </div>
-          <div className="bg-card p-4 font-serif text-base leading-snug">
+          <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 text-base leading-snug">
             <p className="font-semibold">
               Exemplo: obra de 170 laudas e 160 páginas, com revisão e copydesk (nível 2)
             </p>
@@ -128,7 +128,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
               Total estimado, sem impressão: R$ 4.970 a R$ 9.710, em 21 a 40 dias úteis.
             </p>
           </div>
-          <p className="font-serif text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Os prazos contam a partir da aprovação do orçamento e do recebimento do material, com
             uma rodada de revisão do autor por etapa. Os valores são referências e podem mudar.
           </p>
