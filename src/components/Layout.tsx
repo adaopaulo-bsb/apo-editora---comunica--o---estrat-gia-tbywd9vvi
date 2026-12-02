@@ -79,12 +79,21 @@ export default function Layout() {
                 const rotulo = <span className={classeRotulo}>{l.rotulo}</span>
                 return l.orcamento ? (
                   <Orcamento key={l.rotulo}>
-                    <button type="button" className={`${classeLombada} ${l.tamanho}`} style={estilo}>
+                    <button
+                      type="button"
+                      className={`${classeLombada} ${l.tamanho}`}
+                      style={estilo}
+                    >
                       {rotulo}
                     </button>
                   </Orcamento>
                 ) : (
-                  <a key={l.rotulo} href={l.href} className={`${classeLombada} ${l.tamanho}`} style={estilo}>
+                  <a
+                    key={l.rotulo}
+                    href={l.href}
+                    className={`${classeLombada} ${l.tamanho}`}
+                    style={estilo}
+                  >
                     {rotulo}
                   </a>
                 )
