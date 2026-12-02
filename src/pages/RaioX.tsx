@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
+import { CORES, Destaque, Fita, Seta } from '@/components/pop'
 
 type Passo = 1 | 2 | 3 | 4
 
@@ -22,7 +23,7 @@ const OBJETIVOS = [
 const ESTAGIOS = ['Primeira versão', 'Já revisei sozinho(a)', 'Já passou por revisão profissional']
 
 const campo =
-  'w-full rounded-md border border-border bg-card px-3 py-2.5 font-sans text-base text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary'
+  'w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 font-pop text-[17px] text-[#141414] outline-none transition-shadow focus:shadow-[4px_4px_0_#1E9BD7]'
 
 function Campo({
   rotulo,
@@ -35,9 +36,9 @@ function Campo({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-sans text-sm font-medium text-foreground">{rotulo}</span>
+      <span className="mb-1.5 block font-pop text-[15px] font-bold text-[#141414]">{rotulo}</span>
       {children}
-      {ajuda && <span className="mt-1 block font-sans text-xs text-muted-foreground">{ajuda}</span>}
+      {ajuda && <span className="mt-1.5 block font-pop text-sm leading-snug text-muted-foreground">{ajuda}</span>}
     </label>
   )
 }
@@ -264,24 +265,25 @@ export default function RaioX() {
   const etapas = ['Sua conta', 'Sua obra', 'Manuscrito', 'Raio-X']
 
   return (
-    <section className="bg-background py-14">
+    <section className="bg-background py-12 font-pop text-[#141414]">
       <div className="mx-auto max-w-2xl px-5">
-        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-terracota">
-          Raio-X gratuito
-        </p>
-        <h1 className="mt-2 font-display text-3xl md:text-4xl">
-          Conte sobre a sua obra e envie o manuscrito
+        <Fita>Raio-X gratuito</Fita>
+        <h1 className="mt-4 font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] md:text-5xl">
+          Conte sobre a sua obra e envie o{' '}
+          <Destaque cor={CORES.amarelo} giro={-2}>
+            manuscrito
+          </Destaque>
         </h1>
-        <p className="mt-3 font-serif text-lg text-foreground/80">
+        <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
           Em poucos minutos você recebe uma análise prévia, sem custo: nota de prontidão, pontos
           fortes e ajustes. Depois, um editor da APO pode aprofundar.
         </p>
 
-        <ol className="mt-8 flex gap-2 font-sans text-xs">
+        <ol className="mt-8 flex gap-2 font-pop text-[12px] sm:text-[13px]">
           {etapas.map((r, i) => (
             <li
               key={r}
-              className={`flex-1 border-t-2 pt-2 ${passo === i + 1 ? 'border-primary font-semibold text-primary' : passo > i + 1 ? 'border-primary/50 text-foreground/70' : 'border-border text-muted-foreground'}`}
+              className={`flex-1 rounded-[4px] px-1.5 py-2 text-center leading-tight ${passo === i + 1 ? 'border-[3px] border-[#141414] bg-[#FFC727] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]' : passo > i + 1 ? 'border-[3px] border-[#141414] bg-[#1FA463] font-bold text-[#141414]' : 'border-[3px] border-dashed border-[#141414]/40 font-semibold text-muted-foreground'}`}
             >
               {i + 1}. {r}
             </li>
@@ -291,16 +293,16 @@ export default function RaioX() {
         {erro && (
           <p
             role="alert"
-            className="mt-6 rounded-md border border-terracota/40 bg-card px-4 py-3 font-sans text-sm text-terracota"
+            className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 font-pop text-[15px] font-semibold text-[#141414] shadow-[4px_4px_0_#E2491F]"
           >
             {erro}
           </p>
         )}
 
         {passo === 1 && aguardandoEmail && (
-          <div className="mt-8 rounded-lg border border-border bg-card p-6">
-            <h2 className="font-display text-2xl">Confirme o seu e-mail</h2>
-            <p className="mt-2 font-serif text-lg text-foreground/80">
+          <div className="mt-8 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
+            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Confirme o seu e-mail</h2>
+            <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
               Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X
               gratuito só é liberado com e-mail confirmado.
             </p>
@@ -309,14 +311,15 @@ export default function RaioX() {
                 type="button"
                 onClick={jaConfirmei}
                 disabled={enviando}
-                className="rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground disabled:opacity-60"
+                className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
               >
                 {enviando ? 'Verificando…' : 'Já confirmei'}
+                <Seta />
               </button>
               <button
                 type="button"
                 onClick={reenviar}
-                className="font-sans text-sm text-primary underline"
+                className="inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
               >
                 Reenviar o e-mail
               </button>
@@ -358,14 +361,15 @@ export default function RaioX() {
             </Campo>
             <button
               disabled={enviando}
-              className="rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground disabled:opacity-60"
+              className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >
               {enviando ? 'Aguarde…' : modoEntrar ? 'Entrar' : 'Criar conta e continuar'}
+              <Seta />
             </button>
             <button
               type="button"
               onClick={() => setModoEntrar(!modoEntrar)}
-              className="ml-4 font-sans text-sm text-primary underline"
+              className="ml-5 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
             >
               {modoEntrar ? 'Ainda não tenho conta' : 'Já tenho conta'}
             </button>
@@ -373,18 +377,19 @@ export default function RaioX() {
         )}
 
         {(passo === 2 || passo === 3) && limiteAtingido && (
-          <div className="mt-8 rounded-lg border border-border bg-card p-6">
-            <h2 className="font-display text-2xl">Você já usou seus {limite} Raio-X gratuitos</h2>
-            <p className="mt-2 font-serif text-lg text-foreground/80">
+          <div className="mt-8 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
+            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Você já usou seus {limite} Raio-X gratuitos</h2>
+            <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
               Para continuar, fale com um editor da APO: ele indica o melhor próximo passo para a
               sua obra.
             </p>
             <FalarComEditor>
               <button
                 type="button"
-                className="mt-5 rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground"
+                className="mt-5 botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
               >
                 Falar com um editor
+                <Seta />
               </button>
             </FalarComEditor>
           </div>
@@ -445,8 +450,9 @@ export default function RaioX() {
                 onChange={(e) => setPublico(e.target.value)}
               />
             </Campo>
-            <button className="rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground">
+            <button className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60">
               Continuar
+              <Seta />
             </button>
           </form>
         )}
@@ -464,10 +470,10 @@ export default function RaioX() {
                 onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
               />
             </Campo>
-            <label className="flex items-start gap-3 font-sans text-sm text-foreground/80">
+            <label className="flex items-start gap-3 font-pop text-[15px] leading-snug text-[#141414]">
               <input
                 type="checkbox"
-                className="mt-1"
+                className="mt-0.5 h-5 w-5 flex-none accent-[#141414]"
                 checked={aceite}
                 onChange={(e) => setAceite(e.target.checked)}
               />
@@ -478,14 +484,15 @@ export default function RaioX() {
             </label>
             <button
               disabled={enviando}
-              className="rounded-md bg-primary px-6 py-3 font-sans font-medium text-primary-foreground disabled:opacity-60"
+              className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >
               {enviando ? 'Enviando…' : 'Enviar e gerar o Raio-X'}
+              <Seta />
             </button>
             <button
               type="button"
               onClick={() => setPasso(2)}
-              className="ml-4 font-sans text-sm text-primary underline"
+              className="ml-5 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
             >
               Voltar
             </button>
@@ -495,22 +502,22 @@ export default function RaioX() {
         {passo === 4 && (
           <div className="mt-8" data-obra={obraId}>
             {!resultado ? (
-              <div className="rounded-lg border border-border bg-card p-6">
-                <h2 className="font-display text-2xl">Recebemos a sua obra</h2>
-                <p className="mt-2 font-serif text-lg text-foreground/80">
+              <div className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
+                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Recebemos a sua obra</h2>
+                <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
                   O Raio-X está sendo preparado. Esta página se atualiza sozinha quando ele ficar
                   pronto.
                 </p>
                 {demorou && (
                   <div className="mt-4">
-                    <p className="font-serif text-base text-foreground/80">
+                    <p className="text-base leading-relaxed text-muted-foreground">
                       A análise está demorando mais que o normal. Se não aparecer em alguns minutos,
                       fale com um editor.
                     </p>
                     <FalarComEditor>
                       <button
                         type="button"
-                        className="mt-3 font-sans text-sm text-primary underline"
+                        className="mt-3 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
                       >
                         Falar com um editor
                       </button>
@@ -519,21 +526,21 @@ export default function RaioX() {
                 )}
               </div>
             ) : (
-              <div className="space-y-5 rounded-lg border border-border bg-card p-6">
-                <p className="font-sans text-xs font-semibold uppercase tracking-widest text-terracota">
+              <div className="space-y-5 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
+                <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
                   Análise prévia
                 </p>
-                <h2 className="font-display text-2xl">Raio-X de “{titulo}”</h2>
+                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">Raio-X de “{titulo}”</h2>
                 {resultado.nota !== undefined && (
-                  <p className="font-sans text-sm">
-                    Nota de prontidão: <strong className="text-lg">{String(resultado.nota)}</strong>
+                  <p className="inline-flex items-center gap-3 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
+                    Nota de prontidão: <strong className="text-3xl font-extrabold">{String(resultado.nota)}</strong>
                   </p>
                 )}
-                {resultado.resumo && <p className="font-serif text-lg">{resultado.resumo}</p>}
+                {resultado.resumo && <p className="text-lg leading-relaxed">{resultado.resumo}</p>}
                 {!!resultado.pontos_fortes?.length && (
                   <div>
-                    <h3 className="font-display text-lg">Pontos fortes</h3>
-                    <ul className="mt-1 list-disc pl-5 font-serif">
+                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">Pontos fortes</h3>
+                    <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
                       {resultado.pontos_fortes.map((p) => (
                         <li key={p}>{p}</li>
                       ))}
@@ -542,8 +549,8 @@ export default function RaioX() {
                 )}
                 {!!resultado.ajustes?.length && (
                   <div>
-                    <h3 className="font-display text-lg">Ajustes sugeridos</h3>
-                    <ul className="mt-1 list-disc pl-5 font-serif">
+                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">Ajustes sugeridos</h3>
+                    <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
                       {resultado.ajustes.map((p) => (
                         <li key={p}>{p}</li>
                       ))}
@@ -552,45 +559,46 @@ export default function RaioX() {
                 )}
                 {resultado.antes_depois?.antes && resultado.antes_depois?.depois && (
                   <div>
-                    <h3 className="font-display text-lg">
+                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">
                       Um parágrafo seu, com um ajuste de editor
                     </h3>
                     <div className="mt-2 grid gap-3 md:grid-cols-2">
-                      <div className="rounded-md border border-border bg-background p-4">
-                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFF6E5] p-4">
+                        <p className="font-pop text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Antes
                         </p>
-                        <p className="mt-1 font-serif">{resultado.antes_depois.antes}</p>
+                        <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.antes}</p>
                       </div>
-                      <div className="rounded-md border border-primary/40 bg-background p-4">
-                        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-terracota">
+                      <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 shadow-[4px_4px_0_#141414]">
+                        <p className="font-pop text-xs font-semibold uppercase tracking-wider text-terracota">
                           Depois
                         </p>
-                        <p className="mt-1 font-serif">{resultado.antes_depois.depois}</p>
+                        <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.depois}</p>
                       </div>
                     </div>
                     {resultado.antes_depois.motivo && (
-                      <p className="mt-2 font-serif text-sm text-foreground/80">
+                      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                         {resultado.antes_depois.motivo}
                       </p>
                     )}
                   </div>
                 )}
                 {resultado.proximo_passo && (
-                  <div className="rounded-md border border-primary/30 bg-background p-4">
-                    <h3 className="font-display text-lg">E agora?</h3>
-                    <p className="mt-1 font-serif">{resultado.proximo_passo}</p>
+                  <div className="rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFE08A] p-5 shadow-[5px_5px_0_#EC3D8A]">
+                    <h3 className="font-pop text-xl font-extrabold text-[#141414]">E agora?</h3>
+                    <p className="mt-1 text-[17px] leading-relaxed">{resultado.proximo_passo}</p>
                     <FalarComEditor>
                       <button
                         type="button"
-                        className="mt-3 rounded-md bg-primary px-5 py-2.5 font-sans text-sm font-medium text-primary-foreground"
+                        className="mt-3 botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
                       >
                         Falar com um editor
+                        <Seta />
                       </button>
                     </FalarComEditor>
                   </div>
                 )}
-                <p className="font-sans text-xs text-muted-foreground">
+                <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
                   manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a obra inteira
                   e é a etapa seguinte.
