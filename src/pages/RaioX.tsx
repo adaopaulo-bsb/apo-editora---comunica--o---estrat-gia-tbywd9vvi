@@ -167,7 +167,10 @@ export default function RaioX() {
         await pb.collection('users').authWithPassword(email, senha)
         await garantirAutor(nome)
         // O e-mail de confirmação não pode travar o cadastro: se falhar, o autor reenvia na tela seguinte
-        await pb.collection('users').requestVerification(email).catch(() => undefined)
+        await pb
+          .collection('users')
+          .requestVerification(email)
+          .catch(() => undefined)
       }
       if (!pb.authStore.record?.verified) {
         setAguardandoEmail(true)

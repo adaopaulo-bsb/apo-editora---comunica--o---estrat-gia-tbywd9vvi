@@ -28,13 +28,17 @@ const TRADUCOES: [RegExp, string][] = [
   [/must be at least (\d+)/i, 'A senha precisa ter pelo menos 8 caracteres.'],
   [/valid email/i, 'Confira o e-mail digitado.'],
   [/passwordConfirm|values don't match/i, 'As senhas não conferem.'],
-  [/requires valid record authorization|auth record/i, 'Sua sessão expirou. Entre de novo na sua conta.'],
+  [
+    /requires valid record authorization|auth record/i,
+    'Sua sessão expirou. Entre de novo na sua conta.',
+  ],
   [/not allowed|only superusers|forbidden/i, 'Você não tem permissão para fazer isso.'],
   [/wasn't found|not found/i, 'Não encontramos o que você procurou.'],
   [/too many requests/i, 'Muitas tentativas seguidas. Espere um minuto e tente de novo.'],
   [/file|size|mime/i, 'Este arquivo não foi aceito. Confira o formato e o tamanho.'],
 ]
-const GENERICA = 'Não foi possível concluir agora. Tente de novo em instantes ou fale com um editor.'
+const GENERICA =
+  'Não foi possível concluir agora. Tente de novo em instantes ou fale com um editor.'
 
 function traduzir(msg: string): string {
   for (const [re, pt] of TRADUCOES) if (re.test(msg)) return pt
