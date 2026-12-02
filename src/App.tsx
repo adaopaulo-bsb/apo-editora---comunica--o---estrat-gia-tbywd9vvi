@@ -9,6 +9,7 @@ import MinhaArea from './pages/MinhaArea'
 import ObraAutor from './pages/ObraAutor'
 import Editor from './pages/Editor'
 import EditorObra from './pages/EditorObra'
+import ConfirmarEmail from './pages/ConfirmarEmail'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 
@@ -28,6 +29,8 @@ const App = () => (
           <Route path="/minha-area/obra/:id" element={<ObraAutor />} />
           <Route path="/editor" element={<Editor />} />
           <Route path="/editor/obra/:id" element={<EditorObra />} />
+          <Route path="/_" element={<ConfirmarEmail />} />
+          <Route path="/verificar/:token" element={<ConfirmarEmail />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />
