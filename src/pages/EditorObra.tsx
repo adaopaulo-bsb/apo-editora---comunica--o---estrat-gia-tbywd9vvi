@@ -644,7 +644,9 @@ export default function EditorObra() {
                 </div>
                 <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 shadow-[4px_4px_0_#141414]">
                   <p className="text-xs font-semibold uppercase tracking-wider">Depois</p>
-                  <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.depois}</p>
+                  <p className="mt-1 text-[17px] leading-relaxed">
+                    {resultado.antes_depois.depois}
+                  </p>
                 </div>
               </div>
               {resultado.antes_depois.motivo && (
