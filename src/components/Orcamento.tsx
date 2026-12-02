@@ -88,9 +88,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
             <section key={g.titulo}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-[3px] border-[#141414] pb-1">
                 <h3 className="text-xl font-extrabold">{g.titulo}</h3>
-                {g.nota && (
-                  <p className="text-sm font-semibold text-terracota">{g.nota}</p>
-                )}
+                {g.nota && <p className="text-sm font-semibold text-terracota">{g.nota}</p>}
               </div>
               {g.linhas.map(([servico, detalhe, preco, prazo]) => (
                 <div
@@ -99,9 +97,7 @@ export default function Orcamento({ children }: { children: ReactNode }) {
                 >
                   <div>
                     <p className="text-lg font-bold leading-tight">{servico}</p>
-                    {detalhe && (
-                      <p className="text-sm text-muted-foreground">{detalhe}</p>
-                    )}
+                    {detalhe && <p className="text-sm text-muted-foreground">{detalhe}</p>}
                   </div>
                   <div className="text-sm sm:text-right">
                     <p className="font-semibold text-terracota">{preco}</p>

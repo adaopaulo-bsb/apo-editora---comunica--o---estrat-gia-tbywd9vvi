@@ -222,7 +222,10 @@ export default function MinhaArea() {
                 onChange={(e) => setSenha(e.target.value)}
               />
             </label>
-            <button disabled={entrando} className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60">
+            <button
+              disabled={entrando}
+              className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+            >
               {entrando ? 'Entrando…' : 'Entrar'}
               <Seta />
             </button>
@@ -259,7 +262,11 @@ export default function MinhaArea() {
               {nome ? `Olá, ${nome}` : 'Minhas obras'}
             </h1>
           </div>
-          <button type="button" onClick={sair} className="inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]">
+          <button
+            type="button"
+            onClick={sair}
+            className="inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
+          >
             Sair
           </button>
         </div>
@@ -293,10 +300,15 @@ export default function MinhaArea() {
             const pedidosObra = pedidos.filter((p) => p.obra === o.id)
             const ultimo = rxObra[0]
             return (
-              <li key={o.id} className="rounded-[4px_4px_36px_4px] border-[3px] border-[#141414] bg-white p-5 shadow-[6px_6px_0_#1E9BD7]">
+              <li
+                key={o.id}
+                className="rounded-[4px_4px_36px_4px] border-[3px] border-[#141414] bg-white p-5 shadow-[6px_6px_0_#1E9BD7]"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-pop text-[22px] font-extrabold leading-tight">{o.titulo}</h2>
+                    <h2 className="font-pop text-[22px] font-extrabold leading-tight">
+                      {o.titulo}
+                    </h2>
                     <p className="font-pop text-xs text-muted-foreground">
                       {o.genero ? `${o.genero} · ` : ''}enviada em {data(o.created)}
                     </p>

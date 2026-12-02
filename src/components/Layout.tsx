@@ -75,7 +75,14 @@ function VoltarAoMenu() {
       className="botao-pop fixed bottom-5 right-4 z-40 flex min-h-[52px] items-center gap-2 rounded-[6px_22px_6px_22px] border-[3px] border-[#FFF6E5] bg-[#141414] px-4 font-pop text-base font-extrabold text-[#FFC727] shadow-[4px_4px_0_#EC3D8A] sm:bottom-8 sm:right-8"
     >
       <svg width="18" height="22" viewBox="0 0 18 26" aria-hidden="true">
-        <path d="M9 25 V3 M2 10 L9 3 L16 10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M9 25 V3 M2 10 L9 3 L16 10"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       Menu
     </button>
