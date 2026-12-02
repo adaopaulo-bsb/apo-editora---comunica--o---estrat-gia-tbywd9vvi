@@ -33,6 +33,28 @@ interface PedidoObra {
   expand?: { servico?: { nome?: string; titulo?: string } }
 }
 
+interface ResultadoRaioX {
+  resumo?: string
+  nota?: number | string
+  pontos_fortes?: string[]
+  ajustes?: string[]
+  antes_depois?: { antes?: string; depois?: string; motivo?: string }
+  proximo_passo?: string
+}
+interface RaioXRegistro {
+  id: string
+  created: string
+  origem?: string
+  modelo?: string
+  caracteres_analisados?: number
+  faixa_prontidao?: string
+  faixa_preco_min?: number
+  faixa_preco_max?: number
+  faixa_prazo_min_dias?: number
+  faixa_prazo_max_dias?: number
+  resultado?: ResultadoRaioX
+}
+
 const cartao = 'rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-5 sm:p-6'
 const campo =
   'w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-2.5 text-base outline-none focus:shadow-[4px_4px_0_#1E9BD7]'
@@ -51,7 +73,8 @@ export default function EditorObra() {
   const [recados, setRecados] = useState<Recado[]>([])
   const [arquivos, setArquivos] = useState<ArquivoObra[]>([])
   const [pedidos, setPedidos] = useState<PedidoObra[]>([])
-  const [nota, setNota] = useState<string>('')
+  const [raioX, setRaioX] = useState<RaioXRegistro | null>(null)
+  const [raioXErro, setRaioXErro] = useState(false)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -94,15 +117,20 @@ export default function EditorObra() {
           .catch(() => []),
         pb
           .collection('raio_x')
-          .getList(1, 1, { filter: f, sort: '-created' })
-          .catch(() => null),
+          .getList<RaioXRegistro>(1, 1, { filter: f, sort: '-created' })
+          .catch(() => 'erro' as const),
       ])
       setEntregas(e)
       setRecados(r)
       setArquivos(a)
       setPedidos(p)
-      const res = rx?.items?.[0]?.resultado as { nota?: number | string } | undefined
-      setNota(res?.nota !== undefined ? String(res.nota) : '')
+      if (rx === 'erro') {
+        setRaioXErro(true)
+        setRaioX(null)
+      } else {
+        setRaioXErro(false)
+        setRaioX(rx.items[0] ?? null)
+      }
     } catch (err) {
       setErro(getErrorMessage(err))
     }
@@ -179,6 +207,8 @@ export default function EditorObra() {
 
   const autor = obra.expand?.autor_id
   const manuscrito = arquivos.find((a) => a.tipo === 'manuscrito') ?? arquivos[0]
+  const resultado = raioX?.resultado
+  const nota = resultado?.nota !== undefined ? String(resultado.nota) : ''
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 font-pop text-[#141414] sm:px-6">
@@ -517,9 +547,15 @@ export default function EditorObra() {
             <h2 id="t-rx" className="text-[26px] font-extrabold">
               Raio-X e manuscrito
             </h2>
-            {nota && (
+            {nota ? (
               <p className="mt-3 inline-flex items-center gap-3 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
                 Nota de prontidão <strong className="text-2xl">{nota}</strong>
+              </p>
+            ) : (
+              <p className="mt-3 text-[15px] text-muted-foreground">
+                {raioXErro
+                  ? 'Não foi possível carregar o Raio-X desta obra.'
+                  : 'Esta obra ainda não tem Raio-X.'}
               </p>
             )}
             {manuscrito?.arquivo ? (
@@ -535,6 +571,109 @@ export default function EditorObra() {
           </section>
         </div>
       </div>
+
+      {raioX && resultado && (
+        <section
+          aria-labelledby="t-rx-completo"
+          className={`${cartao} mt-6 shadow-[6px_6px_0_#EC3D8A]`}
+        >
+          <h2 id="t-rx-completo" className="text-[26px] font-extrabold">
+            Resultado do Raio-X
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Gerado em {dataBR(raioX.created)}
+            {raioX.origem === 'simulado'
+              ? ' · análise simulada (não feita pela IA)'
+              : raioX.modelo
+                ? ` · modelo ${raioX.modelo}`
+                : ''}
+            {raioX.caracteres_analisados
+              ? ` · ${raioX.caracteres_analisados.toLocaleString('pt-BR')} caracteres analisados`
+              : ''}
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-3">
+            {nota && (
+              <p className="inline-flex items-center gap-3 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
+                Nota de prontidão <strong className="text-2xl">{nota}</strong>
+              </p>
+            )}
+            {raioX.faixa_prontidao && (
+              <p className="inline-flex items-center rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFF6E5] px-4 py-1.5 font-bold">
+                {raioX.faixa_prontidao}
+              </p>
+            )}
+          </div>
+
+          {resultado.resumo && (
+            <p className="mt-4 text-[17px] leading-relaxed">{resultado.resumo}</p>
+          )}
+
+          <div className="mt-4 grid gap-5 md:grid-cols-2">
+            {!!resultado.pontos_fortes?.length && (
+              <div>
+                <h3 className="text-xl font-extrabold">Pontos fortes</h3>
+                <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
+                  {resultado.pontos_fortes.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {!!resultado.ajustes?.length && (
+              <div>
+                <h3 className="text-xl font-extrabold">Ajustes sugeridos</h3>
+                <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
+                  {resultado.ajustes.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {resultado.antes_depois?.antes && resultado.antes_depois?.depois && (
+            <div className="mt-5">
+              <h3 className="text-xl font-extrabold">Antes e depois</h3>
+              <div className="mt-2 grid gap-3 md:grid-cols-2">
+                <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFF6E5] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Antes
+                  </p>
+                  <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.antes}</p>
+                </div>
+                <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 shadow-[4px_4px_0_#141414]">
+                  <p className="text-xs font-semibold uppercase tracking-wider">Depois</p>
+                  <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.depois}</p>
+                </div>
+              </div>
+              {resultado.antes_depois.motivo && (
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+                  {resultado.antes_depois.motivo}
+                </p>
+              )}
+            </div>
+          )}
+
+          {resultado.proximo_passo && (
+            <p className="mt-5 rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 text-[17px] leading-relaxed">
+              <strong>Próximo passo sugerido:</strong> {resultado.proximo_passo}
+            </p>
+          )}
+
+          {!!(raioX.faixa_preco_max || raioX.faixa_prazo_max_dias) && (
+            <p className="mt-4 text-[15px] text-muted-foreground">
+              Estimativa do parecer editorial:
+              {raioX.faixa_preco_max
+                ? ` ${reais(raioX.faixa_preco_min)} a ${reais(raioX.faixa_preco_max)}`
+                : ''}
+              {raioX.faixa_prazo_max_dias
+                ? ` · prazo de ${raioX.faixa_prazo_min_dias} a ${raioX.faixa_prazo_max_dias} dias úteis`
+                : ''}
+            </p>
+          )}
+        </section>
+      )}
     </section>
   )
 }
