@@ -43,7 +43,26 @@ const obras: {
   tags: Filtro[]
   desc: string
   creditos: [string, string][]
+  paginaCreditos?: { src: string; alt: string }
 }[] = [
+  {
+    capa: '/capas/stf.jpg',
+    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal, gestão 2018-2020',
+    titulo: 'Balanço da Presidência do Supremo Tribunal Federal',
+    ano: 'Gestão 2018 a 2020',
+    tags: ['juridico'],
+    desc: 'Balanço da gestão da Presidência do STF, sob o lema Eficiência, Transparência, Responsabilidade.',
+    creditos: [
+      ['Publicação', 'Supremo Tribunal Federal'],
+      ['Impressão', 'Secretaria de Documentação do STF'],
+      ['Papel', 'Supervisão e edição: Adão Paulo Oliveira'],
+      ['Formato', '170 páginas'],
+    ],
+    paginaCreditos: {
+      src: '/capas/stf-creditos.jpg',
+      alt: 'Página de créditos do Balanço da Presidência do STF, com o nome de Adão Paulo Oliveira em supervisão e edição',
+    },
+  },
   {
     capa: '/capas/fc2.jpg',
     alt: 'Capa de Fígado e Coração, 2ª edição',
@@ -156,7 +175,7 @@ const trajetoriaAdao = {
 
 const trajetoriaTati = {
   rotulo: 'Trajetória de Tati Rocha',
-  titulo: 'Professora de texto, autora e editora-assistente',
+  titulo: 'Professora de texto, autora e editora-associada',
   texto:
     'Quase uma década em sala de aula ensinando a ler e a escrever, e hoje autora publicada. Esse olhar de professora orienta a leitura e a coordenação editorial de contos e crônicas na APO.',
   itens: [
@@ -433,7 +452,7 @@ export default function Home() {
                 />
                 <div>
                   <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
-                    Editora-assistente
+                    Editora-associada
                   </p>
                   <h3 className="font-display text-2xl font-semibold">Tati Rocha</h3>
                 </div>
@@ -501,12 +520,28 @@ export default function Home() {
         </div>
         <div className="grid gap-8 md:grid-cols-2">
           {visiveis.map((o) => (
-            <article key={o.capa} className="flex flex-col gap-5 bg-card p-5 sm:flex-row">
-              <img
-                src={o.capa}
-                alt={o.alt}
-                className="h-56 w-auto flex-none self-start shadow-[0_8px_20px_rgba(28,26,23,0.25)]"
-              />
+            <article
+              key={o.capa}
+              className={`flex flex-col gap-5 bg-card p-5 sm:flex-row ${
+                o.paginaCreditos ? 'md:col-span-2' : ''
+              }`}
+            >
+              <div className="flex flex-none gap-3 self-center sm:self-start">
+                <img
+                  src={o.capa}
+                  alt={o.alt}
+                  className={`w-auto flex-none shadow-[0_8px_20px_rgba(28,26,23,0.25)] ${
+                    o.paginaCreditos ? 'h-44 sm:h-56' : 'h-72 sm:h-56'
+                  }`}
+                />
+                {o.paginaCreditos && (
+                  <img
+                    src={o.paginaCreditos.src}
+                    alt={o.paginaCreditos.alt}
+                    className="h-44 w-auto flex-none shadow-[0_8px_20px_rgba(28,26,23,0.25)] sm:h-56"
+                  />
+                )}
+              </div>
               <div className="min-w-0">
                 <p className="font-sans text-xs font-semibold uppercase tracking-wider text-primary">
                   {o.ano}
