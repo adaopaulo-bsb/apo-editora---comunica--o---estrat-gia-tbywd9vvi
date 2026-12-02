@@ -214,3 +214,52 @@ export const Rotativa = ({ itens }: { itens: string[] }) => {
     </section>
   )
 }
+
+/* Estante de gêneros: livros deitados numa pilha sobre a prateleira, conversando com o menu-estante */
+const livrosDeitados = [
+  { fundo: PADROES.xadrezRosa, largura: 'w-[210px] sm:w-[260px]', desvio: 'translate-x-[18px] -rotate-[2deg]' },
+  { fundo: PADROES.bolinhasCeu, largura: 'w-[240px] sm:w-[300px]', desvio: '-translate-x-[10px] rotate-[1.5deg]' },
+  { fundo: PADROES.listrasAmarelo, largura: 'w-[230px] sm:w-[290px]', desvio: 'translate-x-[8px] -rotate-1' },
+  { fundo: PADROES.listrasBuriti, largura: 'w-[260px] sm:w-[330px]', desvio: '-translate-x-[6px] rotate-[0.8deg]' },
+  {
+    fundo: `radial-gradient(#D9A441 1.8px, transparent 2.2px) 0 0 / 10px 10px, ${CORES.cerrado}`,
+    largura: 'w-[290px] sm:w-[360px]',
+    desvio: '',
+  },
+]
+
+export const EstanteGeneros = ({ itens }: { itens: string[] }) => (
+  <section aria-labelledby="generos-titulo" className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:px-6">
+    <div className="flex flex-col items-center gap-4 text-center">
+      <p
+        id="generos-titulo"
+        className="font-pop text-[22px] font-extrabold leading-tight text-[#141414] [font-stretch:85%] sm:text-[26px]"
+      >
+        Gêneros que editamos
+      </p>
+      <ul className="flex flex-col items-center">
+        {itens.map((g, i) => {
+          const l = livrosDeitados[i % livrosDeitados.length]
+          return (
+            <li
+              key={g}
+              className={`lombada flex h-[46px] items-center justify-center rounded-[4px] border-[3px] border-[#141414] sm:h-[52px] ${l.largura} ${l.desvio} ${i > 0 ? '-mt-[3px]' : ''}`}
+              style={{ background: l.fundo }}
+            >
+              <span className="border-2 border-[#141414] bg-[#FFF6E5] px-3 py-1 font-pop text-[17px] font-extrabold leading-none text-[#141414] sm:text-lg">
+                {g}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <div aria-hidden="true" className="w-full max-w-[420px]">
+        <div className="h-3 rounded-[3px] bg-[#141414]" />
+        <div className="flex justify-between px-8">
+          <span className="h-3.5 w-3.5 bg-[#141414] [clip-path:polygon(0_0,100%_0,0_100%)]" />
+          <span className="h-3.5 w-3.5 bg-[#141414] [clip-path:polygon(0_0,100%_0,100%_100%)]" />
+        </div>
+      </div>
+    </div>
+  </section>
+)

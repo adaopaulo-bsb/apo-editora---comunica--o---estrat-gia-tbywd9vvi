@@ -12,7 +12,7 @@ import {
   NumeroEstampado,
   PADROES,
   PAPEL,
-  Rotativa,
+  EstanteGeneros,
   SOL,
   Seta,
   classeBotaoFolha,
@@ -472,7 +472,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Rotativa itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']} />
+      <EstanteGeneros itens={['Contos', 'Poesia', 'Jurídico', 'Jornalismo', 'Crônicas']} />
 
       <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="flex flex-col gap-4">
