@@ -61,6 +61,11 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // origem que não responde prende a rodada inteira do cron e todos os jobs
   // param (comprovado no teste e2e de 2026-11-30, job o90v0ulybcxo14z).
   var TIMEOUT_HTTP_SEGUNDOS = 60
+  // Um job "executando" só é retomado pelo cron depois de parado há mais deste
+  // tempo (executando_desde). Sem isso, a rodada seguinte reexecutava a etapa
+  // enquanto a chamada anterior (IA, até ~3 min) ainda estava em curso — causa
+  // do Raio-X duplicado do teste E2E de 2026-12-02.
+  var JOBS_TEMPO_PRESO_MS = 300000
 
   var PROMPT_SISTEMA =
     'Você é um editor sênior da APO Editora, casa brasileira de publicação para autores independentes, ' +
@@ -591,6 +596,15 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     return linhas.length > 0 ? linhas[0] : null
   }
 
+  // Faixas do Raio-X SEMPRE em centavos (coerente com tabela_precos,
+  // preco_min_centavos / preco_max_centavos). Valor de 1 a 999 é tratado como
+  // reais (legado) e convertido para centavos; zero ou ausente segue zero.
+  function paraCentavos(v) {
+    var n = Number(v) || 0
+    if (n > 0 && n < 1000) return Math.round(n * 100)
+    return Math.round(n)
+  }
+
   function faixasDaObra(app, obra, nota) {
     var saida = {
       nota_prontidao: 0,
@@ -629,8 +643,8 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       try {
         var p = linhaVigente(app, 'tabela_precos', codigo)
         if (p) {
-          saida.faixa_preco_min = p.getInt('preco_min_centavos')
-          saida.faixa_preco_max = p.getInt('preco_max_centavos')
+          saida.faixa_preco_min = paraCentavos(p.getInt('preco_min_centavos'))
+          saida.faixa_preco_max = paraCentavos(p.getInt('preco_max_centavos'))
         }
       } catch (errP) {
         console.log(
@@ -667,6 +681,27 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   }
 
   function gravarRaioX(app, job, obra, resultado, origem, telemetria) {
+    // Idempotente: uma obra tem um único Raio-X por versão (v1). Se já existe,
+    // não grava outro — devolve o existente (sem novo aviso ao autor).
+    try {
+      var jaExiste = app.findRecordsByFilter(
+        'raio_x',
+        "obra = '" + obra.id + "' && versao = 'v1'",
+        '-created',
+        1,
+        0,
+      )
+      if (jaExiste.length > 0) {
+        logAcao(
+          app,
+          null,
+          'raio_x_ja_existe',
+          'ok',
+          'job=' + job.id + ' obra=' + obra.id + ' raio_x=' + jaExiste[0].id + ' gravacao_ignorada',
+        )
+        return jaExiste[0]
+      }
+    } catch (_) {}
     var t = telemetria || {}
     var rx = new Record(app.findCollectionByNameOrId('raio_x'))
     rx.set('obra', obra.id)
@@ -929,7 +964,6 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
 
   function processarJob(app, job) {
     var etapas = etapasDoTipo(job.getString('tipo'))
-    var estado = job.getString('estado') || 'pendente'
 
     var indice = 0
     try {
@@ -945,13 +979,14 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       return
     }
 
-    if (estado !== 'executando') {
-      job.set('estado', 'executando')
-      if (!job.getString('iniciado_em')) {
-        job.set('iniciado_em', new Date().toISOString())
-      }
-      app.save(job) // grava ANTES de executar: se cair, retoma daqui
+    // Início desta etapa: grava executando_desde ANTES de executar. O cron só
+    // retoma o job depois de JOBS_TEMPO_PRESO_MS parado (ver o cron).
+    job.set('estado', 'executando')
+    if (!job.getString('iniciado_em')) {
+      job.set('iniciado_em', new Date().toISOString())
     }
+    job.set('executando_desde', new Date().toISOString())
+    app.save(job) // grava ANTES de executar: se cair, retoma daqui
 
     var ok = false
     try {
@@ -1006,7 +1041,16 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
 
   try {
     // retoma primeiro job preso em "executando" (queda/cron anterior)
-    var presos = $app.findRecordsByFilter('jobs', "estado = 'executando'", '-created', 1, 0)
+    var corteExecucao = new Date(Date.now() - JOBS_TEMPO_PRESO_MS).toISOString().replace('T', ' ')
+    var presos = $app.findRecordsByFilter(
+      'jobs',
+      "estado = 'executando' && (executando_desde = '' || executando_desde < '" +
+        corteExecucao +
+        "')",
+      '-created',
+      1,
+      0,
+    )
     if (presos.length > 0) {
       processarJob($app, presos[0])
       return // uma etapa curta por rodada

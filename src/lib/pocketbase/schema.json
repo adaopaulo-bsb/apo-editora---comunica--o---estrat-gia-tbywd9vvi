@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:14:47.223Z",
+  "generatedAt": "2026-12-03T16:51:26.194Z",
   "collections": [
     {
       "name": "users",
@@ -545,6 +545,12 @@
         {
           "name": "etapa_indice",
           "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "executando_desde",
+          "type": "date",
           "required": false,
           "system": false
         }

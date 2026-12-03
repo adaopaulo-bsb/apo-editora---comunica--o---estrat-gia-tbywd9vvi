@@ -60,6 +60,46 @@ onRecordAfterCreateSuccess(function (e) {
     }
   }
 
+  // Metadados do arquivo recebido (tamanho, nome, hash e envio), lidos do
+  // binário armazenado. Falha aqui NÃO derruba o gatilho do job.
+  // Só ids e números vão para o log — nunca conteúdo.
+  function preencherMetadados(app, record) {
+    var fsys = null
+    var reader = null
+    try {
+      var nomeArq = String(record.getString('arquivo') || '')
+      if (!nomeArq) return
+      fsys = app.newFilesystem()
+      reader = fsys.getReader(record.baseFilesPath() + '/' + nomeArq)
+      var bytes = typeof reader.readAll === 'function' ? reader.readAll() : reader
+      var texto = toString(bytes)
+      if (typeof texto !== 'string' || texto.length === 0) return
+      // Tamanho do binário real (bytes), não do texto decodificado.
+      record.set(
+        'tamanho_bytes',
+        bytes && bytes.length ? bytes.length : unescape(encodeURIComponent(texto)).length,
+      )
+      record.set('nome_original', nomeArq)
+      record.set('hash', $security.sha256(texto))
+      record.set('enviado_em', String(record.getString('created') || ''))
+      app.save(record)
+    } catch (errMeta) {
+      console.log(
+        'APO_ARQ metadados_falhou arquivo=' +
+          record.id +
+          ' motivo=' +
+          String(errMeta && errMeta.message ? errMeta.message : errMeta).slice(0, 120),
+      )
+    } finally {
+      if (reader) reader.close()
+      if (fsys) fsys.close()
+    }
+  }
+
+  try {
+    preencherMetadados(e.app, e.record)
+  } catch (_) {}
+
   try {
     var tipo = ''
     try {
