@@ -175,11 +175,33 @@ export function montarPdfRaioX(
     r.ajustes.forEach(item)
   }
   if (r.antes_depois?.antes && r.antes_depois?.depois) {
+    // Antes e Depois ficam juntos na mesma página, em dois quadros, para comparar de relance
+    const ent = 11 * 1.38
+    const PAD = 10
+    const linhasAntes = quebrar(r.antes_depois.antes, false, 11, UTIL - 2 * PAD, medir)
+    const linhasDepois = quebrar(r.antes_depois.depois, true, 11, UTIL - 2 * PAD, medir)
+    const altura = (n: number) => PAD + 12 + n * ent + PAD
+    const linhasMotivo = r.antes_depois.motivo
+      ? quebrar(r.antes_depois.motivo, false, 10, UTIL, medir)
+      : []
+    const total =
+      40 + altura(linhasAntes.length) + 8 + altura(linhasDepois.length) + 8 + linhasMotivo.length * 14
+    garantir(total)
     titulo2('Um parágrafo seu, com um ajuste de editor')
-    bloco('ANTES', 9, true, 0, 1, '0.4 0.4 0.4')
-    bloco(r.antes_depois.antes, 11, false, 12, 8)
-    bloco('DEPOIS', 9, true, 0, 1, '0.4 0.4 0.4')
-    bloco(r.antes_depois.depois, 11, true, 12, 8)
+    const quadro = (rotulo: string, linhas: string[], negrito: boolean, fundo: string) => {
+      const h = altura(linhas.length)
+      pag().push(`${fundo} rg 0.08 0.08 0.08 RG 1.5 w ${MARGEM} ${(y - h).toFixed(2)} ${UTIL} ${h.toFixed(2)} re B`)
+      y -= PAD + 8
+      texto(rotulo, MARGEM + PAD, 8.5, true, '0.4 0.4 0.4')
+      y -= 4
+      for (const linha of linhas) {
+        y -= ent
+        texto(linha, MARGEM + PAD, 11, negrito)
+      }
+      y -= PAD + 8
+    }
+    quadro('ANTES', linhasAntes, false, '1 0.96 0.9')
+    quadro('DEPOIS', linhasDepois, true, '1 0.88 0.54')
     if (r.antes_depois.motivo) bloco(r.antes_depois.motivo, 10, false, 0, 8, '0.3 0.3 0.3')
   }
   if (r.proximo_passo) {
