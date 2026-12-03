@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import LeituraNota from '@/components/LeituraNota'
+import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
@@ -632,6 +633,7 @@ export default function RaioX() {
                     </FalarComEditor>
                   </div>
                 )}
+                <BotaoBaixarRaioX titulo={titulo} resultado={resultado} />
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
                   manuscrito (cerca de 30 laudas). O parecer de um editor da APO lê a obra inteira e

@@ -25,6 +25,39 @@ function nomeSeguro(titulo: string): string {
   return `Raio-X ${base || 'obra'}.pdf`
 }
 
+export function baixarRaioXPdf(titulo: string, resultado: ResultadoParaLeitura) {
+  const blob = new Blob([montarPdfRaioX(titulo, resultado)], { type: 'application/pdf' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nomeSeguro(titulo)
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/* Botão único para o autor guardar o próprio Raio-X em PDF */
+export function BotaoBaixarRaioX({
+  titulo,
+  resultado,
+  className = '',
+}: {
+  titulo: string
+  resultado: ResultadoParaLeitura
+  className?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => baixarRaioXPdf(titulo, resultado)}
+      className={`${classeBotao} ${className}`}
+    >
+      Baixar este Raio-X em PDF
+    </button>
+  )
+}
+
 interface Props {
   titulo: string
   resultado: ResultadoParaLeitura
@@ -34,24 +67,12 @@ interface Props {
 export default function BotoesRaioX({ titulo, resultado, className = '' }: Props) {
   const [aberto, setAberto] = useState(false)
 
-  function baixar() {
-    const blob = new Blob([montarPdfRaioX(titulo, resultado)], { type: 'application/pdf' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = nomeSeguro(titulo)
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
-
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
       <button type="button" onClick={() => setAberto(true)} className={classeBotao}>
         Ver
       </button>
-      <button type="button" onClick={baixar} className={classeBotao}>
+      <button type="button" onClick={() => baixarRaioXPdf(titulo, resultado)} className={classeBotao}>
         Baixar
       </button>
 
