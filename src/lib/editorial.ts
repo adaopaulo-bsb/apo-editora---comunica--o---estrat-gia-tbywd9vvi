@@ -99,3 +99,14 @@ export const urlArquivoSeguro = async (
 }
 
 export const dataBR = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '')
+
+/** Leitura da nota de prontidão (0 a 10), na mesma régua usada pela análise. */
+export function leituraDaNota(nota: number | string | undefined): string {
+  const n = Number(nota)
+  if (Number.isNaN(n)) return ''
+  if (n <= 3) return 'precisa de reestruturação'
+  if (n <= 5) return 'exige edição profunda'
+  if (n <= 7) return 'sólido, com ajustes de revisão'
+  if (n < 10) return 'quase pronto'
+  return 'pronto'
+}
