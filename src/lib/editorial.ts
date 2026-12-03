@@ -104,9 +104,24 @@ export const dataBR = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(
 export function leituraDaNota(nota: number | string | undefined): string {
   const n = Number(nota)
   if (Number.isNaN(n)) return ''
-  if (n <= 3) return 'precisa de reestruturação'
-  if (n <= 5) return 'exige edição profunda'
-  if (n <= 7) return 'sólido, com ajustes de revisão'
-  if (n < 10) return 'quase pronto'
-  return 'pronto'
+  if (n <= 3) return 'Precisa de reestruturação'
+  if (n <= 5) return 'Exige edição profunda'
+  if (n <= 7) return 'Sólido, com ajustes de revisão'
+  if (n < 10) return 'Quase pronto'
+  return 'Pronto'
+}
+
+/** O que a APO entende por cada leitura, em linguagem de autor. */
+export function explicacaoDaNota(nota: number | string | undefined): string {
+  const n = Number(nota)
+  if (Number.isNaN(n)) return ''
+  if (n <= 3)
+    return 'A obra precisa repensar a estrutura antes de qualquer revisão: a ordem dos capítulos, o foco da narrativa e a voz do autor. É um trabalho de reconstrução, feito junto com o editor.'
+  if (n <= 5)
+    return 'O texto tem boas ideias, mas precisa de uma intervenção maior do que corrigir erros: reorganizar trechos, cortar repetições, uniformizar o tom e transformar resumo em cena, sempre preservando a voz do autor. Corresponde ao nível 3 da preparação do texto (edição aprofundada), na tabela de Orçamento.'
+  if (n <= 7)
+    return 'A estrutura se sustenta. Falta lapidar: revisão ortográfica e gramatical, padronização e clareza, com ajustes pontuais de estilo. Corresponde aos níveis 1 e 2 da preparação do texto, na tabela de Orçamento.'
+  if (n < 10)
+    return 'O texto está muito próximo da versão final. Pede uma revisão cuidadosa antes de seguir para o projeto gráfico.'
+  return 'O texto está pronto para seguir para o projeto gráfico.'
 }

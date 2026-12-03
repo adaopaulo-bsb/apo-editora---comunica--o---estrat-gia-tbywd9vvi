@@ -1,6 +1,6 @@
 /* Gera o PDF do Raio-X no próprio navegador, sem biblioteca nem servidor.
    PDF simples (A4, Helvetica) com títulos, parágrafos, listas e quebra de página. */
-import { leituraDaNota } from '@/lib/editorial'
+import { explicacaoDaNota, leituraDaNota } from '@/lib/editorial'
 
 export interface ResultadoPdf {
   resumo?: string
@@ -123,13 +123,15 @@ export function montarPdfRaioX(
 
   if (r.nota !== undefined) {
     const leitura = leituraDaNota(r.nota)
-    const rotulo = `Nota de prontidão: ${r.nota}/10${leitura ? ` · ${leitura}` : ''}`
+    const rotulo = `Nota de prontidão: ${r.nota}/10${leitura ? ` — ${leitura}` : ''}`
     const larg = Math.min(UTIL, medir(rotulo, true, 12) + 24)
     garantir(34)
     pag().push(`1 0.78 0.15 rg 0.08 0.08 0.08 RG 1.5 w ${MARGEM} ${(y - 26).toFixed(2)} ${larg.toFixed(2)} 26 re B`)
     y -= 17
     texto(rotulo, MARGEM + 12, 12, true)
     y -= 21
+    const explicacao = explicacaoDaNota(r.nota)
+    if (explicacao) bloco(explicacao, 9.5, false, 0, 10, '0.3 0.3 0.3')
   }
   if (r.resumo) bloco(r.resumo, 11, false)
   if (r.pontos_fortes?.length) {

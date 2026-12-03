@@ -6,13 +6,13 @@ import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { Fita, Seta } from '@/components/pop'
 import BotoesArquivo from '@/components/BotoesArquivo'
 import BotoesRaioX from '@/components/BotoesRaioX'
+import LeituraNota from '@/components/LeituraNota'
 import { SemAcesso } from '@/pages/Editor'
 import {
   ETAPAS,
   STATUS_ENTREGA,
   dataBR,
   ehEditor,
-  leituraDaNota,
   situacaoEtapa,
   type Entrega,
   type ObraEditorial,
@@ -547,19 +547,16 @@ export default function EditorObra() {
           {/* Raio-X e manuscrito */}
           <section aria-labelledby="t-rx" className={`${cartao} shadow-[6px_6px_0_#1FA463]`}>
             <h2 id="t-rx" className="text-[26px] font-extrabold">
-              Raio-X e manuscrito
+              Raio-X
             </h2>
-            <div className="mt-3 space-y-4">
+            <div className="mt-3 space-y-5">
               <div>
-                <h3 className="text-lg font-extrabold">Raio-X</h3>
                 {nota && resultado ? (
                   <>
-                    <p className="mt-1 inline-flex flex-wrap items-center gap-2 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
+                    <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
                       Nota de prontidão <strong className="text-2xl">{nota}</strong>
                       <span>/10</span>
-                      {leituraDaNota(nota) && (
-                        <span className="text-sm font-semibold">· {leituraDaNota(nota)}</span>
-                      )}
+                      <LeituraNota nota={nota} />
                     </p>
                     <BotoesRaioX titulo={obra.titulo} resultado={resultado} className="mt-3" />
                   </>
@@ -572,16 +569,16 @@ export default function EditorObra() {
                 )}
               </div>
               <div>
-                <h3 className="text-lg font-extrabold">Manuscrito</h3>
+                <h2 className="text-[26px] font-extrabold">Manuscrito</h2>
                 {manuscrito?.arquivo ? (
                   <BotoesArquivo
                     registro={manuscrito}
                     nome={manuscrito.arquivo}
                     titulo="Manuscrito"
-                    className="mt-1"
+                    className="mt-3"
                   />
                 ) : (
-                  <p className="mt-1 text-muted-foreground">Manuscrito não encontrado.</p>
+                  <p className="mt-3 text-muted-foreground">Manuscrito não encontrado.</p>
                 )}
               </div>
             </div>

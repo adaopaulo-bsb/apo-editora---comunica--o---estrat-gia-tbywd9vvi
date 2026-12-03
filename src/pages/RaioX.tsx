@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { leituraDaNota } from '@/lib/editorial'
+import LeituraNota from '@/components/LeituraNota'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
@@ -555,15 +555,11 @@ export default function RaioX() {
                   Raio-X de “{titulo}”
                 </h2>
                 {resultado.nota !== undefined && (
-                  <p className="inline-flex items-center gap-3 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
+                  <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
                     Nota de prontidão:{' '}
                     <strong className="text-3xl font-extrabold">{String(resultado.nota)}</strong>
                     <span className="text-base font-bold">/10</span>
-                    {leituraDaNota(resultado.nota) && (
-                      <span className="text-sm font-semibold">
-                        · {leituraDaNota(resultado.nota)}
-                      </span>
-                    )}
+                    <LeituraNota nota={resultado.nota} />
                   </p>
                 )}
                 {resultado.resumo && <p className="text-lg leading-relaxed">{resultado.resumo}</p>}
