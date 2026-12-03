@@ -118,7 +118,7 @@ export function explicacaoDaNota(nota: number | string | undefined): string {
   if (n <= 3)
     return 'A obra precisa repensar a estrutura antes de qualquer revisão: a ordem dos capítulos, o foco da narrativa e a voz do autor. É um trabalho de reconstrução, feito junto com o editor.'
   if (n <= 5)
-    return 'O texto tem boas ideias, mas precisa de uma intervenção maior do que corrigir erros: reorganizar trechos, cortar repetições, uniformizar o tom e transformar resumo em cena, sempre preservando a voz do autor. Corresponde ao nível 3 da preparação do texto (edição aprofundada), na tabela de Orçamento.'
+    return 'O texto tem boas ideias, mas precisa de uma intervenção maior do que corrigir erros: reorganizar trechos, cortar repetições, uniformizar o tom e dar vida aos momentos decisivos, mostrando a cena em vez de apenas resumi-la, sempre preservando a voz do autor. Corresponde ao nível 3 da preparação do texto (edição aprofundada), na tabela de Orçamento.'
   if (n <= 7)
     return 'A estrutura se sustenta. Falta lapidar: revisão ortográfica e gramatical, padronização e clareza, com ajustes pontuais de estilo. Corresponde aos níveis 1 e 2 da preparação do texto, na tabela de Orçamento.'
   if (n < 10)
