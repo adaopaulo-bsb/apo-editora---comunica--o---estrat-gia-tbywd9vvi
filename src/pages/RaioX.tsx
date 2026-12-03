@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { leituraDaNota } from '@/lib/editorial'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
@@ -479,7 +480,7 @@ export default function RaioX() {
           <form onSubmit={enviar} className="mt-8 space-y-5">
             <Campo
               rotulo="Manuscrito"
-              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 30 páginas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
+              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 30 laudas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
             >
               <input
                 className={campo}
@@ -557,6 +558,12 @@ export default function RaioX() {
                   <p className="inline-flex items-center gap-3 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
                     Nota de prontidão:{' '}
                     <strong className="text-3xl font-extrabold">{String(resultado.nota)}</strong>
+                    <span className="text-base font-bold">/10</span>
+                    {leituraDaNota(resultado.nota) && (
+                      <span className="text-sm font-semibold">
+                        · {leituraDaNota(resultado.nota)}
+                      </span>
+                    )}
                   </p>
                 )}
                 {resultado.resumo && <p className="text-lg leading-relaxed">{resultado.resumo}</p>}
@@ -631,7 +638,7 @@ export default function RaioX() {
                 )}
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
-                  manuscrito (cerca de 30 páginas). O parecer de um editor da APO lê a obra inteira
+                  manuscrito (cerca de 30 laudas). O parecer de um editor da APO lê a obra inteira
                   e é a etapa seguinte.
                 </p>
               </div>
