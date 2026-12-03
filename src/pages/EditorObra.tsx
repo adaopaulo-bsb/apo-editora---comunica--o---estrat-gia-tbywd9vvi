@@ -559,6 +559,30 @@ export default function EditorObra() {
                       <LeituraNota nota={nota} />
                     </p>
                     <BotoesRaioX titulo={obra.titulo} resultado={resultado} className="mt-3" />
+                    {raioX && (
+                      <p className="mt-3 text-[13px] leading-snug text-muted-foreground">
+                        Gerado em {dataBR(raioX.created)}
+                        {raioX.origem === 'simulado'
+                          ? ' · análise simulada (não feita pela IA)'
+                          : raioX.modelo
+                            ? ` · modelo ${raioX.modelo}`
+                            : ''}
+                        {raioX.caracteres_analisados
+                          ? ` · ${raioX.caracteres_analisados.toLocaleString('pt-BR')} caracteres analisados`
+                          : ''}
+                      </p>
+                    )}
+                    {raioX && !!(raioX.faixa_preco_max || raioX.faixa_prazo_max_dias) && (
+                      <p className="mt-2 text-[14px] leading-snug">
+                        <strong>Estimativa do parecer editorial:</strong>
+                        {raioX.faixa_preco_max
+                          ? ` ${reais(raioX.faixa_preco_min)} a ${reais(raioX.faixa_preco_max)}`
+                          : ''}
+                        {raioX.faixa_prazo_max_dias
+                          ? ` · prazo de ${raioX.faixa_prazo_min_dias} a ${raioX.faixa_prazo_max_dias} dias úteis`
+                          : ''}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <p className="mt-1 text-[15px] text-muted-foreground">
@@ -585,112 +609,6 @@ export default function EditorObra() {
           </section>
         </div>
       </div>
-
-      {raioX && resultado && (
-        <section
-          aria-labelledby="t-rx-completo"
-          className={`${cartao} mt-6 shadow-[6px_6px_0_#EC3D8A]`}
-        >
-          <h2 id="t-rx-completo" className="text-[26px] font-extrabold">
-            Resultado do Raio-X
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Gerado em {dataBR(raioX.created)}
-            {raioX.origem === 'simulado'
-              ? ' · análise simulada (não feita pela IA)'
-              : raioX.modelo
-                ? ` · modelo ${raioX.modelo}`
-                : ''}
-            {raioX.caracteres_analisados
-              ? ` · ${raioX.caracteres_analisados.toLocaleString('pt-BR')} caracteres analisados`
-              : ''}
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-3">
-            {nota && (
-              <p className="inline-flex items-center gap-3 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
-                Nota de prontidão <strong className="text-2xl">{nota}</strong>
-                <span className="ml-1">/10</span>
-              </p>
-            )}
-            {raioX.faixa_prontidao && (
-              <p className="inline-flex items-center rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFF6E5] px-4 py-1.5 font-bold">
-                {raioX.faixa_prontidao}
-              </p>
-            )}
-          </div>
-
-          {resultado.resumo && (
-            <p className="mt-4 text-[17px] leading-relaxed">{resultado.resumo}</p>
-          )}
-
-          <div className="mt-4 grid gap-5 md:grid-cols-2">
-            {!!resultado.pontos_fortes?.length && (
-              <div>
-                <h3 className="text-xl font-extrabold">Pontos fortes</h3>
-                <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
-                  {resultado.pontos_fortes.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {!!resultado.ajustes?.length && (
-              <div>
-                <h3 className="text-xl font-extrabold">Ajustes sugeridos</h3>
-                <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
-                  {resultado.ajustes.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {resultado.antes_depois?.antes && resultado.antes_depois?.depois && (
-            <div className="mt-5">
-              <h3 className="text-xl font-extrabold">Antes e depois</h3>
-              <div className="mt-2 grid gap-3 md:grid-cols-2">
-                <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFF6E5] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Antes
-                  </p>
-                  <p className="mt-1 text-[17px] leading-relaxed">{resultado.antes_depois.antes}</p>
-                </div>
-                <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 shadow-[4px_4px_0_#141414]">
-                  <p className="text-xs font-semibold uppercase tracking-wider">Depois</p>
-                  <p className="mt-1 text-[17px] leading-relaxed">
-                    {resultado.antes_depois.depois}
-                  </p>
-                </div>
-              </div>
-              {resultado.antes_depois.motivo && (
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-                  {resultado.antes_depois.motivo}
-                </p>
-              )}
-            </div>
-          )}
-
-          {resultado.proximo_passo && (
-            <p className="mt-5 rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 text-[17px] leading-relaxed">
-              <strong>Próximo passo sugerido:</strong> {resultado.proximo_passo}
-            </p>
-          )}
-
-          {!!(raioX.faixa_preco_max || raioX.faixa_prazo_max_dias) && (
-            <p className="mt-4 text-[15px] text-muted-foreground">
-              Estimativa do parecer editorial:
-              {raioX.faixa_preco_max
-                ? ` ${reais(raioX.faixa_preco_min)} a ${reais(raioX.faixa_preco_max)}`
-                : ''}
-              {raioX.faixa_prazo_max_dias
-                ? ` · prazo de ${raioX.faixa_prazo_min_dias} a ${raioX.faixa_prazo_max_dias} dias úteis`
-                : ''}
-            </p>
-          )}
-        </section>
-      )}
     </section>
   )
 }
