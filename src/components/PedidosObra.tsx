@@ -48,7 +48,10 @@ const reais = (c?: number) =>
 
 /* "1.250,50" ou "350" -> centavos; vazio ou inválido -> null */
 function centavosDe(texto: string): number | null {
-  const limpo = texto.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')
+  const limpo = texto
+    .replace(/[^\d,.-]/g, '')
+    .replace(/\./g, '')
+    .replace(',', '.')
   if (!limpo) return null
   const n = Number(limpo)
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null
