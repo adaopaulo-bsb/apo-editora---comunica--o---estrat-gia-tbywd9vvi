@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import LeituraNota from '@/components/LeituraNota'
-import { montarPdfRaioX } from '@/lib/pdfRaioX'
+import { montarPdfRaioX, type LogoPdf } from '@/lib/pdfRaioX'
 
 export interface ResultadoParaLeitura {
   resumo?: string
@@ -25,8 +25,25 @@ function nomeSeguro(titulo: string): string {
   return `Raio-X ${base || 'obra'}.pdf`
 }
 
-export function baixarRaioXPdf(titulo: string, resultado: ResultadoParaLeitura) {
-  const blob = new Blob([montarPdfRaioX(titulo, resultado)], { type: 'application/pdf' })
+/* Logo da APO (JPEG estático, 544 x 206); se não carregar, o PDF sai sem ele */
+async function carregarLogo(): Promise<LogoPdf | null> {
+  try {
+    const resp = await fetch('/logo/apo-pdf.jpg')
+    if (!resp.ok) return null
+    const bytes = new Uint8Array(await resp.arrayBuffer())
+    let dados = ''
+    for (let i = 0; i < bytes.length; i++) dados += String.fromCharCode(bytes[i])
+    return { dados, largura: 544, altura: 206 }
+  } catch {
+    return null
+  }
+}
+
+export async function baixarRaioXPdf(titulo: string, resultado: ResultadoParaLeitura) {
+  const logo = await carregarLogo()
+  const blob = new Blob([montarPdfRaioX(titulo, resultado, undefined, logo)], {
+    type: 'application/pdf',
+  })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

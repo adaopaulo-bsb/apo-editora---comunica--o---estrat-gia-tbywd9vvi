@@ -102,11 +102,25 @@ function quebrar(
   return linhas
 }
 
+export interface LogoPdf {
+  /** Bytes de um JPEG (um caractere por byte) */
+  dados: string
+  largura: number
+  altura: number
+}
+
+const CONTATOS = [
+  { nome: 'Adão Paulo Oliveira', exibir: '(61) 99965-6652', telefone: '5561999656652' },
+  { nome: 'Tati Rocha', exibir: '(61) 99939-5260', telefone: '5561999395260' },
+]
+
 export function montarPdfRaioX(
   titulo: string,
   r: ResultadoPdf,
   medir: Medidor = medidorDoNavegador(),
+  logo: LogoPdf | null = null,
 ): Uint8Array {
+  const links: { pagina: number; rect: number[]; uri: string }[] = []
   const paginas: string[][] = [[]]
   let y = ALTURA - MARGEM
   const pag = () => paginas[paginas.length - 1]
@@ -148,6 +162,12 @@ export function montarPdfRaioX(
     y -= 4
   }
 
+  if (logo) {
+    const alt = 44
+    const larg = (logo.largura / logo.altura) * alt
+    pag().push(`q ${larg.toFixed(2)} 0 0 ${alt} ${MARGEM} ${(y - alt).toFixed(2)} cm /Im1 Do Q`)
+    y -= alt + 8
+  }
   bloco('APO EDITORA · ANÁLISE PRÉVIA', 9, true, 0, 2, '0.89 0.29 0.12')
   bloco(`Raio-X de “${titulo}”`, 20, true, 0, 10)
 
@@ -209,23 +229,60 @@ export function montarPdfRaioX(
     bloco(r.proximo_passo, 11, false)
   }
 
+  // Convite final, com o WhatsApp dos editores (cada linha é um link)
+  garantir(90)
+  y -= 10
+  bloco('Quer conversar sobre a sua obra?', 14, true, 0, 2)
+  bloco('Fale com um editor da APO pelo WhatsApp:', 11, false, 0, 4)
+  for (const c of CONTATOS) {
+    const linha = `${c.nome}: ${c.exibir}`
+    garantir(20)
+    y -= 11 * 1.38
+    texto(linha, MARGEM, 11, true, '0.12 0.36 0.64')
+    links.push({
+      pagina: paginas.length - 1,
+      rect: [MARGEM, y - 3, MARGEM + medir(linha, true, 11), y + 11],
+      uri: `https://wa.me/${c.telefone}`,
+    })
+    y -= 4
+  }
+
   // Monta o arquivo: 1 catálogo, 2 páginas, 3 e 4 fontes, depois (página, conteúdo) por folha
   const objetos: string[] = []
   const total = paginas.length
   const idPagina = (i: number) => 5 + i * 2
+  const idLogo = 5 + total * 2
   objetos[1] = '<< /Type /Catalog /Pages 2 0 R >>'
   objetos[2] = `<< /Type /Pages /Kids [${paginas.map((_, i) => `${idPagina(i)} 0 R`).join(' ')}] /Count ${total} >>`
   objetos[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
   objetos[4] =
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+  const anotacoes = (i: number) => {
+    const da = links.filter((l) => l.pagina === i)
+    if (!da.length) return ''
+    return `/Annots [${da
+      .map(
+        (l) =>
+          `<< /Type /Annot /Subtype /Link /Rect [${l.rect.map((n) => n.toFixed(2)).join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${l.uri}) >> >>`,
+      )
+      .join(' ')}] `
+  }
   paginas.forEach((cmds, i) => {
     const rodape = `BT 0.4 0.4 0.4 rg /F1 8 Tf ${MARGEM} 32 Td (${paraBytes(`APO Editora · Raio-X prévio · página ${i + 1} de ${total}`)}) Tj ET`
     const conteudo = [...cmds, rodape].join('\n')
     objetos[idPagina(i)] =
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${LARGURA} ${ALTURA}] ` +
-      `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${idPagina(i) + 1} 0 R >>`
+      `/Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo ? ` /XObject << /Im1 ${idLogo} 0 R >>` : ''} >> ` +
+      `${anotacoes(i)}/Contents ${idPagina(i) + 1} 0 R >>`
     objetos[idPagina(i) + 1] = `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`
   })
+
+  if (logo) {
+    objetos[idLogo] =
+      `<< /Type /XObject /Subtype /Image /Width ${logo.largura} /Height ${logo.altura} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.dados.length} >>\n` +
+      `stream\n${logo.dados}\nendstream`
+  }
 
   let arq = '%PDF-1.4\n'
   const posicoes: number[] = []
