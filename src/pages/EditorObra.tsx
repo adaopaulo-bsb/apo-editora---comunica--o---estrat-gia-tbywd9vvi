@@ -7,6 +7,7 @@ import { Fita, Seta } from '@/components/pop'
 import BotoesArquivo from '@/components/BotoesArquivo'
 import BotoesRaioX from '@/components/BotoesRaioX'
 import LeituraNota from '@/components/LeituraNota'
+import PedidosObra from '@/components/PedidosObra'
 import { SemAcesso } from '@/pages/Editor'
 import {
   ETAPAS,
@@ -519,28 +520,19 @@ export default function EditorObra() {
             <h2 id="t-orc" className="text-[26px] font-extrabold">
               Orçamento
             </h2>
-            {pedidos.length === 0 ? (
-              <p className="mt-2 text-base">Nenhum serviço registrado ainda.</p>
-            ) : (
-              <ul className="mt-2">
-                {pedidos.map((p) => (
-                  <li
-                    key={p.id}
-                    className="flex justify-between gap-3 border-t-2 border-dashed border-[#141414]/35 py-2 text-base"
-                  >
-                    <span>
-                      {p.expand?.servico?.nome || p.expand?.servico?.titulo || 'Serviço'}
-                      <span className="block text-xs">{p.estado || 'orçado'}</span>
-                    </span>
-                    <strong>{reais(p.preco_centavos)}</strong>
-                  </li>
-                ))}
-                <li className="flex justify-between border-t-[3px] border-[#141414] pt-2 text-lg font-extrabold">
-                  <span>Total</span>
-                  <span>{reais(pedidos.reduce((s, p) => s + (p.preco_centavos ?? 0), 0))}</span>
-                </li>
-              </ul>
-            )}
+            <PedidosObra
+              obraId={id}
+              pedidos={pedidos}
+              onMudou={carregar}
+              onAviso={(m) => {
+                setErro('')
+                setAviso(m)
+              }}
+              onErro={(m) => {
+                setAviso('')
+                setErro(m)
+              }}
+            />
             <p className="mt-2 text-sm">Cobrança por fora do app.</p>
           </section>
 
