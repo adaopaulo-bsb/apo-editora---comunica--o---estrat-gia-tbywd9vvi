@@ -205,12 +205,19 @@ export function montarPdfRaioX(
       ? quebrar(r.antes_depois.motivo, false, 10, UTIL, medir)
       : []
     const total =
-      40 + altura(linhasAntes.length) + 8 + altura(linhasDepois.length) + 8 + linhasMotivo.length * 14
+      40 +
+      altura(linhasAntes.length) +
+      8 +
+      altura(linhasDepois.length) +
+      8 +
+      linhasMotivo.length * 14
     garantir(total)
     titulo2('Um parágrafo seu, com um ajuste de editor')
     const quadro = (rotulo: string, linhas: string[], negrito: boolean, fundo: string) => {
       const h = altura(linhas.length)
-      pag().push(`${fundo} rg 0.08 0.08 0.08 RG 1.5 w ${MARGEM} ${(y - h).toFixed(2)} ${UTIL} ${h.toFixed(2)} re B`)
+      pag().push(
+        `${fundo} rg 0.08 0.08 0.08 RG 1.5 w ${MARGEM} ${(y - h).toFixed(2)} ${UTIL} ${h.toFixed(2)} re B`,
+      )
       y -= PAD + 8
       texto(rotulo, MARGEM + PAD, 8.5, true, '0.4 0.4 0.4')
       y -= 4

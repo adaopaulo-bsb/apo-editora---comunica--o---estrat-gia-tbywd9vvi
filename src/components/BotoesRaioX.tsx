@@ -89,7 +89,11 @@ export default function BotoesRaioX({ titulo, resultado, className = '' }: Props
       <button type="button" onClick={() => setAberto(true)} className={classeBotao}>
         Ver
       </button>
-      <button type="button" onClick={() => baixarRaioXPdf(titulo, resultado)} className={classeBotao}>
+      <button
+        type="button"
+        onClick={() => baixarRaioXPdf(titulo, resultado)}
+        className={classeBotao}
+      >
         Baixar
       </button>
 
