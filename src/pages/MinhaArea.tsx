@@ -4,6 +4,7 @@ import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
 import LeituraNota from '@/components/LeituraNota'
+import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
 import { CORES, Destaque, Fita, Seta } from '@/components/pop'
 
 interface Obra {
@@ -59,7 +60,7 @@ const ESTADOS_PEDIDO: Record<string, string> = {
 
 const data = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
 
-function RaioXBloco({ rx }: { rx: RaioXRegistro }) {
+function RaioXBloco({ rx, titulo }: { rx: RaioXRegistro; titulo: string }) {
   const r = rx.resultado ?? {}
   return (
     <div className="mt-3 space-y-4 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFF6E5] p-4">
@@ -121,6 +122,7 @@ function RaioXBloco({ rx }: { rx: RaioXRegistro }) {
           {r.proximo_passo}
         </p>
       )}
+      <BotaoBaixarRaioX titulo={titulo} resultado={r} />
     </div>
   )
 }
@@ -339,7 +341,7 @@ export default function MinhaArea() {
                     >
                       {aberto === o.id ? 'Ocultar o Raio-X' : 'Ver o Raio-X'}
                     </button>
-                    {aberto === o.id && <RaioXBloco rx={ultimo} />}
+                    {aberto === o.id && <RaioXBloco rx={ultimo} titulo={o.titulo} />}
                   </>
                 ) : (
                   <p className="mt-3 text-base text-muted-foreground">
