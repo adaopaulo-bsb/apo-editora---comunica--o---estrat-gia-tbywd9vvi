@@ -31,7 +31,11 @@ export function raioXEmTexto(titulo: string, r: ResultadoParaLeitura): string {
     linhas.push('Ajustes sugeridos', ...r.ajustes.map((p) => `- ${p}`), '')
   }
   if (r.antes_depois?.antes && r.antes_depois?.depois) {
-    linhas.push('Antes e depois', `ANTES: ${r.antes_depois.antes}`, `DEPOIS: ${r.antes_depois.depois}`)
+    linhas.push(
+      'Antes e depois',
+      `ANTES: ${r.antes_depois.antes}`,
+      `DEPOIS: ${r.antes_depois.depois}`,
+    )
     if (r.antes_depois.motivo) linhas.push(r.antes_depois.motivo)
     linhas.push('')
   }
