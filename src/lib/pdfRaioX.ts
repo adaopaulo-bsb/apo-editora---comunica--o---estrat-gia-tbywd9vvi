@@ -153,6 +153,7 @@ export function montarPdfRaioX(
   const item = (t: string) => {
     const ent = 11 * 1.38
     const linhas = quebrar(t, false, 11, UTIL - 16, medir)
+    garantir(linhas.length * ent) // o item não é partido entre duas páginas
     linhas.forEach((linha, i) => {
       garantir(ent)
       y -= ent
