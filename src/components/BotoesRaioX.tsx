@@ -1,8 +1,9 @@
 /* Botões "Ver" e "Baixar" para o Raio-X: "Ver" abre a análise numa janela de leitura;
-   "Baixar" entrega um arquivo de texto com o mesmo conteúdo */
+   "Baixar" entrega um PDF com o mesmo conteúdo, gerado no navegador */
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { leituraDaNota } from '@/lib/editorial'
+import LeituraNota from '@/components/LeituraNota'
+import { montarPdfRaioX } from '@/lib/pdfRaioX'
 
 export interface ResultadoParaLeitura {
   resumo?: string
@@ -16,39 +17,12 @@ export interface ResultadoParaLeitura {
 const classeBotao =
   'inline-flex min-h-[44px] items-center justify-center rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-4 text-[15px] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414] hover:bg-[#FFE08A]'
 
-/* Mesmo conteúdo da janela, em texto simples, para o arquivo baixado */
-export function raioXEmTexto(titulo: string, r: ResultadoParaLeitura): string {
-  const linhas: string[] = [`Raio-X de "${titulo}"`, '']
-  if (r.nota !== undefined) {
-    const leitura = leituraDaNota(r.nota)
-    linhas.push(`Nota de prontidão: ${r.nota}/10${leitura ? ` · ${leitura}` : ''}`, '')
-  }
-  if (r.resumo) linhas.push(r.resumo, '')
-  if (r.pontos_fortes?.length) {
-    linhas.push('Pontos fortes', ...r.pontos_fortes.map((p) => `- ${p}`), '')
-  }
-  if (r.ajustes?.length) {
-    linhas.push('Ajustes sugeridos', ...r.ajustes.map((p) => `- ${p}`), '')
-  }
-  if (r.antes_depois?.antes && r.antes_depois?.depois) {
-    linhas.push(
-      'Antes e depois',
-      `ANTES: ${r.antes_depois.antes}`,
-      `DEPOIS: ${r.antes_depois.depois}`,
-    )
-    if (r.antes_depois.motivo) linhas.push(r.antes_depois.motivo)
-    linhas.push('')
-  }
-  if (r.proximo_passo) linhas.push(`Próximo passo sugerido: ${r.proximo_passo}`, '')
-  return linhas.join('\n')
-}
-
 function nomeSeguro(titulo: string): string {
   const base = titulo
     .replace(/[^\p{L}\p{N} ._-]/gu, '')
     .trim()
     .slice(0, 60)
-  return `Raio-X ${base || 'obra'}.txt`
+  return `Raio-X ${base || 'obra'}.pdf`
 }
 
 interface Props {
@@ -59,10 +33,9 @@ interface Props {
 
 export default function BotoesRaioX({ titulo, resultado, className = '' }: Props) {
   const [aberto, setAberto] = useState(false)
-  const leitura = leituraDaNota(resultado.nota)
 
   function baixar() {
-    const blob = new Blob([raioXEmTexto(titulo, resultado)], { type: 'text/plain;charset=utf-8' })
+    const blob = new Blob([montarPdfRaioX(titulo, resultado)], { type: 'application/pdf' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -88,11 +61,11 @@ export default function BotoesRaioX({ titulo, resultado, className = '' }: Props
           <DialogDescription className="sr-only">Resultado da análise prévia</DialogDescription>
           <div className="min-h-0 flex-1 space-y-4 overflow-auto rounded-md border-2 border-[#141414] bg-white p-5 text-[17px] leading-relaxed">
             {resultado.nota !== undefined && (
-              <p className="inline-flex flex-wrap items-center gap-2 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
+              <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
                 Nota de prontidão
                 <strong className="text-2xl">{String(resultado.nota)}</strong>
                 <span>/10</span>
-                {leitura && <span className="text-sm font-semibold">· {leitura}</span>}
+                <LeituraNota nota={resultado.nota} />
               </p>
             )}
             {resultado.resumo && <p>{resultado.resumo}</p>}
