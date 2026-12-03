@@ -638,8 +638,8 @@ export default function RaioX() {
                 )}
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
-                  manuscrito (cerca de 30 laudas). O parecer de um editor da APO lê a obra inteira
-                  e é a etapa seguinte.
+                  manuscrito (cerca de 30 laudas). O parecer de um editor da APO lê a obra inteira e
+                  é a etapa seguinte.
                 </p>
               </div>
             )}
