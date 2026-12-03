@@ -5,12 +5,14 @@ import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { Fita, Seta } from '@/components/pop'
 import BotoesArquivo from '@/components/BotoesArquivo'
+import BotoesRaioX from '@/components/BotoesRaioX'
 import { SemAcesso } from '@/pages/Editor'
 import {
   ETAPAS,
   STATUS_ENTREGA,
   dataBR,
   ehEditor,
+  leituraDaNota,
   situacaoEtapa,
   type Entrega,
   type ObraEditorial,
@@ -547,27 +549,42 @@ export default function EditorObra() {
             <h2 id="t-rx" className="text-[26px] font-extrabold">
               Raio-X e manuscrito
             </h2>
-            {nota ? (
-              <p className="mt-3 inline-flex items-center gap-3 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
-                Nota de prontidão <strong className="text-2xl">{nota}</strong>
-              </p>
-            ) : (
-              <p className="mt-3 text-[15px] text-muted-foreground">
-                {raioXErro
-                  ? 'Não foi possível carregar o Raio-X desta obra.'
-                  : 'Esta obra ainda não tem Raio-X.'}
-              </p>
-            )}
-            {manuscrito?.arquivo ? (
-              <BotoesArquivo
-                registro={manuscrito}
-                nome={manuscrito.arquivo}
-                titulo="Manuscrito"
-                className="mt-3"
-              />
-            ) : (
-              <p className="mt-3 text-muted-foreground">Manuscrito não encontrado.</p>
-            )}
+            <div className="mt-3 space-y-4">
+              <div>
+                <h3 className="text-lg font-extrabold">Raio-X</h3>
+                {nota && resultado ? (
+                  <>
+                    <p className="mt-1 inline-flex flex-wrap items-center gap-2 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
+                      Nota de prontidão <strong className="text-2xl">{nota}</strong>
+                      <span>/10</span>
+                      {leituraDaNota(nota) && (
+                        <span className="text-sm font-semibold">· {leituraDaNota(nota)}</span>
+                      )}
+                    </p>
+                    <BotoesRaioX titulo={obra.titulo} resultado={resultado} className="mt-3" />
+                  </>
+                ) : (
+                  <p className="mt-1 text-[15px] text-muted-foreground">
+                    {raioXErro
+                      ? 'Não foi possível carregar o Raio-X desta obra.'
+                      : 'Esta obra ainda não tem Raio-X.'}
+                  </p>
+                )}
+              </div>
+              <div>
+                <h3 className="text-lg font-extrabold">Manuscrito</h3>
+                {manuscrito?.arquivo ? (
+                  <BotoesArquivo
+                    registro={manuscrito}
+                    nome={manuscrito.arquivo}
+                    titulo="Manuscrito"
+                    className="mt-1"
+                  />
+                ) : (
+                  <p className="mt-1 text-muted-foreground">Manuscrito não encontrado.</p>
+                )}
+              </div>
+            </div>
           </section>
         </div>
       </div>
@@ -596,6 +613,7 @@ export default function EditorObra() {
             {nota && (
               <p className="inline-flex items-center gap-3 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
                 Nota de prontidão <strong className="text-2xl">{nota}</strong>
+                <span className="ml-1">/10</span>
               </p>
             )}
             {raioX.faixa_prontidao && (
