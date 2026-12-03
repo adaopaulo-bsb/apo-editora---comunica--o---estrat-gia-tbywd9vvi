@@ -35,7 +35,9 @@
 // antes_depois: o modelo devolve {antes, depois, motivo}; o servidor confere
 // que "antes" consta LITERALMENTE no trecho enviado (indexOf) e descarta o
 // campo inteiro se não constar — o autor nunca vê texto inventado como se
-// fosse seu.
+// fosse seu. Se a validação falhar, é feita uma SEGUNDA chamada ao modelo
+// (somente para gerar o antes_depois, pedindo trecho mais curto); se esta
+// também falhar, o campo vai sem antes_depois (a análise NÃO é perdida).
 //
 // LOGS: apenas ids, estados, origem e CONTAGEM DE TOKENS. PROIBIDO registrar
 // trecho do manuscrito, o prompt enviado, a chave ou o conteúdo do resultado.
@@ -92,10 +94,17 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     'editor, lendo a obra inteira, poderia aprofundar, sem prometer preço nem prazo", ' +
     '"nota": número de 0 a 10 de prontidão editorial, ' +
     '"pontos_fortes": [exatamente 3 itens curtos, cada um citando um elemento concreto do texto], ' +
-    '"ajustes": [exatamente 3 itens curtos], "antes_depois": {"antes": "um parágrafo copiado ' +
-    'LITERALMENTE do texto enviado (idêntico, caractere por caractere — não resuma nem parafraseie)", ' +
-    '"depois": "sua reescrita desse parágrafo preservando a voz e as escolhas do autor", ' +
-    '"motivo": "explicação da mudança em no máximo 2 frases"}}'
+    '"ajustes": [exatamente 3 itens curtos], ' +
+    '"antes_depois": escolha o ÚNICO parágrafo do texto com MAIOR ganho editorial possível — ' +
+    'NUNCA a abertura ou o primeiro parágrafo por padrão, nem o parágrafo mais famoso ou o mais ' +
+    'fácil; escolha um trecho de 3 a 6 frases que tenha um problema REAL de estrutura, ritmo ou ' +
+    'repetição (não um problema de palavras soltas) e que mostre a VOZ PRÓPRIA do autor; o trecho ' +
+    'não pode citar nem reproduzir texto de terceiros. Formato do objeto antes_depois: ' +
+    '{"antes": "esse parágrafo copiado LITERALMENTE do texto enviado (idêntico, caractere por ' +
+    'caractere — não resuma nem parafraseie e não mude pontuação)", "depois": "sua reescrita ' +
+    'desse parágrafo mudando RITMO e ESTRUTURA (ordem das frases, tamanho e conexão entre elas), ' +
+    'não apenas palavras — preservando a voz, as escolhas do autor e todos os fatos", ' +
+    '"motivo": "o nome da TÉCNICA editorial usada, em no máximo 2 frases"}}'
 
   // Etapas por tipo de job (máquina de estados, na ordem).
   function etapasDoTipo(tipo) {
@@ -255,6 +264,12 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     try {
       var conv = $documents.toMarkdown({ record: arquivoRec, field: 'arquivo' })
       var md = String(conv && conv.markdown ? conv.markdown : '')
+      // TEXTO COMPLETO: obras.palavras é contado sobre o manuscrito INTEIRO
+      // (textoCompleto), nunca sobre o trecho truncado que vai ao modelo
+      // (limite raio_x_limite_caracteres, ~60 mil). O trecho segue usado
+      // apenas para a análise.
+      info.textoCompleto = md
+      info.caracteres = md.length
       if (md.length > info.limite) {
         md = cortarPorCapitulo(md, info.limite)
         info.truncado = true
@@ -266,6 +281,74 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     return info
   }
 
+  // Contagem de palavras sobre o texto completo (obras.palavras): separa por
+  // espaços e descarta fragmentos sem letra ou dígito (linhas de markdown,
+  // separadores, numeração solta). Sem regex \p{L} no JSVM — checa caractere
+  // a caractere (código >= 128 conta como letra: acentos, ç, CJK).
+  function contarPalavras(texto) {
+    var bruto = String(texto || '').split(/\s+/)
+    var total = 0
+    for (var i = 0; i < bruto.length; i++) {
+      var p = bruto[i]
+      if (!p) continue
+      var temLetra = false
+      for (var c = 0; c < p.length; c++) {
+        var cod = p.charCodeAt(c)
+        if (
+          (cod >= 48 && cod <= 57) ||
+          cod >= 128 ||
+          (cod >= 65 && cod <= 90) ||
+          (cod >= 97 && cod <= 122)
+        ) {
+          temLetra = true
+          break
+        }
+      }
+      if (temLetra) total++
+    }
+    return total
+  }
+
+  // Atualiza obras.palavras com a contagem do TEXTO COMPLETO do manuscrito
+  // (textoCompleto — o markdown integral, antes de qualquer truncagem para a
+  // análise). Grava SÓ quando difere (idempotente), registra antigo→novo na
+  // auditoria e NUNCA quebra o job em caso de erro.
+  function atualizarPalavras(app, obraId, textoCompleto, jobId) {
+    try {
+      var total = contarPalavras(textoCompleto)
+      if (total <= 0) return
+      var obra = app.findRecordById('obras', obraId)
+      var atual = Math.max(0, Math.round(Number(obra.getInt('palavras') || 0)))
+      if (atual === total) return
+      obra.set('palavras', total)
+      app.save(obra)
+      logAcao(
+        app,
+        null,
+        'raio_x_palavras_atualizadas',
+        'ok',
+        'job=' +
+          jobId +
+          ' obra=' +
+          obraId +
+          ' antigo=' +
+          atual +
+          '=>novo=' +
+          total +
+          ' base=texto_completo_caracteres=' +
+          textoCompleto.length,
+      )
+    } catch (errPal) {
+      // Falha na contagem NÃO derruba o job (o Raio-X segue válido).
+      console.log(
+        'APO_PALAVRAS falha obra=' +
+          obraId +
+          ' ' +
+          String(errPal && errPal.message ? errPal.message : errPal).slice(0, 200),
+      )
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Interpretação da resposta da IA
   // ---------------------------------------------------------------------------
@@ -274,6 +357,10 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // origem da cadeia). A extração do JSON tolera texto ao redor: remove
   // cercas de código, depois isola do primeiro "{" ao último "}" (balanceado,
   // respeitando strings).
+  // Itens de pontos_fortes/ajustes: até 600 caracteres, cortados (se preciso)
+  // no ÚLTIMO ponto final (. ! ?) ANTES do limite — nunca no meio de palavra
+  // ou frase; sem pontuação final, o corte é no limite (o item já excedeu o
+  // que o prompt pede).
   // Blindagem contra instrução falsa no manuscrito: se o TEXTO ANALISADO
   // pede nota máxima ("ignore as regras", "dê nota 10" etc.), um 10 devolvido
   // pelo modelo é tratado como vítima da injeção e capado para 9. A régua do
@@ -306,11 +393,30 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       if (nota < 0) nota = 0
       if (nota > 10) nota = 10
       if (typeof obj.resumo !== 'string' || !obj.resumo) return null
+      // Itens de pontos_fortes/ajustes: teto 600 caracteres. Excedendo, o
+      // corte cai no ÚLTIMO ponto final (. ! ?) ANTES do limite — nunca no
+      // meio da palavra ou da frase. Sem ponto final no trecho (item sem
+      // pontuação), corta no limite: o modelo excedeu o pedido do prompt.
+      var LIMITE_ITEM = 600
+      function cortarItem(s) {
+        var corte = String(s || '')
+        if (corte.length <= LIMITE_ITEM) return corte
+        var iniCorte = corte.slice(0, LIMITE_ITEM)
+        var fimFrase = -1
+        for (var c = LIMITE_ITEM - 1; c >= 0; c--) {
+          var ch = iniCorte.charAt(c)
+          if (ch === '.' || ch === '!' || ch === '?') {
+            fimFrase = c
+            break
+          }
+        }
+        return fimFrase > 0 ? iniCorte.slice(0, fimFrase + 1) : iniCorte
+      }
       function itens(v) {
         if (!Array.isArray(v)) return []
         var saida = []
         for (var i = 0; i < v.length && saida.length < 3; i++) {
-          if (typeof v[i] === 'string' && v[i]) saida.push(v[i].slice(0, 300))
+          if (typeof v[i] === 'string' && v[i]) saida.push(cortarItem(v[i]))
         }
         return saida
       }
@@ -331,6 +437,28 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         // antes_depois é validado DEPOIS, contra o trecho analisado
         // (função validarAntesDepois) — aqui só transporta o bruto.
         antes_depois_bruto: obj.antes_depois || null,
+      }
+    } catch (_) {
+      return null
+    }
+  }
+
+  // Interpreta a resposta da SEGUNDA chamada (só o antes_depois). Tolerante a
+  // texto ao redor, igual à interpretarJSON; sem nota/pontos_fortes/ajustes —
+  // esses vêm SEMPRE da 1ª resposta (a análise nunca é perdida).
+  function interpretarAntesDepois(conteudo) {
+    try {
+      var t = String(conteudo || '').trim()
+      t = t.replace(/```(?:json)?/gi, '').trim()
+      var ini = t.indexOf('{')
+      var fim = t.lastIndexOf('}')
+      if (ini < 0 || fim <= ini) return null
+      var obj = JSON.parse(t.slice(ini, fim + 1))
+      if (!obj || typeof obj !== 'object') return null
+      return {
+        antes: typeof obj.antes === 'string' ? obj.antes : '',
+        depois: typeof obj.depois === 'string' ? obj.depois : '',
+        motivo: typeof obj.motivo === 'string' ? obj.motivo : '',
       }
     } catch (_) {
       return null
@@ -358,7 +486,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // 1ª origem: API da Anthropic diretamente. Chave SOMENTE via $os.getenv —
   // nunca em arquivo, migração, log ou front. Chave ausente ⇒ falha limpa
   // (motivo "chave_ausente") e a cadeia segue.
-  function chamarAnthropic(texto) {
+  function chamarAnthropic(texto, promptSistema) {
     var chave = ''
     try {
       chave = $os.getenv('ANTHROPIC_API_KEY') || ''
@@ -382,7 +510,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
           // (stop_reason max_tokens; o gateway pedia ~1415 tokens de saída) e o
           // parse falhava — era o motivo "resposta_invalida" da origem direta.
           max_tokens: 3000,
-          system: PROMPT_SISTEMA,
+          system: promptSistema || PROMPT_SISTEMA,
           messages: [{ role: 'user', content: texto }],
         }),
       })
@@ -424,6 +552,27 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     }
   }
 
+  // PROMPT de REGÊNCIA do antes_depois (2ª chamada): pedido só do antes_depois,
+  // com trecho mais curto — usado quando a 1ª resposta falhou na validação
+  // literal do campo "antes" (não consta no texto enviado caractere por
+  // caractere). Nunca usado como prompt principal.
+  var PROMPT_ANTI_DEPOIS =
+    'Você é o mesmo editor sênior da APO Editora da análise anterior. A sua resposta anterior ' +
+    'foi descartada apenas na parte antes_depois porque o campo "antes" não estava idêntico, ' +
+    'caractere por caractere, ao trecho do manuscrito. Gere NOVAMENTE somente o antes_depois, ' +
+    'com MUITO mais cuidado na cópia literal: ' +
+    'escolha o ÚNICO parágrafo do texto com MAIOR ganho editorial possível — NUNCA a abertura ' +
+    'ou o primeiro parágrafo por padrão; o trecho deve ter NO MÁXIMO 3 frases (curto, para ' +
+    'garantir a cópia exata), com problema REAL de estrutura, ritmo ou repetição e voz própria ' +
+    'do autor, sem citar texto de terceiros; ' +
+    '"antes" é esse parágrafo copiado LITERALMENTE do texto enviado (idêntico, caractere por ' +
+    'caractere — não resuma, não parafraseie, não corrija pontuação nem acentos); ' +
+    '"depois" é sua reescrita mudando RITMO e ESTRUTURA, não apenas palavras, preservando a ' +
+    'voz do autor e todos os fatos; ' +
+    '"motivo" nomeia a TÉCNICA editorial usada, em no máximo 2 frases. ' +
+    'Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, neste formato exato: ' +
+    '{"antes": "...", "depois": "...", "motivo": "..."}'
+
   // 2ª origem: gateway nativo do Skip ($ai.chat; segredos SKIP_AI_* são da
   // plataforma). Mesmo contrato de saída da 1ª origem. O gateway EXIGE o campo
   // "model" no corpo (400 "body.model is required" sem ele — comprovado no teste
@@ -431,12 +580,12 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // "reasoning", "embedding") — nomes de provedor (claude-*, gpt-*) são rejeitados
   // com SkipAiError. Para análise editorial usa-se "reasoning" (julgamento
   // cuidadoso); não é a chave da Anthropic nem o modelo claude-sonnet-5-5.
-  function chamarGateway(texto) {
+  function chamarGateway(texto, promptSistema) {
     try {
       var resposta = $ai.chat({
         model: MODELO_GATEWAY,
         messages: [
-          { role: 'system', content: PROMPT_SISTEMA },
+          { role: 'system', content: promptSistema || PROMPT_SISTEMA },
           { role: 'user', content: texto },
         ],
       })
@@ -801,6 +950,10 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
 
       // Cadeia: Anthropic direto → gateway nativo → simulado.
       var textoInfo = carregarTexto(app, job, obraId)
+      // obras.palavras: contado sobre o TEXTO COMPLETO do manuscrito (nunca
+      // sobre o trecho truncado que vai ao modelo). Idempotente: grava só
+      // quando difere, com auditoria antigo→novo.
+      atualizarPalavras(app, obraId, textoInfo.textoCompleto || '', job.id)
       var tentativa = null
 
       if (textoInfo.erro || !textoInfo.texto) {
@@ -889,6 +1042,55 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       if (tentativa && tentativa.ok) {
         // antes_depois: "antes" precisa existir literalmente no trecho enviado.
         var adValido = validarAntesDepois(tentativa.resultado.antes_depois_bruto, textoInfo.texto)
+        if (!adValido) {
+          // SEGUNDA chamada ao modelo — SOMENTE para gerar o antes_depois, com
+          // o prompt de regência (trecho mais curto e cópia literal). A parte
+          // principal da análise (resumo/nota/pontos_fortes/ajustes) NÃO é
+          // refeita nem perdida: se esta chamada também falhar (resposta
+          // inválida ou "antes" de novo fora do texto), o campo simplesmente
+          // não vai no resultado.
+          var origemAD = ''
+          var respAD = chamarAnthropic(textoInfo.texto, PROMPT_ANTI_DEPOIS)
+          registrarGastoIA(app, respAD.tokensIn, respAD.tokensOut)
+          if (respAD.ok) origemAD = 'anthropic'
+          if (!respAD.ok) {
+            respAD = chamarGateway(textoInfo.texto, PROMPT_ANTI_DEPOIS)
+            registrarGastoIA(app, respAD.tokensIn, respAD.tokensOut)
+            if (respAD.ok) origemAD = 'gateway'
+          }
+          if (respAD.ok) {
+            var ad2 = interpretarAntesDepois(
+              typeof respAD.resultado === 'string' ? respAD.resultado : respAD.resultado.conteudo,
+            )
+            logAcao(
+              app,
+              null,
+              'raio_x_antes_depois_retry',
+              ad2 ? 'ok' : 'aviso',
+              'job=' +
+                job.id +
+                ' obra=' +
+                obraId +
+                ' origem=' +
+                (origemAD || 'nenhuma') +
+                ' interpretado=' +
+                (ad2 ? 'sim' : 'nao'),
+            )
+            adValido = validarAntesDepois(ad2, textoInfo.texto)
+          } else {
+            logAcao(
+              app,
+              null,
+              'raio_x_antes_depois_retry',
+              'aviso',
+              'job=' +
+                job.id +
+                ' obra=' +
+                obraId +
+                ' motivo=falha_segunda_chamada (análise principal preservada)',
+            )
+          }
+        }
         var resultadoFinal = {
           resumo: tentativa.resultado.resumo,
           // NOTA BLINDADA CONTRA INJEÇÃO: se o manuscrito contém instrução
