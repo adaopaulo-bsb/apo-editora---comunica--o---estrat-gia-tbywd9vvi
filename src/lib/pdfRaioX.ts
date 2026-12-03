@@ -20,11 +20,33 @@ const UTIL = LARGURA - 2 * MARGEM
 
 // Caracteres fora do Latin-1 que a codificação WinAnsi (cp1252) conhece
 const CP1252: Record<number, number> = {
-  0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86,
-  0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b, 0x0152: 0x8c,
-  0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95,
-  0x2013: 0x96, 0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b,
-  0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f,
+  0x20ac: 0x80,
+  0x201a: 0x82,
+  0x0192: 0x83,
+  0x201e: 0x84,
+  0x2026: 0x85,
+  0x2020: 0x86,
+  0x2021: 0x87,
+  0x02c6: 0x88,
+  0x2030: 0x89,
+  0x0160: 0x8a,
+  0x2039: 0x8b,
+  0x0152: 0x8c,
+  0x017d: 0x8e,
+  0x2018: 0x91,
+  0x2019: 0x92,
+  0x201c: 0x93,
+  0x201d: 0x94,
+  0x2022: 0x95,
+  0x2013: 0x96,
+  0x2014: 0x97,
+  0x02dc: 0x98,
+  0x2122: 0x99,
+  0x0161: 0x9a,
+  0x203a: 0x9b,
+  0x0153: 0x9c,
+  0x017e: 0x9e,
+  0x0178: 0x9f,
 }
 
 function paraBytes(texto: string): string {
@@ -56,7 +78,13 @@ function medidorDoNavegador(): Medidor {
   }
 }
 
-function quebrar(texto: string, negrito: boolean, tamanho: number, largura: number, medir: Medidor) {
+function quebrar(
+  texto: string,
+  negrito: boolean,
+  tamanho: number,
+  largura: number,
+  medir: Medidor,
+) {
   const linhas: string[] = []
   for (const paragrafo of texto.replace(/\r/g, '').split('\n')) {
     let atual = ''
@@ -90,7 +118,9 @@ export function montarPdfRaioX(
     if (y - h < MARGEM + 20) novaPagina()
   }
   const texto = (t: string, x: number, tam: number, negrito: boolean, cor = '0.08 0.08 0.08') => {
-    pag().push(`BT ${cor} rg /${negrito ? 'F2' : 'F1'} ${tam} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${paraBytes(t)}) Tj ET`)
+    pag().push(
+      `BT ${cor} rg /${negrito ? 'F2' : 'F1'} ${tam} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${paraBytes(t)}) Tj ET`,
+    )
   }
   const bloco = (t: string, tam: number, negrito: boolean, recuo = 0, depois = 8, cor?: string) => {
     const ent = tam * 1.38
@@ -126,7 +156,9 @@ export function montarPdfRaioX(
     const rotulo = `Nota de prontidão: ${r.nota}/10${leitura ? ` — ${leitura}` : ''}`
     const larg = Math.min(UTIL, medir(rotulo, true, 12) + 24)
     garantir(34)
-    pag().push(`1 0.78 0.15 rg 0.08 0.08 0.08 RG 1.5 w ${MARGEM} ${(y - 26).toFixed(2)} ${larg.toFixed(2)} 26 re B`)
+    pag().push(
+      `1 0.78 0.15 rg 0.08 0.08 0.08 RG 1.5 w ${MARGEM} ${(y - 26).toFixed(2)} ${larg.toFixed(2)} 26 re B`,
+    )
     y -= 17
     texto(rotulo, MARGEM + 12, 12, true)
     y -= 21
@@ -162,7 +194,8 @@ export function montarPdfRaioX(
   objetos[1] = '<< /Type /Catalog /Pages 2 0 R >>'
   objetos[2] = `<< /Type /Pages /Kids [${paginas.map((_, i) => `${idPagina(i)} 0 R`).join(' ')}] /Count ${total} >>`
   objetos[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
-  objetos[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+  objetos[4] =
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
   paginas.forEach((cmds, i) => {
     const rodape = `BT 0.4 0.4 0.4 rg /F1 8 Tf ${MARGEM} 32 Td (${paraBytes(`APO Editora · Raio-X prévio · página ${i + 1} de ${total}`)}) Tj ET`
     const conteudo = [...cmds, rodape].join('\n')
@@ -180,7 +213,8 @@ export function montarPdfRaioX(
   }
   const xref = arq.length
   arq += `xref\n0 ${objetos.length}\n0000000000 65535 f \n`
-  for (let n = 1; n < objetos.length; n++) arq += `${String(posicoes[n]).padStart(10, '0')} 00000 n \n`
+  for (let n = 1; n < objetos.length; n++)
+    arq += `${String(posicoes[n]).padStart(10, '0')} 00000 n \n`
   arq += `trailer\n<< /Size ${objetos.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
 
   const bytes = new Uint8Array(arq.length)
