@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
-import { leituraDaNota } from '@/lib/editorial'
+import LeituraNota from '@/components/LeituraNota'
 import { CORES, Destaque, Fita, Seta } from '@/components/pop'
 
 interface Obra {
@@ -67,12 +67,10 @@ function RaioXBloco({ rx }: { rx: RaioXRegistro }) {
         Raio-X de {data(rx.created)} · análise prévia
       </p>
       {r.nota !== undefined && (
-        <p className="inline-flex items-center gap-3 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
+        <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[4px_18px_4px_18px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 font-pop text-base font-bold shadow-[4px_4px_0_#141414]">
           Nota de prontidão: <strong className="text-3xl font-extrabold">{String(r.nota)}</strong>
           <span className="text-base font-bold">/10</span>
-          {leituraDaNota(r.nota) && (
-            <span className="text-sm font-semibold">· {leituraDaNota(r.nota)}</span>
-          )}
+          <LeituraNota nota={r.nota} />
         </p>
       )}
       {r.resumo && <p className="text-lg leading-relaxed">{r.resumo}</p>}

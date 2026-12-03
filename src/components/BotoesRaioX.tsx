@@ -2,7 +2,7 @@
    "Baixar" entrega um PDF com o mesmo conteúdo, gerado no navegador */
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { leituraDaNota } from '@/lib/editorial'
+import LeituraNota from '@/components/LeituraNota'
 import { montarPdfRaioX } from '@/lib/pdfRaioX'
 
 export interface ResultadoParaLeitura {
@@ -33,7 +33,6 @@ interface Props {
 
 export default function BotoesRaioX({ titulo, resultado, className = '' }: Props) {
   const [aberto, setAberto] = useState(false)
-  const leitura = leituraDaNota(resultado.nota)
 
   function baixar() {
     const blob = new Blob([montarPdfRaioX(titulo, resultado)], { type: 'application/pdf' })
@@ -62,11 +61,11 @@ export default function BotoesRaioX({ titulo, resultado, className = '' }: Props
           <DialogDescription className="sr-only">Resultado da análise prévia</DialogDescription>
           <div className="min-h-0 flex-1 space-y-4 overflow-auto rounded-md border-2 border-[#141414] bg-white p-5 text-[17px] leading-relaxed">
             {resultado.nota !== undefined && (
-              <p className="inline-flex flex-wrap items-center gap-2 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
+              <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-1.5 font-bold shadow-[3px_3px_0_#141414]">
                 Nota de prontidão
                 <strong className="text-2xl">{String(resultado.nota)}</strong>
                 <span>/10</span>
-                {leitura && <span className="text-sm font-semibold">· {leitura}</span>}
+                <LeituraNota nota={resultado.nota} />
               </p>
             )}
             {resultado.resumo && <p>{resultado.resumo}</p>}
