@@ -1,0 +1,79 @@
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const path = require('node:path')
+const crypto = require('node:crypto')
+const libPath = path.resolve(__dirname, '../pocketbase/hooks/lib/apo_audio.js')
+const {buildPlan} = require(libPath)
+const original = '  Primeira frase.\r\n\r\nSegunda, com emoção.\n\nTerceira.  '
+test('preserva original e separadores; direção não muda o texto', () => {
+  const p = buildPlan(original, '[softly]\n\n[hopeful]')
+  assert.equal(p.source, original)
+  assert.equal(p.pieces.join(''), original)
+  assert.equal(p.items[0].text, '[softly]\nPrimeira frase.')
+  assert.equal(p.items[1].text, 'Segunda, com emoção.')
+  assert.equal(p.items[0].next_text, p.items[1].original)
+  assert.equal(p.items[2].previous_text, p.items[1].original)
+  assert.equal(p.reserve, p.items.reduce((s,i)=>s+i.reserve,0))
+})
+test('valida tags, tamanho, vazio, colchetes e orçamento total', () => {
+  for (const [s,t] of [['',''],['texto','reescreva'],['texto','[softly]\n[more]'],['x'.repeat(3001),''],['texto [sic]',''],['a'.repeat(2000)+'\n\n'+'b'.repeat(2000),'']])
+    assert.throws(()=>buildPlan(s,t))
+})
+test('unicode contado como no Python', () => {
+  const p = buildPlan('Olá 😀','')
+  assert.equal(p.reserve, 5)
+})
+const hooks = {}, routes = {}
+vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../pocketbase/hooks/apo_audiolivros.js'),'utf8'), {
+  onRecordCreateRequest: (f,n)=>hooks[n]=f, routerAdd: (_,p,f)=>routes[p]=f,
+  ForbiddenError: Error, BadRequestError: Error, __hooks:path.resolve(__dirname,'../pocketbase/hooks'), require,
+  $security: {sha256:s=>crypto.createHash('sha256').update(s).digest('hex')}
+})
+function record(data) {
+  return {data, getString:k=>String(data[k]??''), getBool:k=>data[k]===true,set:(k,v)=>{data[k]=v}}
+}
+const auth = (id,role)=>({id,getString:()=>role})
+test('roteiro exige editor, direitos e sobrescreve reserva e autor forjados', () => {
+  const hook=hooks.apo_audio_roteiros
+  const rec=record({texto_original:'Olá.',tags:'[softly]',reserva:0,editor:'forjado',direitos_confirmados:true})
+  let next=0
+  assert.throws(()=>hook({auth:auth('a','autor'),record:rec,next:()=>next++}))
+  hook({auth:auth('e','editor'),record:rec,next:()=>next++})
+  assert.equal(next,1); assert.equal(rec.data.editor,'e'); assert.ok(rec.data.reserva>0)
+  assert.equal(rec.data.fingerprint.length,64)
+  assert.throws(()=>hook({auth:auth('e','editor'),record:record({direitos_confirmados:false})}))
+})
+test('entrega não aceita aprovação forjada ou roteiro de outra obra', () => {
+  const hook=hooks.apo_audio_entregas
+  const rec=record({roteiro:'p',obra:'o',status:'aprovada',comentario_autor:'falso',direitos_confirmados:true,revisao_confirmada:true})
+  assert.throws(()=>hook({auth:auth('e','editor'),record:rec,app:{findRecordById:()=>record({obra:'outra'})}}))
+  hook({auth:auth('e','editor'),record:rec,app:{findRecordById:()=>record({obra:'o'})},next:()=>{}})
+  assert.equal(rec.data.status,'aguardando_autor'); assert.equal(rec.data.comentario_autor,'')
+})
+test('resposta exclusivamente do autor e uma vez por versão', () => {
+  const route=routes['/backend/v1/audiolivros/{id}/responder']
+  const delivery=record({obra:'o',status:'aguardando_autor'})
+  let saves=0
+  const tx={findRecordById:(col)=>col==='obras'?record({autor_id:'a'}):delivery,save:()=>saves++}
+  const invoke=(id,decisao,comentario='')=>route({auth:auth(id,'autor'),requestInfo:()=>({body:{decisao,comentario}}),
+    request:{pathValue:()=> 'd'},app:{runInTransaction:f=>f(tx)},json:(code)=>code})
+  assert.equal(invoke('outro','aprovar'),404)
+  assert.equal(invoke('a','ajustes'),400)
+  assert.equal(invoke('a','aprovar'),200)
+  assert.equal(invoke('a','ajustes','teste'),409)
+  assert.equal(saves,1); assert.equal(delivery.data.status,'aprovada')
+})
+test('migração protege o MP3, mantém roteiro privado e bloqueia update direto', () => {
+  const cols=[]
+  class Collection {constructor(v){Object.assign(this,v);this.id=v.name}}
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../pocketbase/migrations/0035_apo_audiolivros.js'),'utf8'),{
+    Collection,migrate:(up)=>up({findCollectionByNameOrId:n=>({id:n}),save:c=>cols.push(c)})
+  })
+  assert.equal(cols.length,2)
+  assert.equal(cols[0].viewRule.includes('obra.autor'),false)
+  assert.equal(cols[1].fields.find(f=>f.name==='arquivo').protected,true)
+  assert.equal(cols[1].updateRule,null)
+  assert.equal(cols[1].viewRule.includes('obra.autor_id'),true)
+})
