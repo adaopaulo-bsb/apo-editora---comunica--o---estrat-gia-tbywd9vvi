@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
+import ApoAudio from '@/components/ApoAudio'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
 import { CORES, Destaque, Fita, Seta } from '@/components/pop'
@@ -211,6 +212,8 @@ export default function ObraAutor() {
           </Destaque>
         </h1>
       </div>
+
+      <ApoAudio key={id} obraId={id} />
 
       {pendentes.map((e) => (
         <Pendente key={e.id} e={e} aoResponder={carregar} />
