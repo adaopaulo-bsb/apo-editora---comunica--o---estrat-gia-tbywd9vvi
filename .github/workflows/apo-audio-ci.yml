@@ -25,7 +25,6 @@ jobs:
           version=0.26.6
           curl --fail --location --silent --show-error "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_linux_amd64.zip" -o "$RUNNER_TEMP/pb.zip"
           unzip -q "$RUNNER_TEMP/pb.zip" -d "$RUNNER_TEMP/apo-pb"
-          ffmpeg -version
           APO_POCKETBASE_BIN="$RUNNER_TEMP/apo-pb/pocketbase" python3 tests/pocketbase_isolado.py
   build:
     runs-on: ubuntu-latest

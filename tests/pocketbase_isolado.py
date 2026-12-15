@@ -1,4 +1,5 @@
 """Teste de integração em PocketBase real. Tudo temporário, nenhuma conta externa."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -99,7 +100,7 @@ def main(tmp):
             req(plans+"/"+plan["id"],token=t,expected=(401,403,404))
         req(plans+"/"+plan["id"],"PATCH",{"reserva":1},editor,expected=(400,403,404))
         # Arquivo de silêncio, apenas para validar MIME/ACL, sem síntese de voz.
-        mp3 = subprocess.check_output(["ffmpeg","-hide_banner","-loglevel","error","-f","lavfi","-i","anullsrc=r=44100:cl=mono","-t","0.2","-f","mp3","pipe:1"],env=ENV)
+        mp3 = base64.b64decode("SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/8yDEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixCcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDETwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMSdAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yLExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV")
         payload = {"obra":obra,"roteiro":plan["id"],"titulo":"Versão fictícia","direitos_confirmados":"true","revisao_confirmada":"true","status":"aprovada","comentario_autor":"forjado","chave_envio":str(uuid.uuid4())}
         for t in (author,unverified):
             req(edits,"POST",payload,t,expected=(400,401,403,404),multipart=mp3)

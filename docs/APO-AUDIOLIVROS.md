@@ -104,7 +104,7 @@
   https://elevenlabs.io/docs/api-reference/text-to-speech/convert .
 
 - Para executar o ensaio PocketBase real isolado, instalar o binário oficial
-  PocketBase 0.26.6 e ffmpeg, definir APO_POCKETBASE_BIN para o caminho absoluto
+  PocketBase 0.26.6, definir APO_POCKETBASE_BIN para o caminho absoluto
   do binário e rodar python tests/pocketbase_isolado.py. Sem secret, conta real
   ou rede ElevenLabs. A CI também tenta o build completo com pnpm.
 - Não instalar dependências nem executar testes a partir de uma pasta com dados
