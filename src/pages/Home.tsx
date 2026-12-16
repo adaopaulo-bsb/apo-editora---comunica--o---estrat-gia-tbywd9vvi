@@ -1,5 +1,6 @@
 /* Home pública da APO Editora: visual "Pop do Cerrado" */
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { Headphones } from 'lucide-react'
 import Orcamento from '@/components/Orcamento'
 import FalarComEditor from '@/components/FalarComEditor'
 import {
@@ -428,6 +429,19 @@ export default function Home() {
             <strong>Raio-X da obra</strong>: um diagnóstico com pontos fortes, ajustes e o caminho
             até a publicação.
           </p>
+          <a
+            href="#audiolivros"
+            className="group flex min-h-[64px] max-w-xl items-center gap-3 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFC727] p-3 text-left text-[#141414] shadow-[5px_5px_0_#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414] sm:gap-4 sm:p-4"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFF6E5]">
+              <Headphones aria-hidden="true" className="h-7 w-7" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <strong className="block text-lg font-extrabold leading-tight sm:text-xl">APO Audiolivros</strong>
+              <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">Sua história ganha voz. Mais acesso à literatura.</span>
+            </span>
+            <Seta />
+          </a>
           <div className="mt-2 flex flex-col gap-[18px] sm:flex-row sm:flex-wrap">
             <a href="/raio-x" className={classeBotaoLivro()}>
               <MioloBotaoLivro>Fazer o Raio-X gratuito</MioloBotaoLivro>
@@ -471,6 +485,53 @@ export default function Home() {
                 style={giro(c.r, c.atraso)}
               />
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="audiolivros"
+        aria-labelledby="audiolivros-titulo"
+        className="scroll-mt-6 border-y-4 border-[#141414] bg-[#1E9BD7] px-4 py-12 sm:px-6 sm:py-16"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-[1.3fr_1fr]">
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
+                <Headphones aria-hidden="true" className="h-7 w-7" />
+              </span>
+              <Fita>APO Audiolivros</Fita>
+            </div>
+            <h2 id="audiolivros-titulo" className="font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] sm:text-5xl">
+              Histórias que ganham <Destaque cor={CORES.amarelo} giro={-2}>voz.</Destaque>
+            </h2>
+            <p className="max-w-[62ch] text-lg font-semibold leading-relaxed text-[#141414]">
+              A literatura pode ser lida, ouvida e sentida. Os audiolivros ampliam o acesso à
+              leitura para pessoas cegas ou com baixa visão, além de oferecerem novas formas
+              de experimentar uma obra.
+            </p>
+            <p className="max-w-[62ch] text-base leading-relaxed text-[#141414] sm:text-lg">
+              Produzimos audiolivros sob consulta, com tecnologia de inteligência artificial,
+              vozes autorizadas, direção artística e revisão humana. O autor acompanha e avalia
+              a versão narrada na Minha área.
+            </p>
+            <FalarComEditor>
+              <button type="button" className={classeBotaoLivro()}>
+                <MioloBotaoLivro>Consultar produção de audiolivro</MioloBotaoLivro>
+              </button>
+            </FalarComEditor>
+          </div>
+          <div className="space-y-5 rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 shadow-[6px_6px_0_#141414] sm:p-6">
+            <h3 className="text-2xl font-extrabold">Da página à voz</h3>
+            <ul className="list-disc space-y-3 pl-5 text-base font-bold">
+              <li>Direção de interpretação e continuidade narrativa</li>
+              <li>Revisão humana de fidelidade ao texto original</li>
+              <li>Escuta privada, aprovação e solicitação de ajustes</li>
+            </ul>
+            <p className="border-t-2 border-[#141414] pt-4 text-sm leading-relaxed text-[#141414]">
+              Orçamento e prazo definidos conforme o projeto. A produção depende da autorização da
+              obra e da voz.
+            </p>
           </div>
         </div>
       </section>
@@ -702,42 +763,6 @@ export default function Home() {
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section
-        id="audiolivros"
-        className="border-t-4 border-[#141414] bg-[#FFF6E5] px-5 py-14 sm:py-20"
-      >
-        <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-[1.3fr_1fr]">
-          <div className="space-y-4">
-            <Fita>APO Audiolivros</Fita>
-            <h2 className="font-pop text-[38px] font-extrabold leading-[1.08] [font-stretch:82%] sm:text-5xl">
-              Sua obra também pode ser ouvida
-            </h2>
-            <p className="max-w-[62ch] text-lg leading-relaxed">
-              Produção de audiolivros sob consulta, com direção artística, revisão do texto narrado
-              e vozes autorizadas. A equipe prepara o roteiro, trabalha as passagens narrativas e
-              disponibiliza a versão para avaliação do autor na Minha área.
-            </p>
-            <FalarComEditor>
-              <button type="button" className={classeBotaoFolha()}>
-                Consultar produção de audiolivro <Seta />
-              </button>
-            </FalarComEditor>
-          </div>
-          <div className="space-y-4 rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
-            <h3 className="text-2xl font-extrabold">Da página à voz</h3>
-            <ul className="space-y-3 text-base font-bold">
-              <li>Direção de interpretação e continuidade narrativa</li>
-              <li>Revisão humana de fidelidade ao livro</li>
-              <li>Escuta privada, aprovação e solicitação de ajustes</li>
-            </ul>
-            <p className="text-sm text-muted-foreground">
-              Orçamento e prazo definidos conforme o projeto. A produção depende da autorização da
-              obra e da voz.
-            </p>
-          </div>
         </div>
       </section>
 

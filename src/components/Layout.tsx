@@ -1,6 +1,7 @@
 /* Layout: cabeçalho (estante "Pop do Cerrado") e rodapé do site público da APO Editora */
 import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
+import { Headphones } from 'lucide-react'
 import Orcamento from '@/components/Orcamento'
 
 /* Cada item do menu é a lombada de um livro na estante. */
@@ -8,6 +9,7 @@ type Lombada = {
   rotulo: string
   href?: string
   orcamento?: boolean
+  audio?: boolean
   tamanho: string
   fundo: string
 }
@@ -16,47 +18,54 @@ const lombadas: Lombada[] = [
   {
     rotulo: 'Como funciona',
     href: '/#como-funciona',
-    tamanho: 'h-[138px] w-[42px] sm:h-[150px] sm:w-[60px]',
+    tamanho: 'sm:h-[150px] sm:w-[60px]',
     fundo: 'radial-gradient(#141414 1.6px, transparent 2px) 0 0 / 9px 9px, #1E9BD7',
   },
   {
     rotulo: 'Equipe',
     href: '/#equipe',
-    tamanho: 'h-[104px] w-[40px] sm:h-[124px] sm:w-[56px]',
+    tamanho: 'sm:h-[124px] sm:w-[56px]',
     fundo: 'repeating-linear-gradient(45deg, #EC3D8A 0 6px, #F59CC4 6px 12px)',
   },
   {
     rotulo: 'Obras',
     href: '/#obras',
-    tamanho: 'h-[128px] w-[44px] sm:h-[160px] sm:w-[62px]',
+    tamanho: 'sm:h-[160px] sm:w-[62px]',
     fundo:
       'linear-gradient(#141414 0 4px, #1FA463 4px calc(100% - 14px), #141414 calc(100% - 14px) calc(100% - 10px), #1FA463 0)',
   },
   {
+    rotulo: 'Audiolivros',
+    href: '/#audiolivros',
+    audio: true,
+    tamanho: 'sm:h-[166px] sm:w-[62px]',
+    fundo: 'repeating-linear-gradient(0deg, #1E9BD7 0 6px, #43B0E3 6px 12px)',
+  },
+  {
     rotulo: 'Contato',
     href: '/#raio-x',
-    tamanho: 'h-[112px] w-[40px] sm:h-[134px] sm:w-[56px]',
+    tamanho: 'sm:h-[134px] sm:w-[56px]',
     fundo: 'repeating-conic-gradient(#E2491F 0 25%, #F28A66 0 50%) 0 0 / 12px 12px',
   },
   {
     rotulo: 'Minha área',
     href: '/minha-area',
-    tamanho: 'h-[120px] w-[42px] sm:h-[146px] sm:w-[60px]',
+    tamanho: 'sm:h-[146px] sm:w-[60px]',
     fundo: 'radial-gradient(#D9A441 1.8px, transparent 2.2px) 0 0 / 10px 10px, #1F3A2E',
   },
   {
     rotulo: 'Orçamento',
     orcamento: true,
-    tamanho: 'h-[116px] w-[42px] sm:h-[140px] sm:w-[58px]',
+    tamanho: 'sm:h-[140px] sm:w-[58px]',
     fundo: 'repeating-linear-gradient(90deg, #FFC727 0 5px, #FFE08A 5px 10px)',
   },
 ]
 
 const classeLombada =
-  'lombada lombada-onda flex items-center justify-center rounded-t-[4px] border-[3px] border-b-0 border-[#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1E9BD7]'
+  'lombada flex min-h-[48px] min-w-0 items-center justify-center rounded-[4px] border-[3px] border-[#141414] px-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1E9BD7] lombada-onda max-sm:!animate-none sm:rounded-b-none sm:border-b-0 sm:px-0'
 
 const classeRotulo =
-  'rotate-180 whitespace-nowrap rounded-[2px] border-2 border-[#141414] bg-[#FFF6E5] px-[2px] py-[7px] text-[15px] font-extrabold leading-none text-[#141414] [font-stretch:75%] [writing-mode:vertical-rl] sm:text-[17px]'
+  'flex max-w-full items-center justify-center gap-1.5 rounded-[2px] border-2 border-[#141414] bg-[#FFF6E5] px-1.5 py-1 text-center text-[15px] font-extrabold leading-tight text-[#141414] sm:rotate-180 sm:whitespace-nowrap sm:px-[2px] sm:py-[7px] sm:text-[17px] sm:leading-none [font-stretch:75%] sm:[writing-mode:vertical-rl]'
 
 /* Botão flutuante que aparece ao rolar a página e leva de volta à estante (menu) */
 function VoltarAoMenu() {
@@ -105,10 +114,15 @@ export default function Layout() {
             </span>
           </Link>
           <nav aria-label="Principal" className="w-full sm:w-auto">
-            <div className="flex items-end justify-center gap-[5px] px-1 sm:gap-[7px] sm:px-0">
+            <div className="grid grid-cols-2 gap-2 px-1 sm:flex sm:items-end sm:justify-center sm:gap-[7px] sm:px-0">
               {lombadas.map((l, i) => {
                 const estilo = { background: l.fundo, animationDelay: `${i * 0.18}s` }
-                const rotulo = <span className={classeRotulo}>{l.rotulo}</span>
+                const rotulo = (
+                  <span className={`${classeRotulo}${l.audio ? ' !bg-[#FFC727]' : ''}`}>
+                    {l.audio && <Headphones aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 sm:rotate-180" />}
+                    {l.rotulo}
+                  </span>
+                )
                 return l.orcamento ? (
                   <Orcamento key={l.rotulo}>
                     <button
@@ -130,13 +144,13 @@ export default function Layout() {
                   </a>
                 )
               })}
-              <div className="ml-1 origin-bottom-left rotate-[8deg] sm:rotate-[9deg]">
+              <div className="min-w-0 sm:ml-1 sm:origin-bottom-left sm:rotate-[9deg]">
                 <a
                   href="/raio-x"
-                  className={`${classeLombada} h-[160px] w-[54px] bg-[#141414] sm:h-[182px] sm:w-[74px]`}
+                  className={`${classeLombada} h-full w-full bg-[#141414] sm:h-[182px] sm:w-[74px]`}
                   style={{ animationDelay: `${lombadas.length * 0.18}s` }}
                 >
-                  <span className="rotulo-pulsa rotate-180 whitespace-nowrap rounded-[2px] border-2 border-[#FFF6E5] bg-[#FFC727] px-[3px] py-2 text-base font-extrabold leading-none text-[#141414] [font-stretch:75%] [writing-mode:vertical-rl] sm:text-[19px]">
+                  <span className="rotulo-pulsa max-w-full rounded-[2px] border-2 border-[#FFF6E5] bg-[#FFC727] px-1.5 py-1 text-center text-[15px] font-extrabold leading-tight text-[#141414] [font-stretch:75%] max-sm:!animate-none sm:rotate-180 sm:whitespace-nowrap sm:px-[3px] sm:py-2 sm:text-[19px] sm:leading-none sm:[writing-mode:vertical-rl]">
                     Raio-X gratuito
                   </span>
                 </a>
@@ -165,6 +179,9 @@ export default function Layout() {
               Editora
             </span>
           </div>
+          <a href="/#audiolivros" className="inline-flex min-h-[44px] w-fit items-center gap-2 font-bold text-[#FFC727] underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FFC727]">
+            <Headphones aria-hidden="true" className="h-5 w-5" /> APO Audiolivros
+          </a>
           <p className="max-w-xl text-base leading-relaxed text-[#FFF6E5]">
             Uma iniciativa da APO Comunicação &amp; Estratégia. Cada obra é conduzida por um editor,
             com apoio de inteligência artificial em etapas do trabalho.
