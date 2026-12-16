@@ -39,9 +39,55 @@ test('página possui sete etapas, parceria, acessibilidade, ética e links reais
   assert.match(page, /pessoas\s+cegas ou com baixa visão/)
   assert.match(page, /vozes autorizadas, respeitamos os direitos autorais/)
   assert.match(page, /href="\/#audiolivros"/)
-  assert.match(page, /href="\/#equipe"/)
+  assert.match(page, /href="\/#equipe-aline"/)
+  assert.match(home, /ancora="equipe-aline"/)
+  assert.match(home, /<article\s+id=\{ancora\}/)
   assert.match(page, /alt="Aline Corrêa"/)
   assert.match(page, /focus-visible:outline/)
   assert.match(page, /<FalarComEditor>/)
   assert.doesNotMatch(page, /<audio\b|elevenlabs|fetch\(|pb\./i)
+})
+
+test('âncoras públicas apontam para destinos existentes, inclusive o perfil da Aline', () => {
+  const layout = readFileSync('src/components/Layout.tsx', 'utf8')
+  for (const m of layout.matchAll(/href:\s*'\/#([\w-]+)'/g)) {
+    assert.ok(home.includes('id="' + m[1] + '"'), 'Destino ausente: ' + m[1])
+  }
+  for (const m of home.matchAll(/href="#([\w-]+)"/g)) {
+    assert.ok(home.includes('id="' + m[1] + '"'), 'Destino ausente: ' + m[1])
+  }
+  assert.match(page, /href="#parceria-tecnica"/)
+  assert.match(page, /id="parceria-tecnica"/)
+  assert.match(layout, /href="#topo"/)
+  assert.match(layout, /id="topo"/)
+  assert.match(app, /<BrowserRouter>\s*<NavegacaoPagina\s*\/>/)
+  assert.match(app, /requestAnimationFrame\(\(\) => posicionarPagina\(hash, mudouPagina, tipo\)\)/)
+})
+
+test('navegação após montagem respeita âncora, foco, histórico e tokens de confirmação', async () => {
+  const { posicionarPagina } = await import('../src/lib/navegacao.js')
+  const chamadas = []
+  const alvo = {
+    tabIndex: 0,
+    hasAttribute: () => false,
+    focus: (opts) => chamadas.push(['focus', opts]),
+    scrollIntoView: (opts) => chamadas.push(['ancora', opts]),
+  }
+  const doc = { getElementById: (id) => id === 'equipe-aline' ? alvo : null }
+  const win = { scrollTo: (opts) => chamadas.push(['topo', opts]) }
+  posicionarPagina('#equipe-aline', true, 'POP', doc, win)
+  assert.equal(alvo.tabIndex, -1)
+  assert.deepEqual(chamadas.splice(0), [
+    ['focus', { preventScroll: true }],
+    ['ancora', { block: 'start', behavior: 'instant' }],
+  ])
+  posicionarPagina('#equipe-aline', false, 'PUSH', doc, win)
+  assert.deepEqual(chamadas.splice(0), [['ancora', { block: 'start', behavior: 'auto' }]])
+  for (const hash of ['#/confirm-verification/token', '#inexistente', '#%invalid']) {
+    posicionarPagina(hash, true, 'POP', doc, win)
+  }
+  posicionarPagina('', true, 'POP', doc, win)
+  assert.deepEqual(chamadas, [])
+  posicionarPagina('', true, 'PUSH', doc, win)
+  assert.deepEqual(chamadas, [['topo', { top: 0, left: 0, behavior: 'instant' }]])
 })
