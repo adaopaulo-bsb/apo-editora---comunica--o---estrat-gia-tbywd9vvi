@@ -4,7 +4,6 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const path = require('node:path')
 const crypto = require('node:crypto')
-const libPath = path.resolve(__dirname, '../pocketbase/hooks/lib/apo_audio.js')
 const {buildPlan} = require('./load_apo_audio.cjs')
 const original = '  Primeira frase.\r\n\r\nSegunda, com emoção.\n\nTerceira.  '
 test('preserva original e separadores; direção não muda o texto', () => {
@@ -28,7 +27,7 @@ test('unicode contado como no Python', () => {
 const hooks = {}, routes = {}
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../pocketbase/hooks/apo_audiolivros.js'),'utf8'), {
   onRecordCreateRequest: (f,n)=>hooks[n]=f, routerAdd: (_,p,f)=>routes[p]=f, onRecordAfterCreateSuccess: (f,n)=>hooks['after:'+n]=f,
-  ForbiddenError: Error, BadRequestError: Error, __hooks:path.resolve(__dirname,'../pocketbase/hooks'), require:()=>({buildPlan}),
+  ForbiddenError: Error, BadRequestError: Error,
   $security: {sha256:s=>crypto.createHash('sha256').update(s).digest('hex')}
 })
 function record(data) {
@@ -70,7 +69,7 @@ test('migração protege o MP3, mantém roteiro privado e bloqueia update direto
   const cols=[]
   class Collection {constructor(v){Object.assign(this,v);this.id=v.name}}
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../pocketbase/migrations/0035_apo_audiolivros.js'),'utf8'),{
-    Collection,migrate:(up)=>up({findCollectionByNameOrId:n=>({id:n}),save:c=>cols.push(c)})
+    Collection,migrate:(up)=>up({findCollectionByNameOrId:n=>{if(n.startsWith('apo_audio_')) throw Error('não existe');return {id:n}},save:c=>cols.push(c)})
   })
   assert.equal(cols.length,2)
   assert.equal(cols[0].viewRule.includes('obra.autor'),false)
@@ -81,7 +80,7 @@ test('migração protege o MP3, mantém roteiro privado e bloqueia update direto
 test('0036 reforça regras e acrescenta chave de envio sem apagar acervo', () => {
   const changes=[]
   const cols = ['apo_audio_roteiros','apo_audio_entregas'].map(name=>({
-    name, fields:{add:f=>changes.push(f)}, addIndex:(...args)=>changes.push(args)
+    name, fields:{getByName:()=>null,add:f=>changes.push(f)}, addIndex:(...args)=>changes.push(args)
   }))
   class TextField {constructor(v){Object.assign(this,v)}}
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../pocketbase/migrations/0036_apo_audio_seguranca.js'),'utf8'),{
@@ -89,10 +88,11 @@ test('0036 reforça regras e acrescenta chave de envio sem apagar acervo', () =>
   })
   assert.ok(cols.every(c=>c.createRule.includes('@request.auth.verified = true')))
   assert.equal(changes[0].name,'chave_envio')
-  assert.equal(changes[1][1],true)
+  assert.ok(changes.some(c=>Array.isArray(c) && c[0]==='idx_apo_audio_envio_unico' && c[1]===true))
+  assert.ok(changes.some(c=>Array.isArray(c) && c[0]==='idx_apo_audio_roteiro_unico' && c[1]===true))
 })
 test('aviso pós-commit resolve autor sem expor o conteúdo e não envia e-mail por padrão', () => {
-  let after, notices=[], next=0
+  let after, notices=[], next=0, mails=0
   class Record {
     constructor(){this.values={}}
     set(k,v){this.values[k]=v}
@@ -103,10 +103,77 @@ test('aviso pós-commit resolve autor sem expor o conteúdo e não envia e-mail 
   })
   const app={findRecordById:(c)=>c==='obras'?record({autor:'perfil'}):record({usuario:'autor'}),
     findCollectionByNameOrId:()=>({}),save:r=>notices.push(r.values),
-    newMailClient:()=>{throw Error('E-mail não permitido')}}
+    newMailClient:()=>{mails++;throw Error('E-mail não permitido')}}
   after({app,record:record({obra:'o',status:'aguardando_autor',titulo:'SEGREDO'}),next:()=>next++})
   assert.equal(notices.length,1)
   assert.equal(notices[0].destinatario,'autor')
   assert.ok(!JSON.stringify(notices).includes('SEGREDO'))
   assert.equal(next,1)
+  assert.equal(mails,0)
+})
+
+test('migração preserva coleções existentes sem recriação de registros', () => {
+  const db = { obras: {id:'obras'}, _pb_users_auth_: {id:'users'} }
+  let saves=0
+  class Collection {constructor(v){Object.assign(this,v);this.id=v.name}}
+  const app={findCollectionByNameOrId:n=>{if(!db[n])throw Error('ausente');return db[n]},save:c=>{saves++;db[c.name]=c}}
+  const source=fs.readFileSync(path.resolve(__dirname,'../pocketbase/migrations/0035_apo_audiolivros.js'),'utf8')
+  vm.runInNewContext(source,{Collection,migrate:up=>up(app)})
+  const plans=db.apo_audio_roteiros, deliveries=db.apo_audio_entregas
+  vm.runInNewContext(source,{Collection,migrate:up=>up(app)})
+  assert.equal(saves,2)
+  assert.equal(db.apo_audio_roteiros,plans)
+  assert.equal(db.apo_audio_entregas,deliveries)
+  const partial={...db}; delete partial.apo_audio_entregas
+  const partialApp={findCollectionByNameOrId:n=>{if(!partial[n])throw Error('ausente');return partial[n]},save:()=>{throw Error('não deve gravar')}}
+  assert.throws(()=>vm.runInNewContext(source,{Collection,migrate:up=>up(partialApp)}), /Schema APO parcial/)
+})
+test('integração preserva configurações e serviços da APO Editora original', () => {
+  const audio = fs.readFileSync(path.resolve(__dirname,'../pocketbase/hooks/apo_audiolivros.js'),'utf8')
+  const avisos = fs.readFileSync(path.resolve(__dirname,'../pocketbase/hooks/avisos_autor.js'),'utf8')
+  const jobs = fs.readFileSync(path.resolve(__dirname,'../pocketbase/hooks/jobs_processor.js'),'utf8')
+  assert.ok(!/\brequire\s*\(/.test(audio))
+  assert.ok(!fs.existsSync(path.resolve(__dirname,'../pocketbase/hooks/lib/apo_audio.js')))
+  assert.ok(!fs.existsSync(path.resolve(__dirname,'../pocketbase/hooks/package.json')))
+  assert.ok(avisos.includes('newMailClient'))
+  assert.ok(!avisos.includes('apo_audio_entregas'))
+  assert.ok(!jobs.includes('return true // Exclusivamente homologação'))
+  const env=fs.readFileSync(path.resolve(__dirname,'../.env'),'utf8')
+  assert.ok(env.includes('plano-da-apo-editora-ee99c.shrd01.internal.goskip.dev'))
+  assert.ok(!env.includes('plano-da-apo-editora-copy-e9170.shrd01.internal.goskip.dev'))
+  assert.ok(!fs.existsSync(path.resolve(__dirname,'../pocketbase/migrations/0034a_0035_apo_audiolivros.js')))
+})
+
+test('aviso de áudio por e-mail depende de autorização explícita, SMTP e e-mail verificado', () => {
+  for(const [flag,smtp,verified,want] of [['','smtp',true,0],['true','',true,0],['true','smtp',false,0],['true','smtp',true,1]]) {
+    let after, sent=[], notices=[], next=0
+    class Record {constructor(){this.values={}} set(k,v){this.values[k]=v}}
+    class MailerMessage {constructor(v){Object.assign(this,v)}}
+    vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../pocketbase/hooks/apo_audiolivros.js'),'utf8'),{
+      Record,MailerMessage,onRecordCreateRequest:()=>{},routerAdd:()=>{},onRecordAfterCreateSuccess:f=>after=f,
+      $os:{getenv:k=>({APO_AUDIO_EMAIL_ENABLED:flag,SMTP_HOST:smtp,SMTP_SENDER:'editora@example.invalid'})[k]||''},console
+    })
+    const app={findRecordById:c=>c==='obras'?record({autor_id:'autor'}):{getBool:()=>verified,email:()=> 'autor@example.invalid'},
+      findCollectionByNameOrId:()=>({}),save:r=>notices.push(r.values),
+      settings:()=>({meta:{senderAddress:'editora@example.invalid'}}),
+      newMailClient:()=>({send:m=>sent.push(m)})}
+    after({app,record:record({obra:'o',status:'aguardando_autor',titulo:'SEGREDO'}),next:()=>next++})
+    assert.equal(notices.length,1); assert.equal(next,1); assert.equal(sent.length,want)
+    assert.ok(!JSON.stringify(sent).includes('SEGREDO'))
+  }
+})
+
+// Regressão do POST 400 "Invalid module" no Skip: 3 unidades, tags por bloco,
+// sem globals require/__hooks nem módulo auxiliar; valida o JSON salvo.
+test('criar roteiro de três blocos sem carregador de módulos', () => {
+  const rec = record({texto_original: original, tags:'[softly]\n\n[hopeful]', direitos_confirmados: true})
+  let next = 0
+  hooks.apo_audio_roteiros({auth:auth('editor','editor'),record:rec,next:()=>next++})
+  const saved = JSON.parse(rec.data.roteiro_json)
+  assert.equal(next,1)
+  assert.equal(saved.items.length,3)
+  assert.equal(saved.pieces.join(''),original)
+  assert.equal(saved.simulation,true)
+  assert.equal(rec.data.reserva,saved.reserve)
+  assert.deepEqual(saved,buildPlan(original,rec.data.tags))
 })

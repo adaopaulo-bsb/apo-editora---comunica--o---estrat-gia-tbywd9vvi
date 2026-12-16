@@ -1,4 +1,4 @@
-# APO Audiolivros — integração editorial (revisão 2 — homologação isolada)
+# APO Audiolivros — integração editorial (revisão 3 — candidata à produção)
 
 ## Escopo e segurança
 - Área pública: serviço sob consulta, sem preço ou prazo inventados.
@@ -25,22 +25,13 @@
   coleções existentes. Rollback destrutivo bloqueado; se necessário,
   reverter a interface e preservar as coleções. Não reexecutar migrações antigas
   em uma instância que já as tenha aplicado.
-- O portal existente tem arquivo .env versionado; não foi lido ou alterado.
-  Conferir localmente que não há segredos nele e usar o gerenciador de variáveis
-  do ambiente para credenciais, nunca o GitHub.
+- `.env`, `.skip.config.json`, `package.json`, demais hooks e automações da APO Editora original permanecem intactos. Não copiar configurações da Homologação. Credenciais ficam exclusivamente no gerenciador de segredos / laboratório.
 
 ## Fluxo GitHub → Skip (não publicar até aprovação)
 1. Revisar a nova PR em branch isolada, mantendo a main e a versão publicada.
    A PR 57 anterior fica como referência, não mesclar ambas.
-2. **Preview do Skip não é isolamento comprovado**: o relato da tentativa
-   anterior mostrou a mesma instância PocketBase de produção. Não testar
-   criação, upload ou migração nesse Preview. Não sincronizar enquanto a
-   revisão não estiver aprovada.
-3. A migração 0035 permanece intacta; a 0036 é aditiva e reforça verificação
-   de e-mail de editores e chave de envio única por obra. Não executar
-   history-sync, down ou excluir coleções em produção. Em instalação que
-   já aplicou 0035, somente a 0036 deve ser aplicada; verificar o histórico
-   e o schema real com backup antes de qualquer publicação.
+2. **O Preview do projeto original compartilha o banco de produção.** A homologação funcional de 15/12/2026 ocorreu no projeto e repositório independentes APO Editora — Homologação, nunca no Preview original. Não criar dados fictícios nem aplicar migrações de teste no original.
+3. A 0035 preserva IDs e registros quando as duas coleções já existem; se apenas uma existir, interrompe sem excluir. A 0036 é aditiva, reforça verificação de e-mail e reconcilia os índices de roteiro e entrega, incluindo chave de envio única por obra. Duplicatas legadas devem bloquear a migração, nunca motivar exclusão automática. Conferir o histórico e schema real com backup antes de sincronizar; não executar history-sync, down ou excluir coleções.
 4. A CI usa uma instância PocketBase própria, portas loopback, banco temporário,
    usuários fictícios e MP3 de silêncio para testar permissões. A versão
    0.26.6 é referência de API, não confirmação da versão instalada no Skip.
@@ -110,3 +101,9 @@
 - Não instalar dependências nem executar testes a partir de uma pasta com dados
   de produção. O script cria os diretórios em pasta temporária e copia apenas
   os hooks e migrações relevantes.
+
+## Evidências e critérios antes de publicar
+- Homologação: commit `7b05815eabb576a6dd6863b9ce96a1b41fd3be06`; [CI final isolada](https://github.com/adaopaulo-bsb/apo-editora---homologa--o-bkar1a6ly/actions/runs/49673041729) (build e PocketBase real aprovados). Roteiro de três blocos simulado com 0 créditos; MP3 técnico fictício entregue, reproduzido integralmente e aprovado pelo autor fictício; aprovação persistiu após atualização da página.
+- Erro `Invalid module` resolvido colocando o planejador puro dentro da callback registrada pelo hook. Não instalar `hooks/lib/apo_audio.js` nem `hooks/package.json` no Skip. A migração duplicada histórica 0034a era particular da cópia, não faz parte da candidata.
+- A cópia desabilitava propositalmente e-mail e automações de IA editorial. Esses bloqueios NÃO são transferidos; a produção mantém os serviços existentes. O novo aviso de áudio é interno por padrão, com e-mail opt-in somente se autorizado.
+- A versão candidata permanece em PR, sem merge, sincronização ou deploy automático. Antes do merge/sync: conferir backup recuperável do banco e storage (arquivos), histórico/coleções e saúde do backend original; se não for possível confirmar, parar e informar o bloqueio. Antes de publicar: revisar build, migrações aplicadas, regras e hooks sem criar dados reais, e obter aceite expresso. Não consumir ElevenLabs nesta fase.
