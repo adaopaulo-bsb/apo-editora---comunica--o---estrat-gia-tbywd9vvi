@@ -1,11 +1,16 @@
 name: APO Editora — destaque público de audiolivros
 on:
   push:
-    branches: [integracao/destaque-audiolivros-acessibilidade]
+    branches: [integracao/destaque-audiolivros-acessibilidade, integracao/apo-parceria-aline]
   pull_request:
     branches: [main]
     paths:
       - 'src/pages/Home.tsx'
+      - 'src/pages/AudiolivrosComoFunciona.tsx'
+      - 'src/App.tsx'
+      - 'public/equipe/aline-correa.webp'
+      - 'public/equipe/imagem-acustica.webp'
+      - 'tests/apo_audio_parceria.test.cjs'
       - 'src/components/Layout.tsx'
       - 'tests/apo_audio_publico.test.cjs'
       - '.github/workflows/apo-audio-publico-ci.yml'
@@ -23,7 +28,7 @@ jobs:
         with:
           node-version: '22'
       - name: Regressão de conteúdo e navegação
-        run: node --test tests/apo_audio_publico.test.cjs
+        run: node --test tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs
       - uses: pnpm/action-setup@v4
         with:
           version: '10'
@@ -33,3 +38,4 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+
