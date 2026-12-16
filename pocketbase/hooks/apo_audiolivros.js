@@ -170,12 +170,14 @@ onRecordAfterCreateSuccess(function (e) {
           const usuario = e.app.findRecordById('users', autor)
           const remetente = e.app.settings().meta.senderAddress || $os.getenv('SMTP_SENDER')
           if (usuario.getBool('verified') && usuario.email() && remetente) {
-            e.app.newMailClient().send(new MailerMessage({
-              from: {address: remetente, name: 'APO Editora'},
-              to: [{address: usuario.email()}],
-              subject: 'Nova versão de audiolivro',
-              text: 'Uma versão de áudio aguarda sua avaliação. Acesse Minha área na APO Editora.',
-            }))
+            e.app.newMailClient().send(
+              new MailerMessage({
+                from: { address: remetente, name: 'APO Editora' },
+                to: [{ address: usuario.email() }],
+                subject: 'Nova versão de audiolivro',
+                text: 'Uma versão de áudio aguarda sua avaliação. Acesse Minha área na APO Editora.',
+              }),
+            )
           }
         }
       }
