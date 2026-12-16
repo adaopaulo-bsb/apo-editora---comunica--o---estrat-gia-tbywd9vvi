@@ -330,6 +330,7 @@ const CartaoEquipe = ({
   corSol,
   sombra,
   className = '',
+  ancora,
   children,
 }: {
   dados: typeof trajetoriaAdao
@@ -339,13 +340,15 @@ const CartaoEquipe = ({
   corSol: string
   sombra: string
   className?: string
+  ancora?: string
   children: ReactNode
 }) => {
   const [aberto, setAberto] = useState(false)
   const id = useId()
   return (
     <article
-      className={`rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 text-[#141414] sm:p-7 ${sombra} ${className}`}
+      id={ancora}
+      className={`scroll-mt-4 rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 text-[#141414] sm:p-7 ${sombra} ${className}`}
     >
       <div className="flex items-center gap-4">
         <img
@@ -607,7 +610,7 @@ export default function Home() {
             Jurídico: 'juridico',
           }
           setFiltro(mapa[g] ?? 'todas')
-          document.getElementById('obras')?.scrollIntoView({ behavior: 'smooth' })
+          document.getElementById('obras')?.scrollIntoView({ behavior: 'auto' })
         }}
       />
 
@@ -755,6 +758,7 @@ export default function Home() {
             </CartaoEquipe>
             <CartaoEquipe
               dados={trajetoriaAline}
+              ancora="equipe-aline"
               retrato="/equipe/aline-correa.webp"
               nome="Aline Corrêa"
               papel="Parceria Técnica"
