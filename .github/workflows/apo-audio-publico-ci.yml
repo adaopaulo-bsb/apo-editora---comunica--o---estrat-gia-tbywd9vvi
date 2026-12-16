@@ -1,0 +1,33 @@
+name: APO Editora — destaque público de audiolivros
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/Home.tsx'
+      - 'src/components/Layout.tsx'
+      - 'tests/apo_audio_publico.test.cjs'
+      - '.github/workflows/apo-audio-publico-ci.yml'
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regressão de conteúdo e navegação
+        run: node --test tests/apo_audio_publico.test.cjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10'
+      - name: Compilar sem backend de produção
+        env:
+          VITE_POCKETBASE_URL: http://127.0.0.1:8090
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
