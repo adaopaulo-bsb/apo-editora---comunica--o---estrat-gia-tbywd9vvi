@@ -1,5 +1,7 @@
 name: APO Editora — destaque público de audiolivros
 on:
+  push:
+    branches: [integracao/destaque-audiolivros-acessibilidade]
   pull_request:
     branches: [main]
     paths:
