@@ -30,3 +30,13 @@ test('Inclusão, autorização de voz e revisão humana descritas, consulta exis
   assert.match(home, /<FalarComEditor>[\s\S]*Consultar produção de audiolivro/)
   assert.match(home, /A produção depende da autorização da\s+obra e da voz/)
 })
+
+test('ondas sonoras são decorativas, limitadas à lombada Audiolivros e respeitam movimento reduzido', () => {
+  const css = readFileSync('src/main.css', 'utf8')
+  assert.match(layout, /l\.audio \? ' lombada-audiolivros' : ''/)
+  assert.match(layout, /l\.audio && \(\s*<span className="ondas-sonoras" aria-hidden="true">/)
+  assert.match(layout, /<span className="ondas-sonoras" aria-hidden="true">\s*<span\s*\/>\s*<span\s*\/>\s*<span\s*\/>/)
+  assert.match(css, /\.ondas-sonoras\s*\{[\s\S]*?pointer-events:\s*none/)
+  assert.match(css, /animation:\s*onda-sonora 1\.4s ease-in-out 3 both/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.ondas-sonoras > span\s*\{\s*animation:\s*none/)
+})

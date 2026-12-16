@@ -142,10 +142,17 @@ export default function Layout() {
                   <a
                     key={l.rotulo}
                     href={l.href}
-                    className={`${classeLombada} ${l.tamanho}`}
+                    className={`${classeLombada} ${l.tamanho}${l.audio ? ' lombada-audiolivros' : ''}`}
                     style={estilo}
                   >
                     {rotulo}
+                    {l.audio && (
+                      <span className="ondas-sonoras" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                    )}
                   </a>
                 )
               })}
