@@ -461,7 +461,7 @@ html {
   border-top-right-radius: 100%;
   filter: drop-shadow(1.5px 1.5px 0 #ffc727);
   transform-origin: bottom left;
-  animation: onda-sonora 1.4s ease-in-out 3 both;
+  animation: onda-sonora 1.4s ease-in-out infinite both;
 }
 .ondas-sonoras > span:nth-child(1) {
   --onda-n: 1;
@@ -478,11 +478,11 @@ html {
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1.10);
   }
   50% {
     opacity: 0.35;
-    transform: scale(0.83);
+    transform: scale(0.78);
   }
 }
 @media (max-width: 639px) {
