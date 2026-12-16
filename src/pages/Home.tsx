@@ -437,8 +437,12 @@ export default function Home() {
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
             <span className="min-w-0 flex-1">
-              <strong className="block text-lg font-extrabold leading-tight sm:text-xl">APO Audiolivros</strong>
-              <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">Sua história ganha voz. Mais acesso à literatura.</span>
+              <strong className="block text-lg font-extrabold leading-tight sm:text-xl">
+                APO Audiolivros
+              </strong>
+              <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">
+                Sua história ganha voz. Mais acesso à literatura.
+              </span>
             </span>
             <Seta />
           </a>
@@ -502,18 +506,24 @@ export default function Home() {
               </span>
               <Fita>APO Audiolivros</Fita>
             </div>
-            <h2 id="audiolivros-titulo" className="font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] sm:text-5xl">
-              Histórias que ganham <Destaque cor={CORES.amarelo} giro={-2}>voz.</Destaque>
+            <h2
+              id="audiolivros-titulo"
+              className="font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] sm:text-5xl"
+            >
+              Histórias que ganham{' '}
+              <Destaque cor={CORES.amarelo} giro={-2}>
+                voz.
+              </Destaque>
             </h2>
             <p className="max-w-[62ch] text-lg font-semibold leading-relaxed text-[#141414]">
               A literatura pode ser lida, ouvida e sentida. Os audiolivros ampliam o acesso à
-              leitura para pessoas cegas ou com baixa visão, além de oferecerem novas formas
-              de experimentar uma obra.
+              leitura para pessoas cegas ou com baixa visão, além de oferecerem novas formas de
+              experimentar uma obra.
             </p>
             <p className="max-w-[62ch] text-base leading-relaxed text-[#141414] sm:text-lg">
-              Produzimos audiolivros sob consulta, com tecnologia de inteligência artificial,
-              vozes autorizadas, direção artística e revisão humana. O autor acompanha e avalia
-              a versão narrada na Minha área.
+              Produzimos audiolivros sob consulta, com tecnologia de inteligência artificial, vozes
+              autorizadas, direção artística e revisão humana. O autor acompanha e avalia a versão
+              narrada na Minha área.
             </p>
             <FalarComEditor>
               <button type="button" className={classeBotaoLivro()}>

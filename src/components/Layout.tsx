@@ -119,7 +119,12 @@ export default function Layout() {
                 const estilo = { background: l.fundo, animationDelay: `${i * 0.18}s` }
                 const rotulo = (
                   <span className={`${classeRotulo}${l.audio ? ' !bg-[#FFC727]' : ''}`}>
-                    {l.audio && <Headphones aria-hidden="true" className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 sm:rotate-180" />}
+                    {l.audio && (
+                      <Headphones
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 sm:rotate-180"
+                      />
+                    )}
                     {l.rotulo}
                   </span>
                 )
@@ -179,7 +184,10 @@ export default function Layout() {
               Editora
             </span>
           </div>
-          <a href="/#audiolivros" className="inline-flex min-h-[44px] w-fit items-center gap-2 font-bold text-[#FFC727] underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FFC727]">
+          <a
+            href="/#audiolivros"
+            className="inline-flex min-h-[44px] w-fit items-center gap-2 font-bold text-[#FFC727] underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FFC727]"
+          >
             <Headphones aria-hidden="true" className="h-5 w-5" /> APO Audiolivros
           </a>
           <p className="max-w-xl text-base leading-relaxed text-[#FFF6E5]">
