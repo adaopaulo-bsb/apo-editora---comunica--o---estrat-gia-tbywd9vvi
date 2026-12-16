@@ -26,7 +26,7 @@ test('Chamada na abertura e uma única seção de destino, antes dos demais cont
 
 test('Inclusão, autorização de voz e revisão humana descritas, consulta existente preservada', () => {
   assert.match(home, /pessoas cegas ou com baixa visão/)
-  assert.match(home, /vozes autorizadas, direção artística e revisão humana/)
+  assert.match(home, /vozes\s+autorizadas,\s+direção artística e\s+revisão humana/)
   assert.match(home, /<FalarComEditor>[\s\S]*Consultar produção de audiolivro/)
   assert.match(home, /A produção depende da autorização da\s+obra e da voz/)
 })
@@ -37,6 +37,8 @@ test('ondas sonoras são decorativas, limitadas à lombada Audiolivros e respeit
   assert.match(layout, /l\.audio && \(\s*<span className="ondas-sonoras" aria-hidden="true">/)
   assert.match(layout, /<span className="ondas-sonoras" aria-hidden="true">\s*<span\s*\/>\s*<span\s*\/>\s*<span\s*\/>/)
   assert.match(css, /\.ondas-sonoras\s*\{[\s\S]*?pointer-events:\s*none/)
-  assert.match(css, /animation:\s*onda-sonora 1\.4s ease-in-out 3 both/)
+  assert.match(css, /animation:\s*onda-sonora 1\.4s ease-in-out infinite both/)
+  assert.match(css, /\.ondas-sonoras > span:nth-child\(2\)\s*\{[^}]*animation-delay:\s*0\.16s/)
+  assert.match(css, /\.ondas-sonoras > span:nth-child\(3\)\s*\{[^}]*animation-delay:\s*0\.32s/)
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.ondas-sonoras > span\s*\{\s*animation:\s*none/)
 })
