@@ -1,6 +1,7 @@
 # APO Audiolivros — integração editorial (revisão 3 — candidata à produção)
 
 ## Escopo e segurança
+
 - Área pública: serviço sob consulta, sem preço ou prazo inventados.
 - Editor > obra > APO Audiolivros: prepara um roteiro simulado, com original
   preservado (o texto digitado), direção por bloco, contexto vizinho e reserva
@@ -12,7 +13,7 @@
 - Autor > Minha área > obra: escuta protegida, download, aprovação ou pedido de
   ajustes por versão. Cada resposta é única. Nova versão = novo registro.
 - Roteiros internos nunca são listados para autores. A voz e a chave ficam
-  no laboratório local, não em variáveis VITE_, no código, no JSON exportado
+  no laboratório local, não em variáveis VITE\_, no código, no JSON exportado
   ou no GitHub. Não copiar arquivos privados para o repositório.
 - O orçamento acumulado de 7.000 créditos continua sendo controlado pela
   SQLite do lab. A reserva no portal é por lote, a 1 por caractere de texto
@@ -28,6 +29,7 @@
 - `.env`, `.skip.config.json`, `package.json`, demais hooks e automações da APO Editora original permanecem intactos. Não copiar configurações da Homologação. Credenciais ficam exclusivamente no gerenciador de segredos / laboratório.
 
 ## Fluxo GitHub → Skip (não publicar até aprovação)
+
 1. Revisar a nova PR em branch isolada, mantendo a main e a versão publicada.
    A PR 57 anterior fica como referência, não mesclar ambas.
 2. **O Preview do projeto original compartilha o banco de produção.** A homologação funcional de 15/12/2026 ocorreu no projeto e repositório independentes APO Editora — Homologação, nunca no Preview original. Não criar dados fictícios nem aplicar migrações de teste no original.
@@ -51,6 +53,7 @@
    Em erros incertos, confira o histórico antes de selecionar o arquivo de novo.
 
 ## Windows — ponte para o laboratório existente
+
 1. Salvar os três arquivos da pasta tools/ juntos em uma nova pasta local,
    por exemplo C:\APO-Audiolivros-Lab\ponte. Não mover nem apagar o laboratório.
 2. Iniciar o Laboratório 1.2.1 pelo INICIAR.bat habitual; manter a janela
@@ -79,6 +82,7 @@
    literais no original exigem revisão manual antes de incluir tags.
 
 ## Testes
+
 - node --test tests/apo_audio.test.cjs (modelo de migração, hooks simulados,
   controles e cálculo de reserva).
 - python -m unittest discover -s tests -p test_ponte.py
@@ -103,6 +107,7 @@
   os hooks e migrações relevantes.
 
 ## Evidências e critérios antes de publicar
+
 - Homologação: commit `7b05815eabb576a6dd6863b9ce96a1b41fd3be06`; [CI final isolada](https://github.com/adaopaulo-bsb/apo-editora---homologa--o-bkar1a6ly/actions/runs/49673041729) (build e PocketBase real aprovados). Roteiro de três blocos simulado com 0 créditos; MP3 técnico fictício entregue, reproduzido integralmente e aprovado pelo autor fictício; aprovação persistiu após atualização da página.
 - Erro `Invalid module` resolvido colocando o planejador puro dentro da callback registrada pelo hook. Não instalar `hooks/lib/apo_audio.js` nem `hooks/package.json` no Skip. A migração duplicada histórica 0034a era particular da cópia, não faz parte da candidata.
 - A cópia desabilitava propositalmente e-mail e automações de IA editorial. Esses bloqueios NÃO são transferidos; a produção mantém os serviços existentes. O novo aviso de áudio é interno por padrão, com e-mail opt-in somente se autorizado.

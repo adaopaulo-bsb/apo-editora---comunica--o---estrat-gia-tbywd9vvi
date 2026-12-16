@@ -25,7 +25,7 @@ migrate(
       type: 'base',
       listRule: staff,
       viewRule: staff,
-      createRule: staff + " && @request.auth.verified = true",
+      createRule: staff + ' && @request.auth.verified = true',
       updateRule: null,
       deleteRule: null,
       fields: [
@@ -40,8 +40,7 @@ migrate(
         { name: 'fingerprint', type: 'text', required: true, max: 64 },
         ...dates(),
       ],
-      indexes: [
-      ],
+      indexes: [],
     })
     app.save(plans)
     const editions = new Collection({
@@ -49,7 +48,7 @@ migrate(
       type: 'base',
       listRule: read,
       viewRule: read,
-      createRule: staff + " && @request.auth.verified = true",
+      createRule: staff + ' && @request.auth.verified = true',
       updateRule: null,
       deleteRule: null,
       fields: [
@@ -79,8 +78,7 @@ migrate(
         { name: 'respondida_em', type: 'date' },
         ...dates(),
       ],
-      indexes: [
-      ],
+      indexes: [],
     })
     app.save(editions)
   },
