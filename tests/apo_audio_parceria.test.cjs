@@ -1,0 +1,47 @@
+const { readFileSync } = require('node:fs')
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const home = readFileSync('src/pages/Home.tsx', 'utf8')
+const app = readFileSync('src/App.tsx', 'utf8')
+const page = readFileSync('src/pages/AudiolivrosComoFunciona.tsx', 'utf8')
+
+test('ação informativa precede consulta e ambas têm a mesma largura', () => {
+  const secao = home.slice(home.indexOf('id="audiolivros"'), home.indexOf('<EstanteGeneros'))
+  assert.ok(secao.indexOf('href="/audiolivros/como-funciona"') >= 0)
+  assert.ok(secao.indexOf('href="/audiolivros/como-funciona"') < secao.indexOf('Consultar produção de audiolivro'))
+  assert.match(secao, /grid w-full max-w-\[450px\] gap-4/)
+  assert.match(secao, /href="\/audiolivros\/como-funciona"[\s\S]*!bg-\[#FFF6E5\] w-full/)
+  assert.match(secao, /<FalarComEditor>\s*<button[\s\S]*w-full[\s\S]*Consultar produção de audiolivro/)
+  assert.match(app, /path="\/audiolivros\/como-funciona" element=\{<AudiolivrosComoFunciona \/>\}/)
+})
+
+test('Aline integra a equipe como parceria técnica, preservada a distinção de papéis', () => {
+  const equipe = home.slice(home.indexOf('id="equipe"'), home.indexOf('id="obras"'))
+  assert.match(equipe, /nome="Adão Paulo Oliveira"\s*papel="Editor"/)
+  assert.match(equipe, /nome="Tati Rocha"\s*papel="Editora-associada"/)
+  assert.match(equipe, /retrato="\/equipe\/aline-correa.webp"\s*nome="Aline Corrêa"\s*papel="Parceria Técnica"/)
+  assert.match(equipe, /Imagem Acústica/)
+  assert.match(equipe, /alt="Logomarca Imagem Acústica Audiodescrição"/)
+  for (const asset of ['aline-correa.webp', 'imagem-acustica.webp']) {
+    const buf = readFileSync('public/equipe/' + asset)
+    assert.equal(buf.subarray(0, 4).toString(), 'RIFF')
+    assert.equal(buf.subarray(8, 12).toString(), 'WEBP')
+    assert.ok(buf.length < 100000)
+  }
+})
+
+test('página possui sete etapas, parceria, acessibilidade, ética e links reais', () => {
+  const etapas = page.slice(page.indexOf('const etapas = ['), page.indexOf('] as const'))
+  assert.equal((etapas.match(/^  \['/gm) || []).length, 7)
+  assert.match(page, /<ol[\s\S]*etapas\.map/)
+  assert.match(page, /<h1 id="audio-processo-titulo"/)
+  assert.match(page, /supervisão técnica e artística de Aline Corrêa/)
+  assert.match(page, /pessoas cegas ou com baixa visão/)
+  assert.match(page, /vozes autorizadas, respeitamos os direitos autorais/)
+  assert.match(page, /href="\/#audiolivros"/)
+  assert.match(page, /href="\/#equipe"/)
+  assert.match(page, /alt="Aline Corrêa"/)
+  assert.match(page, /focus-visible:outline/)
+  assert.match(page, /<FalarComEditor>/)
+  assert.doesNotMatch(page, /<audio\b|elevenlabs|fetch\(|pb\./i)
+})
