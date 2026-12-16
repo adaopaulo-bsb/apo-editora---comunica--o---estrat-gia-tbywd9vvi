@@ -1,5 +1,7 @@
 /* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
+import { useLayoutEffect, useRef } from 'react'
+import { posicionarPagina } from './lib/navegacao'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -17,8 +19,25 @@ import Layout from './components/Layout'
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
 
+/* O navegador pode tentar resolver #seção antes da montagem do React. */
+function NavegacaoPagina() {
+  const { pathname, hash, key } = useLocation()
+  const tipo = useNavigationType()
+  const anterior = useRef<string | null>(null)
+
+  useLayoutEffect(() => {
+    const mudouPagina = anterior.current !== pathname
+    anterior.current = pathname
+    const quadro = requestAnimationFrame(() => posicionarPagina(hash, mudouPagina, tipo))
+    return () => cancelAnimationFrame(quadro)
+  }, [pathname, hash, key, tipo])
+
+  return null
+}
+
 const App = () => (
   <BrowserRouter>
+    <NavegacaoPagina />
     <TooltipProvider>
       <Toaster />
       <Sonner />
