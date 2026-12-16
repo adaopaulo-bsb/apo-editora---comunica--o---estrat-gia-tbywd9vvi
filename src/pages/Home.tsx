@@ -472,8 +472,12 @@ export default function Home() {
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
             <span className="min-w-0 flex-1">
-              <strong className="block text-lg font-extrabold leading-tight sm:text-xl">APO Audiolivros</strong>
-              <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">Sua história ganha voz. Mais acesso à literatura.</span>
+              <strong className="block text-lg font-extrabold leading-tight sm:text-xl">
+                APO Audiolivros
+              </strong>
+              <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">
+                Sua história ganha voz. Mais acesso à literatura.
+              </span>
             </span>
             <Seta />
           </a>
@@ -537,25 +541,42 @@ export default function Home() {
               </span>
               <Fita>APO Audiolivros</Fita>
             </div>
-            <h2 id="audiolivros-titulo" className="font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] sm:text-5xl">
-              Histórias que ganham <Destaque cor={CORES.amarelo} giro={-2}>voz.</Destaque>
+            <h2
+              id="audiolivros-titulo"
+              className="font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] sm:text-5xl"
+            >
+              Histórias que ganham{' '}
+              <Destaque cor={CORES.amarelo} giro={-2}>
+                voz.
+              </Destaque>
             </h2>
             <p className="max-w-[62ch] text-lg font-semibold leading-relaxed text-[#141414]">
               A literatura pode ser lida, ouvida e sentida. Os audiolivros ampliam o acesso à
-              leitura para pessoas cegas ou com baixa visão, além de oferecerem novas formas
-              de experimentar uma obra.
+              leitura para pessoas cegas ou com baixa visão, além de oferecerem novas formas de
+              experimentar uma obra.
             </p>
             <p className="max-w-[62ch] text-base leading-relaxed text-[#141414] sm:text-lg">
-              Produzimos audiolivros sob consulta, com tecnologia de inteligência artificial,
-              vozes autorizadas, direção artística e revisão humana. O autor acompanha e avalia
-              a versão narrada na Minha área.
+              Produzimos audiolivros sob consulta, com tecnologia de inteligência artificial, vozes
+              autorizadas, direção artística e revisão humana. O autor acompanha e avalia a versão
+              narrada na Minha área.
             </p>
             <div className="grid w-full max-w-[450px] gap-4">
-              <a href="/audiolivros/como-funciona" className={`${classeBotaoLivro()} !bg-[#FFF6E5] w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}>
-                <MioloBotaoLivro><span className="flex items-center gap-2"><BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" />Como funciona</span></MioloBotaoLivro>
+              <a
+                href="/audiolivros/como-funciona"
+                className={`${classeBotaoLivro()} !bg-[#FFF6E5] w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}
+              >
+                <MioloBotaoLivro>
+                  <span className="flex items-center gap-2">
+                    <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" />
+                    Como funciona
+                  </span>
+                </MioloBotaoLivro>
               </a>
               <FalarComEditor>
-                <button type="button" className={`${classeBotaoLivro()} w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}>
+                <button
+                  type="button"
+                  className={`${classeBotaoLivro()} w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}
+                >
                   <MioloBotaoLivro>Consultar produção de audiolivro</MioloBotaoLivro>
                 </button>
               </FalarComEditor>
@@ -655,8 +676,8 @@ export default function Home() {
             </h2>
             <p className="max-w-2xl text-[17px] leading-relaxed text-[#FFF6E5] sm:text-lg">
               Experiência em editoração, texto jurídico, jornalismo e literatura, com uma rede de
-              revisores, diagramadores e ilustradores parceiros. Para audiolivros, contamos
-              com a experiência em acessibilidade e direção artística da Imagem Acústica.
+              revisores, diagramadores e ilustradores parceiros. Para audiolivros, contamos com a
+              experiência em acessibilidade e direção artística da Imagem Acústica.
             </p>
           </div>
           <div className="mt-10 grid items-start gap-10 md:grid-cols-2">
@@ -752,16 +773,26 @@ export default function Home() {
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {['Audiodescrição', 'Acessibilidade', 'Direção vocal'].map((c) => (
-                      <Marcador key={c} cor="#BDE9F7">{c}</Marcador>
+                      <Marcador key={c} cor="#BDE9F7">
+                        {c}
+                      </Marcador>
                     ))}
                   </div>
                 </div>
                 <div className="flex flex-col items-start gap-3 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-white p-4 sm:flex-row sm:items-center">
-                  <img src="/equipe/imagem-acustica.webp" alt="Logomarca Imagem Acústica Audiodescrição" className="h-[100px] w-[108px] shrink-0 rounded-md bg-[#141414] object-contain p-2" loading="lazy" />
+                  <img
+                    src="/equipe/imagem-acustica.webp"
+                    alt="Logomarca Imagem Acústica Audiodescrição"
+                    className="h-[100px] w-[108px] shrink-0 rounded-md bg-[#141414] object-contain p-2"
+                    loading="lazy"
+                  />
                   <div>
                     <p className="font-pop text-lg font-extrabold leading-tight">Imagem Acústica</p>
                     <p className="mt-1 text-sm font-semibold">Belém – PA</p>
-                    <p className="mt-2 text-sm leading-relaxed">Audiodescrição, consultoria e formação em comunicação acessível para cultura, audiovisual e eventos.</p>
+                    <p className="mt-2 text-sm leading-relaxed">
+                      Audiodescrição, consultoria e formação em comunicação acessível para cultura,
+                      audiovisual e eventos.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -873,4 +904,3 @@ export default function Home() {
     </div>
   )
 }
-
