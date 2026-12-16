@@ -32,11 +32,11 @@ test('Aline integra a equipe como parceria técnica, preservada a distinção de
 
 test('página possui sete etapas, parceria, acessibilidade, ética e links reais', () => {
   const etapas = page.slice(page.indexOf('const etapas = ['), page.indexOf('] as const'))
-  assert.equal((etapas.match(/^  \['/gm) || []).length, 7)
+  assert.equal((etapas.match(/^  \[\s*'/gm) || []).length, 7)
   assert.match(page, /<ol[\s\S]*etapas\.map/)
-  assert.match(page, /<h1 id="audio-processo-titulo"/)
-  assert.match(page, /supervisão técnica e artística de Aline Corrêa/)
-  assert.match(page, /pessoas cegas ou com baixa visão/)
+  assert.match(page, /<h1\s+id="audio-processo-titulo"/)
+  assert.match(page, /supervisão\s+técnica\s+e\s+artística\s+de\s+Aline\s+Corrêa/)
+  assert.match(page, /pessoas\s+cegas ou com baixa visão/)
   assert.match(page, /vozes autorizadas, respeitamos os direitos autorais/)
   assert.match(page, /href="\/#audiolivros"/)
   assert.match(page, /href="\/#equipe"/)

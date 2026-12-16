@@ -434,3 +434,71 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* Ondas de som decorativas: somente na lombada Audiolivros. */
+.lombada-audiolivros {
+  position: relative;
+  z-index: 2;
+}
+.ondas-sonoras {
+  --onda-unidade: 8px;
+  position: absolute;
+  top: -17px;
+  right: -20px;
+  width: 31px;
+  height: 31px;
+  pointer-events: none;
+}
+.ondas-sonoras > span {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  display: block;
+  width: calc(var(--onda-unidade) * var(--onda-n));
+  height: calc(var(--onda-unidade) * var(--onda-n));
+  border-top: 2.5px solid #141414;
+  border-right: 2.5px solid #141414;
+  border-top-right-radius: 100%;
+  filter: drop-shadow(1.5px 1.5px 0 #FFC727);
+  transform-origin: bottom left;
+  animation: onda-sonora 1.4s ease-in-out 3 both;
+}
+.ondas-sonoras > span:nth-child(1) {
+  --onda-n: 1;
+}
+.ondas-sonoras > span:nth-child(2) {
+  --onda-n: 2;
+  animation-delay: 0.16s;
+}
+.ondas-sonoras > span:nth-child(3) {
+  --onda-n: 3;
+  animation-delay: 0.32s;
+}
+@keyframes onda-sonora {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.83);
+  }
+}
+@media (max-width: 639px) {
+  .ondas-sonoras {
+    --onda-unidade: 6px;
+    top: -9px;
+    right: 3px;
+    width: 23px;
+    height: 23px;
+  }
+  .ondas-sonoras > span {
+    border-top-width: 2px;
+    border-right-width: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ondas-sonoras > span {
+    animation: none;
+  }
+}
