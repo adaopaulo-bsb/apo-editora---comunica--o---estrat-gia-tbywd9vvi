@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
+import ApoAudio from '@/components/ApoAudio'
 import { CORES, Destaque, Fita, Seta } from '@/components/pop'
 import {
   STATUS_ENTREGA,
@@ -347,6 +348,10 @@ export default function ObraAutor() {
           </button>
         </FalarComEditor>
       </section>
+
+      <div className="mt-8">
+        <ApoAudio obraId={id} />
+      </div>
     </section>
   )
 }

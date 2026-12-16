@@ -8,6 +8,7 @@ import BotoesArquivo from '@/components/BotoesArquivo'
 import BotoesRaioX from '@/components/BotoesRaioX'
 import LeituraNota from '@/components/LeituraNota'
 import PedidosObra from '@/components/PedidosObra'
+import ApoAudio from '@/components/ApoAudio'
 import { SemAcesso } from '@/pages/Editor'
 import {
   ETAPAS,
@@ -599,6 +600,9 @@ export default function EditorObra() {
               </div>
             </div>
           </section>
+          <div className="mt-8">
+            <ApoAudio obraId={id} />
+          </div>
         </div>
       </div>
     </section>
