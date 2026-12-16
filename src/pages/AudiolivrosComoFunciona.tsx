@@ -172,7 +172,7 @@ export default function AudiolivrosComoFunciona() {
                 técnica da APO Audiolivros.
               </p>
               <a
-                href="/#equipe"
+                href="/#equipe-aline"
                 className={`mt-3 inline-flex min-h-[44px] items-center gap-2 font-bold underline underline-offset-4 ${foco}`}
               >
                 <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" /> Conheça Aline na seção
