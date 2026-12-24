@@ -74,6 +74,8 @@ export default function RaioX() {
   const [passo, setPasso] = useState<Passo>(
     pb.authStore.isValid && pb.authStore.record?.verified ? 2 : 1,
   )
+  const etapaAtualRef = useRef<HTMLLIElement | null>(null)
+  const etapaAnteriorRef = useRef<Passo>(passo)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
@@ -106,6 +108,13 @@ export default function RaioX() {
   const [demorou, setDemorou] = useState(false)
   const espera = useRef<number | undefined>(undefined)
   const limiteAtingido = usados >= limite
+
+  // Quando um formulário é substituído, o foco acompanha a etapa corrente.
+  useEffect(() => {
+    if (etapaAnteriorRef.current === passo) return
+    etapaAnteriorRef.current = passo
+    etapaAtualRef.current?.focus()
+  }, [passo])
 
   useEffect(() => {
     if (passo !== 2 && passo !== 3) return
@@ -300,7 +309,9 @@ export default function RaioX() {
             <li
               key={r}
               aria-current={passo === i + 1 ? 'step' : undefined}
-              className={`flex-1 rounded-[4px] px-1.5 py-2 text-center leading-tight ${passo === i + 1 ? 'border-[3px] border-[#141414] bg-[#FFC727] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]' : passo > i + 1 ? 'border-[3px] border-[#141414] bg-[#1FA463] font-bold text-[#141414]' : 'border-[3px] border-dashed border-[#141414]/40 font-semibold text-muted-foreground'}`}
+              ref={passo === i + 1 ? etapaAtualRef : undefined}
+              tabIndex={passo === i + 1 ? -1 : undefined}
+              className={`flex-1 rounded-[4px] px-1.5 py-2 text-center leading-tight focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] ${passo === i + 1 ? 'border-[3px] border-[#141414] bg-[#FFC727] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]' : passo > i + 1 ? 'border-[3px] border-[#141414] bg-[#1FA463] font-bold text-[#141414]' : 'border-[3px] border-dashed border-[#141414]/40 font-semibold text-muted-foreground'}`}
             >
               {i + 1}. {r}
             </li>
