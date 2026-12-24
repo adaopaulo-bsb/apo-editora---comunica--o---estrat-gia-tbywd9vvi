@@ -1,5 +1,4 @@
 import { ArrowLeft, BookOpen, Headphones, Accessibility, ShieldCheck } from 'lucide-react'
-import FalarComEditor from '@/components/FalarComEditor'
 import { CORES, Destaque, Fita, MioloBotaoLivro, classeBotaoLivro } from '@/components/pop'
 
 const etapas = [
@@ -209,14 +208,12 @@ export default function AudiolivrosComoFunciona() {
           Sua obra pode ganhar voz.
         </h2>
         <p className="mt-3 text-lg leading-relaxed">
-          Fale com um editor para definir escopo, orçamento e prazo conforme o projeto.
+          Prepare o escopo para que a APO Editora avalie o orçamento e o prazo conforme o projeto.
         </p>
         <div className="mt-6 grid min-w-0 max-w-[450px] grid-cols-1">
-          <FalarComEditor>
-            <button type="button" className={`${classeBotaoLivro()} w-full ${foco}`}>
-              <MioloBotaoLivro>Consultar produção de audiolivro</MioloBotaoLivro>
-            </button>
-          </FalarComEditor>
+          <a href="/audiolivros/orcamento" className={`${classeBotaoLivro()} w-full ${foco}`}>
+            <MioloBotaoLivro>Orçamento de audiolivro</MioloBotaoLivro>
+          </a>
         </div>
       </section>
     </div>
