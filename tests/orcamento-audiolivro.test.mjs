@@ -15,6 +15,7 @@ test('declara escopo não comercial e não enviado ao faltar dados opcionais', (
 
 test('preserva extensão declarada sem converter páginas em laudas', () => {
   const f = new FormData()
+  f.set('titulo', 'Obra fictícia')
   f.set('quantidade', '180')
   f.set('unidade', 'páginas impressas (aproximação)')
   assert.match(montarEscopoAudiolivro(f), /Extensão: 180 páginas impressas \(aproximação\)/)
@@ -22,6 +23,7 @@ test('preserva extensão declarada sem converter páginas em laudas', () => {
 
 test('lista formatos selecionados, direitos e requisitos de voz', () => {
   const f = new FormData()
+  f.set('titulo', 'Obra fictícia')
   f.set('direitos', 'Autorização ainda não obtida')
   f.set('voz', 'Mais de uma voz ou personagens')
   f.append('formato', 'MP3 por capítulo, com índice')
@@ -35,7 +37,17 @@ test('lista formatos selecionados, direitos e requisitos de voz', () => {
 test('quantidade inválida não cria estimativa', () => {
   for (const v of ['-1', '0', '1.5', 'texto']) {
     const f = new FormData()
+    f.set('titulo', 'Obra fictícia')
     f.set('quantidade', v)
     assert.match(montarEscopoAudiolivro(f), /Extensão: A medir pelo texto integral/)
+  }
+})
+
+
+test('rejeita título vazio ou composto apenas de espaços', () => {
+  for (const valor of ['', '   ', '\t', '\u00a0']) {
+    const f = new FormData()
+    f.set('titulo', valor)
+    assert.throws(() => montarEscopoAudiolivro(f), /Informe o título da obra/)
   }
 })

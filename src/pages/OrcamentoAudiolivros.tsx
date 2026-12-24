@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Headphones } from 'lucide-react'
 import FalarComEditor from '@/components/FalarComEditor'
 import { CORES, Destaque, Fita, MioloBotaoLivro, classeBotaoLivro } from '@/components/pop'
-import { LAUDA_CARACTERES, montarEscopoAudiolivro } from '@/lib/orcamentoAudiolivro'
+import { LAUDA_CARACTERES, montarEscopoAudiolivro, tituloEscopo } from '@/lib/orcamentoAudiolivro'
 
 const foco = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]'
 const campo = 'mt-2 w-full min-w-0 rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-base text-[#141414] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414]'
@@ -23,6 +23,8 @@ export default function OrcamentoAudiolivros() {
   const [resultado, setResultado] = useState<{ texto: string } | null>(null)
   const [mensagem, setMensagem] = useState('')
   const resumo = useRef<HTMLHeadingElement>(null)
+  const tituloRef = useRef<HTMLInputElement>(null)
+  const [erroTitulo, setErroTitulo] = useState('')
 
   useEffect(() => {
     if (resultado) resumo.current?.focus()
@@ -30,7 +32,16 @@ export default function OrcamentoAudiolivros() {
 
   function gerar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    setResultado({ texto: montarEscopoAudiolivro(new FormData(evento.currentTarget)) })
+    const dados = new FormData(evento.currentTarget)
+    if (!tituloEscopo(dados)) {
+      setResultado(null)
+      setMensagem('')
+      setErroTitulo('Informe o título da obra, não apenas espaços.')
+      tituloRef.current?.focus()
+      return
+    }
+    setErroTitulo('')
+    setResultado({ texto: montarEscopoAudiolivro(dados) })
     setMensagem('')
   }
 
@@ -105,7 +116,18 @@ export default function OrcamentoAudiolivros() {
             <legend className="max-w-full break-words rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">1. Sua obra</legend>
             <div className="space-y-4">
               <label className={rotulo} htmlFor="audio-obra-titulo">Título da obra (obrigatório)</label>
-              <input className={campo} id="audio-obra-titulo" name="titulo" required maxLength={250} />
+              <input
+                ref={tituloRef}
+                className={campo}
+                id="audio-obra-titulo"
+                name="titulo"
+                required
+                maxLength={250}
+                aria-invalid={erroTitulo ? true : undefined}
+                aria-describedby={erroTitulo ? 'audio-titulo-erro' : undefined}
+                onChange={() => { if (erroTitulo) setErroTitulo('') }}
+              />
+              {erroTitulo && <p id="audio-titulo-erro" role="alert" className="mt-2 font-bold text-[#141414]">{erroTitulo}</p>}
               <label className={rotulo} htmlFor="audio-genero">Gênero e idioma</label>
               <input className={campo} id="audio-genero" name="genero" maxLength={120} placeholder="Ex.: crônicas, português brasileiro" />
               <div className="grid gap-4 sm:grid-cols-2">

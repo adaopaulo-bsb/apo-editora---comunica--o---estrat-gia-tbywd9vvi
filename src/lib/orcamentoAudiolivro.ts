@@ -1,6 +1,12 @@
 export const LAUDA_CARACTERES = 1800
 
+export function tituloEscopo(dados: FormData): string {
+  return String(dados.get('titulo') ?? '').trim()
+}
+
 export function montarEscopoAudiolivro(dados: FormData): string {
+  const titulo = tituloEscopo(dados)
+  if (!titulo) throw new Error('Informe o título da obra.')
   const ler = (campo: string, padrao = 'A definir') => String(dados.get(campo) ?? '').trim() || padrao
   const quantidade = Number(ler('quantidade', '0'))
   const unidade = ler('unidade', 'palavras')
@@ -12,7 +18,7 @@ export function montarEscopoAudiolivro(dados: FormData): string {
     'APO EDITORA — BRIEFING PARA ORÇAMENTO DE AUDIOLIVRO',
     'Este documento descreve o escopo. Não é uma proposta comercial nem um contrato.',
     '',
-    'Obra: ' + ler('titulo'),
+    'Obra: ' + titulo,
     'Gênero e idioma: ' + ler('genero'),
     'Extensão: ' + tamanho,
     'Texto: ' + ler('texto'),
