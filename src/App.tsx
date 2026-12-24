@@ -7,6 +7,7 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import Home from './pages/Home'
 import AudiolivrosComoFunciona from './pages/AudiolivrosComoFunciona'
+import OrcamentoAudiolivros from './pages/OrcamentoAudiolivros'
 import RaioX from './pages/RaioX'
 import MinhaArea from './pages/MinhaArea'
 import ObraAutor from './pages/ObraAutor'
@@ -22,6 +23,7 @@ import Layout from './components/Layout'
 const titulosRotas: [string, string][] = [
   ['/', 'APO Editora'],
   ['/audiolivros/como-funciona', 'Como funciona a APO Audiolivros'],
+  ['/audiolivros/orcamento', 'Orçamento de audiolivro'],
   ['/raio-x', 'Raio-X gratuito'],
   ['/minha-area', 'Minha área'],
   ['/minha-area/obra/:id', 'Minha obra'],
@@ -62,6 +64,7 @@ const App = () => (
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/audiolivros/como-funciona" element={<AudiolivrosComoFunciona />} />
+          <Route path="/audiolivros/orcamento" element={<OrcamentoAudiolivros />} />
           <Route path="/raio-x" element={<RaioX />} />
           <Route path="/minha-area" element={<MinhaArea />} />
           <Route path="/minha-area/obra/:id" element={<ObraAutor />} />
