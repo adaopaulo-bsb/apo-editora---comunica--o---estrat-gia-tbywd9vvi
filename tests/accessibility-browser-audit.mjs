@@ -26,7 +26,11 @@ const work = { id:workId, titulo:'Obra fictícia de auditoria', genero:'Crônica
 const delivery = { id:'entregaficticia', obra:workId, titulo:'Entrega fictícia', arquivo:'exemplo.pdf',
   collectionId:'entregas_teste',collectionName:'entregas',status:'aguardando_autor',precisa_aprovacao:true,created:date }
 const sampleResult = { id:'resultado_teste',obra:workId,created:date,resultado:{nota:7,resumo:'Texto exclusivamente de teste.',pontos_fortes:['Ponto de teste'],ajustes:['Ajuste de teste'],antes_depois:{antes:'Antes',depois:'Depois',motivo:'Motivo de teste'}} }
-const dataset = { obras:[work], entregas:[delivery], raio_x:[sampleResult], recados:[{id:'recado_teste',obra:workId,texto:'Recado fictício',created:date}], config:[{id:'config_teste',valor:'10',chave:'raio_x_gratuitos_por_conta'}], pedidos:[], arquivos:[] }
+const audioEntrega = { id:'audioficticio01', obra:workId, titulo:'Capítulo fictício 01', arquivo:'teste.mp3',
+  collectionId:'audio_teste',collectionName:'apo_audio_entregas',status:'aguardando_autor',created:date }
+const audioEntrega2 = {...audioEntrega,id:'audioficticio02',titulo:'Capítulo fictício 02'}
+const roteiroAudio = {id:'roteiroficticio01',obra:workId,titulo:'Roteiro fictício',roteiro_json:'{"blocos":[]}',reserva:500,created:date}
+const dataset = { apo_audio_entregas:[audioEntrega,audioEntrega2], apo_audio_roteiros:[roteiroAudio], obras:[work], entregas:[delivery], raio_x:[sampleResult], recados:[{id:'recado_teste',obra:workId,texto:'Recado fictício',created:date}], config:[{id:'config_teste',valor:'10',chave:'raio_x_gratuitos_por_conta'}], pedidos:[], arquivos:[] }
 
 async function mockAuthContext(role, viewport) {
   const ctx = await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'})
@@ -41,9 +45,14 @@ async function mockAuthContext(role, viewport) {
     if (url.origin === new URL(base).origin) return route.continue()
     // Responder apenas no navegador, sem enviar nenhuma requisição para fora.
     if (url.origin !== 'http://127.0.0.1:8090') return route.abort()
-    const cors = {'access-control-allow-origin':new URL(base).origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,OPTIONS'}
+    const cors = {'access-control-allow-origin':new URL(base).origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'}
     if (request.method() === 'OPTIONS') return route.fulfill({status:204,headers:cors})
+    // Token fictício exclusivamente na interceptação local; não é uma operação real nem grava dados.
+    if (url.pathname === '/api/files/token' && request.method() === 'POST')
+      return route.fulfill({status:200,headers:cors,json:{token:'token-ficticio'}})
     if (request.method() !== 'GET') return route.fulfill({status:403,headers:cors,json:{message:'Escrita desabilitada em teste.'}})
+    // Abertura com preload=none: nenhuma mídia real é fornecida.
+    if (url.pathname.startsWith('/api/files/')) return route.fulfill({status:404,headers:cors})
     const match = url.pathname.match(/^\/api\/collections\/([^/]+)\/records(?:\/([^/]+))?$/)
     if (!match) return route.fulfill({status:404,headers:cors,json:{message:'Endpoint não simulado.'}})
     let records=dataset[match[1]]??[]
@@ -57,7 +66,7 @@ async function mockAuthContext(role, viewport) {
 }
 
 try {
-  for (const viewport of [{ width: 1280, height: 900 }, { width: 320, height: 700 }]) {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 640, height: 720 }, { width: 320, height: 700 }]) {
     const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block' })
     // Não fazer requisição a banco, fontes externas ou API de produção.
     await ctx.route('**/*', route => {
@@ -71,9 +80,23 @@ try {
       const violations = result.violations.map(({id,impact,help,nodes}) => ({ id, impact, help, nodes: nodes.map(n => ({target:n.target, summary:n.failureSummary})) }))
       const incomplete = result.incomplete.map(x => ({ id: x.id, nodes: x.nodes.map(n => ({target:n.target, summary:n.failureSummary})) }))
       const layout = await page.evaluate(() => ({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}))
-      const entry = { route, width: viewport.width, state, violations, incomplete, layout }
+      // WCAG 1.4.12: aplicar os quatro valores sem alterar o projeto, aferir reflow e
+      // registrar a árvore semântica. O teste não substitui a leitura assistiva humana.
+      const spacing = await page.addStyleTag({content:`
+        * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }
+        p { margin-bottom: 2em !important; }
+      `})
+      const layoutComEspacamento = await page.evaluate(() => ({
+        viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth
+      }))
+      await spacing.evaluate(el=>el.remove())
+      const landmarks = await page.locator('main').ariaSnapshot()
+      const entry = { route, width: viewport.width, state, violations, incomplete, layout, layoutComEspacamento,
+        arvoreSemantica:landmarks }
+      if (layoutComEspacamento.document > layoutComEspacamento.viewport + 1)
+        errors.push({route,width:viewport.width,state,error:'Rolagem horizontal com espaçamento de texto',layoutComEspacamento})
       report.push(entry)
-      console.log(JSON.stringify({route,width:viewport.width,state,violations:violations,incomplete:entry.incomplete,layout:entry.layout}))
+      console.log(JSON.stringify({route,width:viewport.width,state,violations:violations,incomplete:entry.incomplete,layout:entry.layout,layoutComEspacamento:entry.layoutComEspacamento}))
     }
     for (const route of routes) {
       try {
@@ -134,15 +157,39 @@ try {
             else await page.getByText(work.titulo,{exact:true}).first().waitFor({state:'visible',timeout:12000})
             await audit(route,state)
             if (state==='obra autor') {
-              await page.getByRole('button',{name:'Pedir ajustes'}).first().click()
+              await page.getByRole('button',{name:'Pedir ajustes',exact:true}).first().click()
               const comentario = page.getByRole('textbox',{name:'O que você quer mudar?'})
               await comentario.waitFor()
               assert.ok(await comentario.evaluate(el=>el===document.activeElement),'Foco no campo de ajustes')
               await audit(route,'formulário de ajustes')
               await page.getByRole('button',{name:'Voltar',exact:true}).click()
-              const pedir = page.getByRole('button',{name:'Pedir ajustes'}).first()
+              const pedir = page.getByRole('button',{name:'Pedir ajustes',exact:true}).first()
               await pedir.waitFor()
               assert.ok(await pedir.evaluate(el=>el===document.activeElement),'Voltar restaura foco no pedido de ajustes')
+              const areaAudio = page.getByRole('region',{name:'APO Audiolivros'})
+              const abrir = areaAudio.getByRole('button',{name:'Ouvir áudio: Capítulo fictício 01'})
+              await abrir.waitFor()
+              assert.equal(await areaAudio.getByRole('button',{name:'Ouvir áudio: Capítulo fictício 02'}).count(),1)
+              assert.equal(await areaAudio.getByRole('button',{name:'Baixar MP3: Capítulo fictício 01'}).count(),1)
+              await abrir.focus()
+              await page.keyboard.press('Enter')
+              const player = areaAudio.locator('audio[aria-label="Player de áudio: Capítulo fictício 01"]')
+              await player.waitFor()
+              await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Player de áudio: Capítulo fictício 01')
+              assert.ok(await player.evaluate(el=>el.paused && !el.autoplay),'Abrir não inicia áudio automaticamente')
+              await areaAudio.getByRole('status').filter({hasText:'Áudio disponível'}).waitFor()
+              await audit(route,'player aberto sem reprodução')
+              const ajustes = areaAudio.getByRole('button',{name:'Pedir ajustes: Capítulo fictício 01'})
+              await ajustes.focus()
+              await page.keyboard.press('Enter')
+              const texto = areaAudio.locator('article').filter({has:page.getByRole('heading',{name:'Capítulo fictício 01'})}).getByRole('textbox',{name:'Comentário ou ajustes'})
+              await texto.waitFor()
+              assert.equal(await texto.getAttribute('aria-invalid'),'true')
+              assert.ok(await texto.evaluate(el=>el===document.activeElement),'Foco no comentário ausente')
+              assert.ok(await texto.evaluate(el=>document.getElementById(el.getAttribute('aria-describedby'))?.textContent==='Descreva os ajustes.'),'Erro vinculado ao campo')
+              await audit(route,'comentário obrigatório - sem envio')
+              await texto.fill('Ajuste fictício, não enviado.')
+              assert.equal(await texto.getAttribute('aria-invalid'),null)
             }
             if (state==='etapa 2') {
               await page.getByRole('textbox',{name:/Título da obra/}).fill('Obra fictícia')

@@ -39,3 +39,10 @@ Matriz mínima: Windows + NVDA com Firefox e Chrome; macOS/iOS + VoiceOver/Safar
 
 ## Entrega
 Ao concluir a homologação, apresentar matriz critério × rota × evidência (passou/falhou/não aplicável/não testado), correções pendentes e avaliação por usuários. Fazer revisão humana e só então discutir integração e autorização de publicação.
+
+## Continuação: áudio protegido e leitura ampliada
+- O player de cada versão editorial tem nome próprio; ouvir/baixar, renovar acesso e aprovar/pedir ajustes identificam a versão. O acesso temporário e as regras de autorização existentes foram mantidos.
+- Ao abrir o áudio pelo botão, o foco segue para o player quando o usuário ainda está nesse fluxo, sem reprodução automática. Mensagens de preparo/resultado e erros são anunciados; o comentário obrigatório recebe foco e descrição do erro.
+- O teste Chromium inclui dois áudios e um roteiro fictícios; simula o token apenas em memória do navegador, sem solicitar áudio, alterar banco, enviar avaliações ou usar créditos. A auditoria agora inclui viewport intermediário de 640 CSS px, além de 1280 e 320.
+- A cada estado captura-se a árvore semântica do conteúdo principal e mede-se a rolagem horizontal após aplicar o espaçamento de texto de WCAG 1.4.12. Isso não comprova a legibilidade de todos os elementos nem substitui o teste em zoom real e leitores de tela.
+- O fluxo de download e os controles nativos do player com áudio real ainda requerem testes manuais em ambiente autorizado, com arquivos não publicados e dispositivo assistivo.

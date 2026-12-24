@@ -28,9 +28,9 @@ const labels = {
 }
 const box =
   'space-y-4 rounded-[4px_28px_4px_28px] border-[3px] border-[#141414] bg-white p-5 shadow-[5px_5px_0_#1E9BD7]'
-const field = 'w-full rounded-[4px_14px_4px_14px] border-2 border-[#141414] px-3 py-2'
+const field = 'w-full min-w-0 rounded-[4px_14px_4px_14px] border-2 border-[#141414] px-3 py-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414]'
 const btn =
-  'inline-flex min-h-[44px] items-center justify-center rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFC727] px-4 py-2 font-extrabold disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFC727] px-4 py-2 font-extrabold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414] disabled:opacity-50 aria-disabled:opacity-50'
 function downloadPlan(p: Plano) {
   const payload = { ...JSON.parse(p.roteiro_json), plan_id: p.id }
   const url = URL.createObjectURL(
@@ -47,6 +47,16 @@ function AudioSeguro({ item }: { item: EntregaAudio }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const mounted = useRef(true)
+  const audio = useRef<HTMLAudioElement>(null)
+  const abrirButton = useRef<HTMLButtonElement>(null)
+  const focusAudio = useRef(false)
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (url && focusAudio.current) {
+      audio.current?.focus()
+      focusAudio.current = false
+    }
+  }, [url])
   useEffect(() => {
     mounted.current = true
     return () => {
@@ -56,11 +66,22 @@ function AudioSeguro({ item }: { item: EntregaAudio }) {
   async function abrir() {
     setBusy(true)
     setError('')
+    setNotice('Liberando o áudio…')
     try {
       const u = await urlArquivoSeguro(item, item.arquivo)
-      if (mounted.current) setUrl(u)
+      if (mounted.current) {
+        focusAudio.current = document.activeElement === abrirButton.current || document.activeElement === document.body
+        if (u === url) {
+          if (focusAudio.current) audio.current?.focus()
+          focusAudio.current = false
+        } else setUrl(u)
+        setNotice('Áudio disponível. Use os controles do player para reproduzir.')
+      }
     } catch {
-      if (mounted.current) setError('Não foi possível liberar o áudio. Entre novamente.')
+      if (mounted.current) {
+        setNotice('')
+        setError('Não foi possível liberar o áudio. Entre novamente.')
+      }
     } finally {
       if (mounted.current) setBusy(false)
     }
@@ -68,14 +89,19 @@ function AudioSeguro({ item }: { item: EntregaAudio }) {
   async function baixar() {
     setBusy(true)
     setError('')
+    setNotice('Preparando o download…')
     try {
       const a = document.createElement('a')
       a.href = await urlArquivoSeguro(item, item.arquivo, true)
       a.download = item.arquivo
       a.rel = 'noreferrer'
       a.click()
+      if (mounted.current) setNotice('Download solicitado ao navegador.')
     } catch {
-      if (mounted.current) setError('Não foi possível baixar o áudio.')
+      if (mounted.current) {
+        setNotice('')
+        setError('Não foi possível baixar o áudio.')
+      }
     } finally {
       if (mounted.current) setBusy(false)
     }
@@ -84,24 +110,30 @@ function AudioSeguro({ item }: { item: EntregaAudio }) {
     <div className="space-y-2">
       {url && (
         <audio
-          className="w-full"
+          ref={audio}
+          className="w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+          aria-label={'Player de áudio: ' + item.titulo}
+          tabIndex={0}
           controls
           preload="none"
           src={url}
           onError={() => {
+            if (document.activeElement === audio.current) abrirButton.current?.focus()
             setUrl('')
+            setNotice('')
             setError('Áudio indisponível ou acesso expirado. Tente abrir novamente.')
           }}
         />
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} disabled={busy} onClick={abrir}>
+        <button ref={abrirButton} type="button" className={btn} aria-disabled={busy} aria-label={(url ? 'Renovar acesso: ' : 'Ouvir áudio: ') + item.titulo} onClick={() => { if (!busy) void abrir() }}>
           {url ? 'Renovar acesso' : 'Ouvir áudio'}
         </button>
-        <button type="button" className={btn} disabled={busy} onClick={baixar}>
+        <button type="button" className={btn} aria-disabled={busy} aria-label={'Baixar MP3: ' + item.titulo} onClick={() => { if (!busy) void baixar() }}>
           Baixar MP3
         </button>
       </div>
+      <p role="status">{notice}</p>
       {error && <p role="alert">{error}</p>}
     </div>
   )
@@ -111,15 +143,20 @@ function Responder({ item, recarregar }: { item: EntregaAudio; recarregar: () =>
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
+  const campoComentario = useRef<HTMLTextAreaElement>(null)
+  const [ajustesInvalidos, setAjustesInvalidos] = useState(false)
   async function responder(decisao: 'aprovar' | 'ajustes') {
     if (lock.current) return
     if (decisao === 'ajustes' && !comment.trim()) {
       setError('Descreva os ajustes.')
+      setAjustesInvalidos(true)
+      campoComentario.current?.focus()
       return
     }
     lock.current = true
     setBusy(true)
     setError('')
+    setAjustesInvalidos(false)
     try {
       await pb.send('/backend/v1/audiolivros/' + item.id + '/responder', {
         method: 'POST',
@@ -139,18 +176,24 @@ function Responder({ item, recarregar }: { item: EntregaAudio; recarregar: () =>
         Comentário ou ajustes
         <textarea
           className={field}
+          ref={campoComentario}
+          aria-invalid={ajustesInvalidos || undefined}
+          aria-describedby={ajustesInvalidos ? 'audio-erro-' + item.id : undefined}
           rows={3}
           maxLength={4000}
           value={comment}
-          onChange={(e) => setComment(e.target.value)}
+          onChange={(e) => {
+            setComment(e.target.value)
+            if (ajustesInvalidos) { setAjustesInvalidos(false); setError('') }
+          }}
         />
       </label>
-      {error && <p role="alert">{error}</p>}
+      {error && <p id={'audio-erro-' + item.id} role="alert">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} disabled={busy} onClick={() => responder('aprovar')}>
+        <button type="button" className={btn} disabled={busy} aria-label={'Aprovar versão: ' + item.titulo} onClick={() => responder('aprovar')}>
           Aprovar versão
         </button>
-        <button type="button" className={btn} disabled={busy} onClick={() => responder('ajustes')}>
+        <button type="button" className={btn} disabled={busy} aria-label={'Pedir ajustes: ' + item.titulo} onClick={() => responder('ajustes')}>
           Pedir ajustes
         </button>
       </div>
@@ -286,7 +329,7 @@ export default function ApoAudio({
             : 'Escute as versões enviadas pela equipe e aprove ou solicite ajustes.'}
         </p>
       </div>
-      {loading && <p>Carregando audiolivros…</p>}
+      {loading && <p role="status">Carregando audiolivros…</p>}
       {error && (
         <p role="alert" className="rounded bg-[#FFE3D9] p-3 font-bold">
           {error}
@@ -376,11 +419,11 @@ export default function ApoAudio({
                     Reserva preventiva: {p.reserva.toLocaleString('pt-BR')} créditos / lote. O saldo
                     acumulado é controlado pelo laboratório.
                   </p>
-                  <button type="button" className={btn} onClick={() => downloadPlan(p)}>
+                  <button type="button" className={btn} aria-label={'Exportar roteiro para o laboratório: ' + p.titulo} onClick={() => downloadPlan(p)}>
                     Exportar roteiro para o laboratório
                   </button>
                   <details>
-                    <summary>Conferir roteiro e contexto</summary>
+                    <summary aria-label={'Conferir roteiro e contexto: ' + p.titulo}>Conferir roteiro e contexto</summary>
                     <pre className="whitespace-pre-wrap break-words text-xs">{p.roteiro_json}</pre>
                   </details>
                 </article>
