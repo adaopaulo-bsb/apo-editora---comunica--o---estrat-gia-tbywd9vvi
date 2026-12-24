@@ -98,6 +98,39 @@ function VoltarAoMenu() {
   )
 }
 
+/* Preferência de movimento independente de login; respeita também a configuração do sistema. */
+function ControleMovimento() {
+  const [reduzir, setReduzir] = useState(() => {
+    try {
+      return localStorage.getItem('apo-reduzir-movimento') === '1'
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-apo-reduzir-movimento', reduzir)
+    try {
+      localStorage.setItem('apo-reduzir-movimento', reduzir ? '1' : '0')
+    } catch {
+      // A preferência permanece válida na sessão mesmo sem armazenamento.
+    }
+  }, [reduzir])
+
+  return (
+    <div className="mx-auto flex max-w-6xl justify-end px-4 pt-2 sm:px-6">
+      <button
+        type="button"
+        aria-pressed={reduzir}
+        onClick={() => setReduzir(atual => !atual)}
+        className="min-h-[44px] rounded-md border-2 border-[#141414] bg-[#FFF6E5] px-3 py-2 text-sm font-bold text-[#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414] aria-pressed:bg-[#FFC727]"
+      >
+        Reduzir animações
+      </button>
+    </div>
+  )
+}
+
 export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -108,6 +141,7 @@ export default function Layout() {
         Pular para o conteúdo principal
       </a>
       <header id="topo" className="bg-[#FFF6E5] font-pop text-[#141414]">
+        <ControleMovimento />
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
           <Link
             to="/"

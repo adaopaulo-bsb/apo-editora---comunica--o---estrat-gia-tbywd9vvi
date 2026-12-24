@@ -46,3 +46,5 @@ Ao concluir a homologação, apresentar matriz critério × rota × evidência (
 - O teste Chromium inclui dois áudios e um roteiro fictícios; simula o token apenas em memória do navegador, sem solicitar áudio, alterar banco, enviar avaliações ou usar créditos. A auditoria agora inclui viewport intermediário de 640 CSS px, além de 1280 e 320.
 - A cada estado captura-se a árvore semântica do conteúdo principal e mede-se a rolagem horizontal após aplicar o espaçamento de texto de WCAG 1.4.12. Isso não comprova a legibilidade de todos os elementos nem substitui o teste em zoom real e leitores de tela.
 - O fluxo de download e os controles nativos do player com áudio real ainda requerem testes manuais em ambiente autorizado, com arquivos não publicados e dispositivo assistivo.
+
+- Incluído controle de redução de animações no cabeçalho das páginas, acionável pelo teclado, indicado por estado pressionado e persistente no navegador; a preferência de movimento reduzido do sistema continua respeitada.
