@@ -26,7 +26,7 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run lint
           pnpm exec tsc --noEmit -p tsconfig.app.json
-          node --test tests/accessibility-navigation.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs
+          node --test tests/accessibility-navigation.test.mjs tests/orcamento-audiolivro.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs
           pnpm run build
       - name: Dependências do auditor em pasta separada
         run: |
