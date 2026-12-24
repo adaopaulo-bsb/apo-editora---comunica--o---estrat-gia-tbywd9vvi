@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { ArrowLeft, BookOpen, Headphones, Accessibility, ShieldCheck } from 'lucide-react'
 import FalarComEditor from '@/components/FalarComEditor'
 import { CORES, Destaque, Fita, MioloBotaoLivro, classeBotaoLivro } from '@/components/pop'
@@ -38,14 +37,6 @@ const foco =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]'
 
 export default function AudiolivrosComoFunciona() {
-  useEffect(() => {
-    const tituloAnterior = document.title
-    document.title = 'Como funciona a APO Audiolivros | APO Editora'
-    return () => {
-      document.title = tituloAnterior
-    }
-  }, [])
-
   return (
     <div className="font-sans text-[#141414]">
       <section
