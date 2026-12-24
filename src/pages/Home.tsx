@@ -575,14 +575,12 @@ export default function Home() {
                   </span>
                 </MioloBotaoLivro>
               </a>
-              <FalarComEditor>
-                <button
-                  type="button"
-                  className={`${classeBotaoLivro()} w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}
-                >
-                  <MioloBotaoLivro>Consultar produção de audiolivro</MioloBotaoLivro>
-                </button>
-              </FalarComEditor>
+              <a
+                href="/audiolivros/orcamento"
+                className={`${classeBotaoLivro()} w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}
+              >
+                <MioloBotaoLivro>Orçamento de audiolivro</MioloBotaoLivro>
+              </a>
             </div>
           </div>
           <div className="space-y-5 rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 shadow-[6px_6px_0_#141414] sm:p-6">
