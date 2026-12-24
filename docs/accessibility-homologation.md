@@ -48,3 +48,5 @@ Ao concluir a homologação, apresentar matriz critério × rota × evidência (
 - O fluxo de download e os controles nativos do player com áudio real ainda requerem testes manuais em ambiente autorizado, com arquivos não publicados e dispositivo assistivo.
 
 - Incluído controle de redução de animações no cabeçalho das páginas, acionável pelo teclado, indicado por estado pressionado e persistente no navegador; a preferência de movimento reduzido do sistema continua respeitada.
+
+- A primeira execução ampliada (63 estados, zero violações axe) detectou quatro casos de rolagem horizontal em 320px sob espaçamento aumentado: página Como funciona e três etapas Raio-X. Ajustados encaixes flex/grid, quebra de palavras e etapas em duas colunas no celular; reexecutar antes de atestar correção.

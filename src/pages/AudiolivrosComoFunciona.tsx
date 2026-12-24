@@ -38,7 +38,7 @@ const foco =
 
 export default function AudiolivrosComoFunciona() {
   return (
-    <div className="font-sans text-[#141414]">
+    <div className="min-w-0 font-sans text-[#141414] [overflow-wrap:anywhere]">
       <section
         className="border-y-4 border-[#141414] bg-[#1E9BD7] px-4 py-10 sm:px-6 sm:py-14"
         aria-labelledby="audio-processo-titulo"
@@ -50,14 +50,14 @@ export default function AudiolivrosComoFunciona() {
           >
             <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar à APO Audiolivros
           </a>
-          <div className="mb-5 flex items-center gap-3">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
             <Fita>APO Audiolivros</Fita>
           </div>
-          <div className="grid items-start gap-6 md:grid-cols-[1.4fr_1fr]">
-            <div>
+          <div className="grid min-w-0 grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
               <h1
                 id="audio-processo-titulo"
                 className="font-pop text-[40px] font-extrabold leading-[1.12] [font-stretch:82%] sm:text-5xl"
@@ -101,11 +101,11 @@ export default function AudiolivrosComoFunciona() {
         >
           Como produzimos seu audiolivro
         </h2>
-        <ol className="mt-8 grid gap-5 md:grid-cols-2">
+        <ol className="mt-8 grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
           {etapas.map(([titulo, descricao], i) => (
             <li
               key={titulo}
-              className={`flex gap-4 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 shadow-[4px_4px_0_#141414] ${i === etapas.length - 1 ? 'md:col-span-2' : ''}`}
+              className={`flex min-w-0 gap-4 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 shadow-[4px_4px_0_#141414] ${i === etapas.length - 1 ? 'md:col-span-2' : ''}`}
             >
               <span
                 aria-hidden="true"
@@ -113,7 +113,7 @@ export default function AudiolivrosComoFunciona() {
               >
                 {i + 1}
               </span>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="font-pop text-xl font-extrabold leading-tight">{titulo}</h3>
                 <p className="mt-2 text-base leading-relaxed">{descricao}</p>
               </div>
@@ -134,7 +134,7 @@ export default function AudiolivrosComoFunciona() {
           >
             Tecnologia com sensibilidade humana
           </h2>
-          <div className="mt-7 grid items-center gap-6 rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-white p-5 shadow-[6px_6px_0_#1E9BD7] sm:p-7 md:grid-cols-[auto_1fr]">
+          <div className="mt-7 grid min-w-0 grid-cols-1 items-center gap-6 rounded-[4px_36px_4px_36px] border-[3px] border-[#141414] bg-white p-5 shadow-[6px_6px_0_#1E9BD7] sm:p-7 md:grid-cols-[auto_minmax(0,1fr)]">
             <div className="flex flex-wrap items-center gap-4">
               <img
                 src="/equipe/aline-correa.webp"
@@ -149,7 +149,7 @@ export default function AudiolivrosComoFunciona() {
                 loading="lazy"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-pop text-sm font-extrabold uppercase tracking-wider">
                 Parceria técnica · Belém – PA
               </p>
@@ -171,10 +171,10 @@ export default function AudiolivrosComoFunciona() {
               </a>
             </div>
           </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex gap-4">
               <Accessibility aria-hidden="true" className="mt-1 h-9 w-9 shrink-0" />
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="font-pop text-xl font-extrabold">Literatura sem barreiras</h3>
                 <p className="mt-2 text-base leading-relaxed">
                   Os audiolivros ampliam as possibilidades de leitura, especialmente para pessoas
@@ -185,7 +185,7 @@ export default function AudiolivrosComoFunciona() {
             </div>
             <div className="flex gap-4">
               <ShieldCheck aria-hidden="true" className="mt-1 h-9 w-9 shrink-0" />
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="font-pop text-xl font-extrabold">Ética e responsabilidade</h3>
                 <p className="mt-2 text-base leading-relaxed">
                   Usamos vozes autorizadas, respeitamos os direitos autorais e informamos o uso de
@@ -211,7 +211,7 @@ export default function AudiolivrosComoFunciona() {
         <p className="mt-3 text-lg leading-relaxed">
           Fale com um editor para definir escopo, orçamento e prazo conforme o projeto.
         </p>
-        <div className="mt-6 grid max-w-[450px]">
+        <div className="mt-6 grid min-w-0 max-w-[450px] grid-cols-1">
           <FalarComEditor>
             <button type="button" className={`${classeBotaoLivro()} w-full ${foco}`}>
               <MioloBotaoLivro>Consultar produção de audiolivro</MioloBotaoLivro>

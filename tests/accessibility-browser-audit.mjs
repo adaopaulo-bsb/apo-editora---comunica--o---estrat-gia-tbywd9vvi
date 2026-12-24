@@ -86,9 +86,15 @@ try {
         * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }
         p { margin-bottom: 2em !important; }
       `})
-      const layoutComEspacamento = await page.evaluate(() => ({
-        viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth
-      }))
+      const layoutComEspacamento = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth
+        const documentWidth = document.documentElement.scrollWidth
+        const candidatos = documentWidth > viewport + 1 ? [...document.querySelectorAll('main *')].filter(el => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.right > viewport + 1 && getComputedStyle(el).position !== 'absolute'
+        }).slice(0,16).map(el=>({tag:el.tagName,classe:typeof el.className==='string'?el.className:'',texto:el.textContent?.slice(0,80)})) : []
+        return {viewport,document:documentWidth,candidatos}
+      })
       await spacing.evaluate(el=>el.remove())
       const landmarks = await page.locator('main').ariaSnapshot()
       const entry = { route, width: viewport.width, state, violations, incomplete, layout, layoutComEspacamento,

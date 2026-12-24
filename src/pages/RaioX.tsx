@@ -290,7 +290,7 @@ export default function RaioX() {
   const etapas = ['Sua conta', 'Sua obra', 'Manuscrito', 'Raio-X']
 
   return (
-    <section className="bg-background py-12 font-pop text-[#141414]">
+    <section className="min-w-0 bg-background py-12 font-pop text-[#141414] [overflow-wrap:anywhere]">
       <div className="mx-auto max-w-2xl px-5">
         <Fita>Raio-X gratuito</Fita>
         <h1 className="mt-4 font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] md:text-5xl">
@@ -304,14 +304,14 @@ export default function RaioX() {
           fortes e ajustes. Depois, um editor da APO pode aprofundar.
         </p>
 
-        <ol className="mt-8 flex gap-2 font-pop text-[12px] sm:text-[13px]">
+        <ol className="mt-8 grid grid-cols-2 gap-2 font-pop text-[12px] sm:grid-cols-4 sm:text-[13px]">
           {etapas.map((r, i) => (
             <li
               key={r}
               aria-current={passo === i + 1 ? 'step' : undefined}
               ref={passo === i + 1 ? etapaAtualRef : undefined}
               tabIndex={passo === i + 1 ? -1 : undefined}
-              className={`flex-1 rounded-[4px] px-1.5 py-2 text-center leading-tight focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] ${passo === i + 1 ? 'border-[3px] border-[#141414] bg-[#FFC727] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]' : passo > i + 1 ? 'border-[3px] border-[#141414] bg-[#1FA463] font-bold text-[#141414]' : 'border-[3px] border-dashed border-[#141414]/40 font-semibold text-muted-foreground'}`}
+              className={`min-w-0 rounded-[4px] px-1.5 py-2 text-center leading-tight focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] ${passo === i + 1 ? 'border-[3px] border-[#141414] bg-[#FFC727] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]' : passo > i + 1 ? 'border-[3px] border-[#141414] bg-[#1FA463] font-bold text-[#141414]' : 'border-[3px] border-dashed border-[#141414]/40 font-semibold text-muted-foreground'}`}
             >
               {i + 1}. {r}
             </li>
@@ -343,7 +343,7 @@ export default function RaioX() {
                 type="button"
                 onClick={jaConfirmei}
                 disabled={enviando}
-                className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+                className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
               >
                 {enviando ? 'Verificando…' : 'Já confirmei'}
                 <Seta />
@@ -396,7 +396,7 @@ export default function RaioX() {
             </Campo>
             <button
               disabled={enviando}
-              className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+              className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >
               {enviando ? 'Aguarde…' : modoEntrar ? 'Entrar' : 'Criar conta e continuar'}
               <Seta />
@@ -423,7 +423,7 @@ export default function RaioX() {
             <FalarComEditor>
               <button
                 type="button"
-                className="mt-5 botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+                className="mt-5 botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
               >
                 Falar com um editor
                 <Seta />
@@ -487,7 +487,7 @@ export default function RaioX() {
                 onChange={(e) => setPublico(e.target.value)}
               />
             </Campo>
-            <button className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60">
+            <button className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60">
               Continuar
               <Seta />
             </button>
@@ -521,7 +521,7 @@ export default function RaioX() {
             </label>
             <button
               disabled={enviando}
-              className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+              className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >
               {enviando ? 'Enviando…' : 'Enviar e gerar o Raio-X'}
               <Seta />
@@ -642,7 +642,7 @@ export default function RaioX() {
                     <FalarComEditor>
                       <button
                         type="button"
-                        className="mt-3 botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+                        className="mt-3 botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
                       >
                         Falar com um editor
                         <Seta />
