@@ -25,7 +25,7 @@ const OBJETIVOS = [
 const ESTAGIOS = ['Primeira versão', 'Já revisei sozinho(a)', 'Já passou por revisão profissional']
 
 const campo =
-  'w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 font-pop text-[17px] text-[#141414] outline-none transition-shadow focus:shadow-[4px_4px_0_#1E9BD7]'
+  'w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 font-pop text-[17px] text-[#141414] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] transition-shadow focus:shadow-[4px_4px_0_#141414]'
 
 function Campo({
   rotulo,
@@ -299,12 +299,15 @@ export default function RaioX() {
           {etapas.map((r, i) => (
             <li
               key={r}
+              aria-current={passo === i + 1 ? 'step' : undefined}
               className={`flex-1 rounded-[4px] px-1.5 py-2 text-center leading-tight ${passo === i + 1 ? 'border-[3px] border-[#141414] bg-[#FFC727] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414]' : passo > i + 1 ? 'border-[3px] border-[#141414] bg-[#1FA463] font-bold text-[#141414]' : 'border-[3px] border-dashed border-[#141414]/40 font-semibold text-muted-foreground'}`}
             >
               {i + 1}. {r}
             </li>
           ))}
         </ol>
+
+        <p className="sr-only" role="status">Etapa {passo} de {etapas.length}: {etapas[passo - 1]}{aguardandoEmail && passo === 1 ? '. Confirme o seu e-mail.' : ''}</p>
 
         {erro && (
           <p
@@ -353,6 +356,7 @@ export default function RaioX() {
                   className={campo}
                   required
                   minLength={2}
+                  autoComplete="name"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                 />
@@ -363,6 +367,7 @@ export default function RaioX() {
                 className={campo}
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -373,6 +378,7 @@ export default function RaioX() {
                 type="password"
                 required
                 minLength={8}
+                autoComplete={modoEntrar ? 'current-password' : 'new-password'}
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
               />
