@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const deps = process.env.APO_AUDIT_DEPS
@@ -13,7 +13,7 @@ assert.equal(new URL(base).hostname, '127.0.0.1', 'Testar apenas preview local, 
 const browser = await chromium.launch()
 const report = []
 const errors = []
-const routes = ['/', '/#audiolivros', '/audiolivros/como-funciona', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
+const routes = ['/', '/#audiolivros', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 
@@ -162,6 +162,53 @@ try {
 
     } catch (error) {
       errors.push({ route:'/',width:viewport.width,state:'teclado/modal',error:String(error) })
+      console.error(String(error))
+    }
+    try {
+      await page.goto(base + '/#audiolivros', {waitUntil:'domcontentloaded'})
+      const link = page.getByRole('link', {name:'Orçamento de audiolivro'})
+      await link.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/audiolivros/orcamento')
+      assert.match(await page.title(), /Orçamento de audiolivro/)
+      const escritas = []
+      const observar = req => { if (!['GET','HEAD','OPTIONS'].includes(req.method())) escritas.push(req.url()) }
+      page.on('request', observar)
+      const titulo = page.getByRole('textbox',{name:'Título da obra (obrigatório)'})
+      const gerar = page.getByRole('button',{name:'Gerar resumo para orçamento'})
+      await gerar.click()
+      assert.ok(await titulo.evaluate(el=>el.validity.valueMissing), 'Título obrigatório validado nativamente')
+      assert.equal(await page.getByRole('heading',{name:'Resumo para orçamento'}).count(),0,'Formulário inválido não gera resumo')
+      await titulo.focus()
+      await page.keyboard.press('Tab')
+      const genero = page.getByRole('textbox',{name:'Gênero e idioma'})
+      assert.ok(await genero.evaluate(el=>document.activeElement===el),'Tab segue ordem dos campos')
+      await titulo.fill('Obra exclusivamente fictícia')
+      await genero.fill('Crônicas, português do Brasil')
+      await page.getByRole('spinbutton',{name:'Quantidade aproximada'}).fill('180')
+      await page.getByRole('combobox',{name:'Unidade de extensão'}).selectOption('páginas impressas (aproximação)')
+      await page.getByRole('checkbox',{name:'MP3 por capítulo, com índice'}).check()
+      await gerar.focus()
+      await page.keyboard.press('Enter')
+      const heading = page.getByRole('heading',{name:'Resumo para orçamento'})
+      await heading.waitFor()
+      await page.waitForFunction(()=>document.activeElement?.id==='resumo-orcamento-titulo')
+      const resumo = page.getByRole('textbox',{name:'Briefing gerado (somente leitura)'})
+      assert.match(await resumo.inputValue(),/Obra exclusivamente fictícia/)
+      assert.match(await resumo.inputValue(),/180 páginas impressas/)
+      assert.doesNotMatch(await resumo.inputValue(),/R\$\s*\d/)
+      await audit('/audiolivros/orcamento','briefing gerado sem envio')
+      await page.getByRole('button',{name:'Copiar resumo'}).click()
+      await page.getByRole('status').filter({hasText:/Resumo copiado|Não foi possível copiar/}).waitFor()
+      const downloadPendente = page.waitForEvent('download')
+      await page.getByRole('button',{name:'Baixar resumo TXT'}).click()
+      const download = await downloadPendente
+      assert.equal(download.suggestedFilename(),'APO-briefing-audiolivro.txt')
+      assert.match(readFileSync(await download.path(),'utf8'),/Obra exclusivamente fictícia/)
+      assert.equal(escritas.length,0,'Geração, cópia e download não efetuam escritas em rede')
+      page.off('request', observar)
+    } catch (error) {
+      errors.push({route:'/audiolivros/orcamento',width:viewport.width,state:'orçamento independente',error:String(error)})
       console.error(String(error))
     }
     await ctx.close()
