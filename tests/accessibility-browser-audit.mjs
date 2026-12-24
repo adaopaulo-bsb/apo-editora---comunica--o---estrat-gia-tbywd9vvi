@@ -16,6 +16,46 @@ const errors = []
 const routes = ['/', '/#audiolivros', '/audiolivros/como-funciona', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
+
+// Dados 100% sintéticos. Nenhuma solicitação é encaminhada a um servidor PocketBase.
+const date = '2026-01-01 12:00:00.000Z'
+const workId = 'testeficticio01'
+const work = { id:workId, titulo:'Obra fictícia de auditoria', genero:'Crônicas', estado:'parecer',
+  created:date, updated:date, collectionId:'obras_teste', collectionName:'obras',
+  autor_id:'autor_teste', expand:{autor_id:{name:'Autor fictício',email:'autor@example.invalid'}} }
+const delivery = { id:'entregaficticia', obra:workId, titulo:'Entrega fictícia', arquivo:'exemplo.pdf',
+  collectionId:'entregas_teste',collectionName:'entregas',status:'aguardando_autor',precisa_aprovacao:true,created:date }
+const sampleResult = { id:'resultado_teste',obra:workId,created:date,resultado:{nota:7,resumo:'Texto exclusivamente de teste.',pontos_fortes:['Ponto de teste'],ajustes:['Ajuste de teste'],antes_depois:{antes:'Antes',depois:'Depois',motivo:'Motivo de teste'}} }
+const dataset = { obras:[work], entregas:[delivery], raio_x:[sampleResult], recados:[{id:'recado_teste',obra:workId,texto:'Recado fictício',created:date}], config:[{id:'config_teste',valor:'10',chave:'raio_x_gratuitos_por_conta'}], pedidos:[], arquivos:[] }
+
+async function mockAuthContext(role, viewport) {
+  const ctx = await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'})
+  const record = {id:'usuarioficticio',collectionId:'users_teste',collectionName:'users',name:'Pessoa fictícia',email:'teste@example.invalid',verified:true,role}
+  const token = Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,id:record.id,type:'auth'})).toString('base64url')+'.ficticio'
+  await ctx.addInitScript(({origin,auth}) => {
+    if (location.origin === origin) localStorage.setItem('pocketbase_auth', JSON.stringify(auth))
+  }, {origin:new URL(base).origin,auth:{token,record}})
+  await ctx.route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin === new URL(base).origin) return route.continue()
+    // Responder apenas no navegador, sem enviar nenhuma requisição para fora.
+    if (url.origin !== 'http://127.0.0.1:8090') return route.abort()
+    const cors = {'access-control-allow-origin':new URL(base).origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,OPTIONS'}
+    if (request.method() === 'OPTIONS') return route.fulfill({status:204,headers:cors})
+    if (request.method() !== 'GET') return route.fulfill({status:403,headers:cors,json:{message:'Escrita desabilitada em teste.'}})
+    const match = url.pathname.match(/^\/api\/collections\/([^/]+)\/records(?:\/([^/]+))?$/)
+    if (!match) return route.fulfill({status:404,headers:cors,json:{message:'Endpoint não simulado.'}})
+    let records=dataset[match[1]]??[]
+    // Raio-X do autor: simular nenhuma análise consumida no fluxo de envio.
+    if (match[1]==='raio_x' && request.headers()['referer']?.includes('/raio-x')) records=[]
+    const rec=records.find(x=>x.id===match[2])
+    return route.fulfill({status:match[2]&&!rec?404:200,headers:cors,
+      json: match[2] ? (rec??{message:'Registro fictício não encontrado.'}) : {page:1,perPage:500,totalItems:records.length,totalPages:1,items:records}})
+  })
+  return ctx
+}
+
 try {
   for (const viewport of [{ width: 1280, height: 900 }, { width: 320, height: 700 }]) {
     const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block' })
@@ -24,7 +64,7 @@ try {
       const url = new URL(route.request().url())
       return url.origin === new URL(base).origin ? route.continue() : route.abort()
     })
-    const page = await ctx.newPage()
+    let page = await ctx.newPage()
     const audit = async (route, state = 'inicial') => {
       await page.addScriptTag({ path: axePath })
       const result = await page.evaluate(async tags => window.axe.run({runOnly:{type:'tag',values:tags}}), tags)
@@ -33,7 +73,7 @@ try {
       const layout = await page.evaluate(() => ({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}))
       const entry = { route, width: viewport.width, state, violations, incomplete, layout }
       report.push(entry)
-      console.log(JSON.stringify({route,width:viewport.width,state,violations:violations.map(x=>({id:x.id,nodes:x.nodes.length})),incomplete:entry.incomplete,layout:entry.layout}))
+      console.log(JSON.stringify({route,width:viewport.width,state,violations:violations,incomplete:entry.incomplete,layout:entry.layout}))
     }
     for (const route of routes) {
       try {
@@ -80,6 +120,31 @@ try {
       console.error(String(error))
     }
     await ctx.close()
+    for (const role of ['autor','editor']) {
+      const mock = await mockAuthContext(role, viewport)
+      page = await mock.newPage()
+      const screens = role==='autor'
+        ? [['/minha-area','painel autor'],['/minha-area/obra/'+workId,'obra autor'],['/raio-x','etapa 2']]
+        : [['/editor','painel editor'],['/editor/obra/'+workId,'obra editor']]
+      try {
+        for (const [route,state] of screens) {
+          try {
+            await page.goto(base+route,{waitUntil:'domcontentloaded'})
+            if (state==='etapa 2') await page.locator('[aria-current="step"]').filter({hasText:'2.'}).waitFor()
+            else await page.getByText(work.titulo,{exact:true}).first().waitFor({state:'visible',timeout:12000})
+            await audit(route,state)
+            if (state==='obra autor') {
+              await page.getByRole('button',{name:'Pedir ajustes'}).first().click()
+              await page.getByRole('textbox',{name:'O que você quer mudar?'}).waitFor()
+              await audit(route,'formulário de ajustes')
+            }
+          } catch (error) {
+            errors.push({route,width:viewport.width,state,error:String(error)})
+            console.error(String(error))
+          }
+        }
+      } finally { await mock.close() }
+    }
   }
 } finally {
   await browser.close()
