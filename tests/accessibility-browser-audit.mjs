@@ -135,8 +135,31 @@ try {
             await audit(route,state)
             if (state==='obra autor') {
               await page.getByRole('button',{name:'Pedir ajustes'}).first().click()
-              await page.getByRole('textbox',{name:'O que você quer mudar?'}).waitFor()
+              const comentario = page.getByRole('textbox',{name:'O que você quer mudar?'})
+              await comentario.waitFor()
+              assert.ok(await comentario.evaluate(el=>el===document.activeElement),'Foco no campo de ajustes')
               await audit(route,'formulário de ajustes')
+              await page.getByRole('button',{name:'Voltar',exact:true}).click()
+              const pedir = page.getByRole('button',{name:'Pedir ajustes'}).first()
+              await pedir.waitFor()
+              assert.ok(await pedir.evaluate(el=>el===document.activeElement),'Voltar restaura foco no pedido de ajustes')
+            }
+            if (state==='etapa 2') {
+              await page.getByRole('textbox',{name:/Título da obra/}).fill('Obra fictícia')
+              await page.getByRole('button',{name:'Continuar',exact:true}).click()
+              const etapa = page.locator('[aria-current="step"]').filter({hasText:'3.'})
+              await etapa.waitFor()
+              assert.ok(await etapa.evaluate(el=>document.activeElement===el),'Foco acompanha a etapa do manuscrito')
+              await page.locator('input[type=file]').setInputFiles({name:'teste.txt',mimeType:'text/plain',buffer:Buffer.from('Texto fictício para teste.')})
+              await audit(route,'etapa 3 - arquivo fictício, sem envio')
+              await page.getByRole('button',{name:'Voltar',exact:true}).click()
+              await page.locator('[aria-current="step"]').filter({hasText:'2.'}).waitFor()
+            }
+            if (state==='painel editor') {
+              const filters = page.getByRole('group',{name:'Filtrar por etapa'})
+              await filters.getByRole('button',{name:'Raio-X',exact:true}).click()
+              await page.getByRole('status').filter({hasText:'0 obras encontradas'}).waitFor()
+              await audit(route,'filtro sem resultados')
             }
           } catch (error) {
             errors.push({route,width:viewport.width,state,error:String(error)})
