@@ -11,7 +11,6 @@ jobs:
     env:
       VITE_POCKETBASE_URL: http://127.0.0.1:8090
       APO_AUDIT_URL: http://127.0.0.1:4173
-      APO_AUDIT_DEPS: ${{ runner.temp }}/apo-audit-deps
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +30,8 @@ jobs:
           pnpm run build
       - name: Dependências do auditor em pasta separada
         run: |
+          export APO_AUDIT_DEPS="$RUNNER_TEMP/apo-audit-deps"
+          echo "APO_AUDIT_DEPS=$APO_AUDIT_DEPS" >> "$GITHUB_ENV"
           mkdir -p "$APO_AUDIT_DEPS"
           npm install --prefix "$APO_AUDIT_DEPS" --no-audit --no-fund --ignore-scripts playwright@1.62.1 axe-core@4.14.1
           "$APO_AUDIT_DEPS/node_modules/.bin/playwright" install --with-deps chromium
