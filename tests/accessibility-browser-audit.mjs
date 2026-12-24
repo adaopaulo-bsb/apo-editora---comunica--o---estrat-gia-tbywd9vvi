@@ -13,7 +13,7 @@ assert.equal(new URL(base).hostname, '127.0.0.1', 'Testar apenas preview local, 
 const browser = await chromium.launch()
 const report = []
 const errors = []
-const routes = ['/', '/#audiolivros', '/audiolivros/como-funciona', '/raio-x', '/minha-area', '/pagina-inexistente']
+const routes = ['/', '/#audiolivros', '/audiolivros/como-funciona', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 try {
@@ -29,9 +29,11 @@ try {
       await page.addScriptTag({ path: axePath })
       const result = await page.evaluate(async tags => window.axe.run({runOnly:{type:'tag',values:tags}}), tags)
       const violations = result.violations.map(({id,impact,help,nodes}) => ({ id, impact, help, nodes: nodes.map(n => ({target:n.target, summary:n.failureSummary})) }))
-      const entry = { route, width: viewport.width, state, violations, incomplete: result.incomplete.map(x => ({ id: x.id, nodes: x.nodes.length })) }
+      const incomplete = result.incomplete.map(x => ({ id: x.id, nodes: x.nodes.map(n => ({target:n.target, summary:n.failureSummary})) }))
+      const layout = await page.evaluate(() => ({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}))
+      const entry = { route, width: viewport.width, state, violations, incomplete, layout }
       report.push(entry)
-      console.log(JSON.stringify({route,width:viewport.width,state,violations:violations.map(x=>({id:x.id,nodes:x.nodes.length})),incomplete:entry.incomplete}))
+      console.log(JSON.stringify({route,width:viewport.width,state,violations:violations.map(x=>({id:x.id,nodes:x.nodes.length})),incomplete:entry.incomplete,layout:entry.layout}))
     }
     for (const route of routes) {
       try {
@@ -60,6 +62,16 @@ try {
       await page.getByRole('dialog').waitFor()
       assert.equal(await page.getByRole('dialog').evaluate(el=>el.contains(document.activeElement)),true,'Foco no diálogo')
       await audit('/', 'orçamento aberto')
+      const dialog = page.getByRole('dialog')
+      for (const key of ['Tab','Shift+Tab']) {
+        for (let i=0;i<12;i++) {
+          await page.keyboard.press(key)
+          assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)), 'Foco não sai do diálogo com '+key)
+        }
+      }
+      const close = dialog.getByRole('button',{name:'Fechar'})
+      const bounds = await close.boundingBox()
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44,'Alvo de fechar com 44 px')
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({state:'hidden'})
       assert.equal(await trigger.evaluate(el=>document.activeElement===el),true,'Escape restaura foco')
