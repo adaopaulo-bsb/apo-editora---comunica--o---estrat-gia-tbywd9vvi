@@ -7,7 +7,7 @@ import { LAUDA_CARACTERES, montarEscopoAudiolivro } from '@/lib/orcamentoAudioli
 
 const foco = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]'
 const campo = 'mt-2 w-full min-w-0 rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-base text-[#141414] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414]'
-const cartao = 'rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-white p-5 shadow-[5px_5px_0_#141414] sm:p-6'
+const cartao = 'min-w-0 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-white p-5 shadow-[5px_5px_0_#141414] sm:p-6'
 const rotulo = 'block min-w-0 text-base font-bold text-[#141414]'
 const ajuda = 'mt-2 text-sm leading-relaxed text-muted-foreground'
 const botao = 'inline-flex min-h-[48px] items-center justify-center rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFC727] px-4 py-2 text-center font-extrabold text-[#141414] ' + foco
@@ -88,7 +88,13 @@ export default function OrcamentoAudiolivros() {
         </div>
         <div className="mt-8 rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-4 leading-relaxed">
           <p className="font-extrabold">Valor e prazo sob análise do projeto</p>
-          <p className="mt-1">O orçamento depende do texto final e dos serviços contratados. O formulário abaixo não calcula um preço, não é uma proposta comercial e não obriga a contratação. A equipe verifica o escopo antes de informar o valor e o prazo.</p>
+          <p className="mt-3 font-bold">Unidades de referência para a análise:</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><strong>Volume de texto:</strong> palavras ou laudas de {LAUDA_CARACTERES.toLocaleString('pt-BR')} caracteres com espaços. As páginas da edição impressa são apenas uma aproximação.</li>
+            <li><strong>Hora de áudio final:</strong> mede a duração narrada. Direção artística, produção e revisão dependem também da complexidade.</li>
+            <li><strong>Projeto e entrega:</strong> considera formatos, indexação por capítulos, recursos acessíveis e demais serviços definidos no escopo.</li>
+          </ul>
+          <p className="mt-3">O orçamento depende do texto final e dos serviços contratados. O formulário abaixo não calcula um preço, não é uma proposta comercial e não obriga a contratação. A equipe verifica o escopo antes de informar o valor e o prazo.</p>
         </div>
       </section>
       <section className="mx-auto max-w-4xl px-4 pb-14 sm:px-6" aria-labelledby="escopo-titulo">
@@ -96,7 +102,7 @@ export default function OrcamentoAudiolivros() {
         <p className="mt-3 leading-relaxed">Não precisa anexar o manuscrito nem inserir dados de contato. O resumo fica no seu navegador; nada é enviado automaticamente. Somente o título da obra é obrigatório.</p>
         <form onSubmit={gerar} className="mt-6 space-y-6">
           <fieldset className={cartao}>
-            <legend className="rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">1. Sua obra</legend>
+            <legend className="max-w-full break-words rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">1. Sua obra</legend>
             <div className="space-y-4">
               <label className={rotulo} htmlFor="audio-obra-titulo">Título da obra (obrigatório)</label>
               <input className={campo} id="audio-obra-titulo" name="titulo" required maxLength={250} />
@@ -130,7 +136,7 @@ export default function OrcamentoAudiolivros() {
             </div>
           </fieldset>
           <fieldset className={cartao}>
-            <legend className="rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">2. Narração e revisão</legend>
+            <legend className="max-w-full break-words rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">2. Narração e revisão</legend>
             <div className="space-y-4">
               <label className={rotulo} htmlFor="audio-voz">Identidade vocal</label>
               <select id="audio-voz" name="voz" className={campo} defaultValue="A definir com a direção artística" aria-describedby="audio-voz-ajuda">
@@ -148,7 +154,7 @@ export default function OrcamentoAudiolivros() {
             </div>
           </fieldset>
           <fieldset className={cartao}>
-            <legend className="rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">3. Entrega e acessibilidade</legend>
+            <legend className="max-w-full break-words rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">3. Entrega e acessibilidade</legend>
             <p className="leading-relaxed">Selecione os formatos que gostaria de avaliar. A viabilidade é confirmada com a equipe.</p>
             <div className="mt-4 space-y-3">
               {['MP3 por capítulo, com índice', 'Arquivo único com capítulos navegáveis (M4B)', 'Leitor digital e recursos de navegação acessível', 'EPUB acessível ou alternativa textual, quando aplicável'].map((formato) => (
