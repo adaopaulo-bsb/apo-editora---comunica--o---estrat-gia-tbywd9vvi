@@ -1,5 +1,5 @@
 /* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
-import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType, matchPath } from 'react-router-dom'
 import { useLayoutEffect, useRef } from 'react'
 import { posicionarPagina } from './lib/navegacao'
 import { Toaster } from '@/components/ui/toaster'
@@ -7,6 +7,7 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import Home from './pages/Home'
 import AudiolivrosComoFunciona from './pages/AudiolivrosComoFunciona'
+import OrcamentoAudiolivros from './pages/OrcamentoAudiolivros'
 import RaioX from './pages/RaioX'
 import MinhaArea from './pages/MinhaArea'
 import ObraAutor from './pages/ObraAutor'
@@ -19,6 +20,20 @@ import Layout from './components/Layout'
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
 
+const titulosRotas: [string, string][] = [
+  ['/', 'APO Editora'],
+  ['/audiolivros/como-funciona', 'Como funciona a APO Audiolivros'],
+  ['/audiolivros/orcamento', 'Orçamento de audiolivro'],
+  ['/raio-x', 'Raio-X gratuito'],
+  ['/minha-area', 'Minha área'],
+  ['/minha-area/obra/:id', 'Minha obra'],
+  ['/editor', 'Área editorial'],
+  ['/editor/obra/:id', 'Obra na área editorial'],
+  ['/_', 'Confirmação de e-mail'],
+  ['/verify-email', 'Confirmação de e-mail'],
+  ['/verificar/:token', 'Confirmação de e-mail'],
+]
+
 /* O navegador pode tentar resolver #seção antes da montagem do React. */
 function NavegacaoPagina() {
   const { pathname, hash, key } = useLocation()
@@ -28,6 +43,10 @@ function NavegacaoPagina() {
   useLayoutEffect(() => {
     const mudouPagina = anterior.current !== pathname
     anterior.current = pathname
+    if (mudouPagina) {
+      const titulo = titulosRotas.find(([rota]) => matchPath(rota, pathname))?.[1] ?? 'Página não encontrada'
+      document.title = titulo === 'APO Editora' ? titulo : titulo + ' | APO Editora'
+    }
     const quadro = requestAnimationFrame(() => posicionarPagina(hash, mudouPagina, tipo))
     return () => cancelAnimationFrame(quadro)
   }, [pathname, hash, key, tipo])
@@ -45,6 +64,7 @@ const App = () => (
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/audiolivros/como-funciona" element={<AudiolivrosComoFunciona />} />
+          <Route path="/audiolivros/orcamento" element={<OrcamentoAudiolivros />} />
           <Route path="/raio-x" element={<RaioX />} />
           <Route path="/minha-area" element={<MinhaArea />} />
           <Route path="/minha-area/obra/:id" element={<ObraAutor />} />

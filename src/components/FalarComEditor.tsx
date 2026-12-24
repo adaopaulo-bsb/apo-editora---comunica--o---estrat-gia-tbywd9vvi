@@ -39,7 +39,7 @@ export default function FalarComEditor({ children }: { children: ReactNode }) {
         <DialogHeader>
           <DialogTitle>Falar com um editor</DialogTitle>
           <DialogDescription className="text-base text-muted-foreground">
-            Escolha com quem você quer conversar. A conversa abre no WhatsApp.
+            Escolha com quem você quer conversar. A conversa abre o WhatsApp em uma nova aba.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">

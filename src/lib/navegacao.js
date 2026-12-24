@@ -20,5 +20,11 @@ export function posicionarPagina(hash, mudouPagina, tipo, doc = document, win = 
     return
   }
   // Não substitui a restauração nativa do navegador ao voltar/avançar.
-  if (tipo !== 'POP') win.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  if (tipo !== 'POP') {
+    if (mudouPagina) {
+      const principal = doc.getElementById('conteudo-principal')
+      if (principal) principal.focus({ preventScroll: true })
+    }
+    win.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }
 }

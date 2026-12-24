@@ -62,7 +62,7 @@ const lombadas: Lombada[] = [
 ]
 
 const classeLombada =
-  'lombada flex min-h-[48px] min-w-0 items-center justify-center rounded-[4px] border-[3px] border-[#141414] px-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1E9BD7] lombada-onda max-sm:!animate-none sm:rounded-b-none sm:border-b-0 sm:px-0'
+  'lombada flex min-h-[48px] min-w-0 items-center justify-center rounded-[4px] border-[3px] border-[#141414] px-1 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414] lombada-onda max-sm:!animate-none sm:rounded-b-none sm:border-b-0 sm:px-0'
 
 const classeRotulo =
   'flex max-w-full items-center justify-center gap-1.5 rounded-[2px] border-2 border-[#141414] bg-[#FFF6E5] px-1.5 py-1 text-center text-[15px] font-extrabold leading-tight text-[#141414] sm:rotate-180 sm:whitespace-nowrap sm:px-[2px] sm:py-[7px] sm:text-[17px] sm:leading-none [font-stretch:75%] sm:[writing-mode:vertical-rl]'
@@ -80,6 +80,7 @@ function VoltarAoMenu() {
   return (
     <a
       href="#topo"
+      aria-label="Menu, voltar ao início da página"
       className="botao-pop fixed bottom-5 right-4 z-40 flex min-h-[52px] items-center gap-2 rounded-[6px_22px_6px_22px] border-[3px] border-[#FFF6E5] bg-[#141414] px-4 font-pop text-base font-extrabold text-[#FFC727] shadow-[4px_4px_0_#EC3D8A] sm:bottom-8 sm:right-8"
     >
       <svg width="18" height="22" viewBox="0 0 18 26" aria-hidden="true">
@@ -97,10 +98,50 @@ function VoltarAoMenu() {
   )
 }
 
+/* Preferência de movimento independente de login; respeita também a configuração do sistema. */
+function ControleMovimento() {
+  const [reduzir, setReduzir] = useState(() => {
+    try {
+      return localStorage.getItem('apo-reduzir-movimento') === '1'
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-apo-reduzir-movimento', reduzir)
+    try {
+      localStorage.setItem('apo-reduzir-movimento', reduzir ? '1' : '0')
+    } catch {
+      // A preferência permanece válida na sessão mesmo sem armazenamento.
+    }
+  }, [reduzir])
+
+  return (
+    <div className="mx-auto flex max-w-6xl justify-end px-4 pt-2 sm:px-6">
+      <button
+        type="button"
+        aria-pressed={reduzir}
+        onClick={() => setReduzir(atual => !atual)}
+        className="min-h-[44px] rounded-md border-2 border-[#141414] bg-[#FFF6E5] px-3 py-2 text-sm font-bold text-[#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414] aria-pressed:bg-[#FFC727]"
+      >
+        Reduzir animações
+      </button>
+    </div>
+  )
+}
+
 export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:border-2 focus:border-white focus:bg-[#141414] focus:px-4 focus:py-3 focus:text-white focus:outline focus:outline-[3px] focus:outline-[#141414] focus:outline-offset-2"
+      >
+        Pular para o conteúdo principal
+      </a>
       <header id="topo" className="bg-[#FFF6E5] font-pop text-[#141414]">
+        <ControleMovimento />
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
           <Link
             to="/"
@@ -175,7 +216,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main className="flex-1">
+      <main id="conteudo-principal" tabIndex={-1} className="flex-1">
         <Outlet />
       </main>
       <footer className="border-t-4 border-[#141414] bg-[#141414] font-pop text-[#FFF6E5]">

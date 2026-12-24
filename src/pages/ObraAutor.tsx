@@ -1,5 +1,5 @@
 /* Minha área: acompanhamento de uma obra pelo autor (aprovações, etapas, arquivos e recados) */
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
 import ApoAudio from '@/components/ApoAudio'
@@ -18,10 +18,19 @@ import {
 } from '@/lib/editorial'
 
 const campo =
-  'w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-[17px] outline-none focus:shadow-[4px_4px_0_#1E9BD7]'
+  'w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-[17px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] focus:shadow-[4px_4px_0_#141414]'
 
 function Pendente({ e, aoResponder }: { e: Entrega; aoResponder: () => void }) {
   const [modo, setModo] = useState<'' | 'ajustes'>('')
+  const comentarioRef = useRef<HTMLTextAreaElement | null>(null)
+  const ajustesRef = useRef<HTMLButtonElement | null>(null)
+  const modoAnteriorRef = useRef(modo)
+  useEffect(() => {
+    if (modoAnteriorRef.current === modo) return
+    modoAnteriorRef.current = modo
+    if (modo === 'ajustes') comentarioRef.current?.focus()
+    else ajustesRef.current?.focus()
+  }, [modo])
   const [comentario, setComentario] = useState('')
   const [anexo, setAnexo] = useState<File | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -89,6 +98,7 @@ function Pendente({ e, aoResponder }: { e: Entrega; aoResponder: () => void }) {
           </button>
           <button
             type="button"
+            ref={ajustesRef}
             onClick={() => setModo('ajustes')}
             className="botao-pop flex min-h-[58px] items-center justify-between rounded-[28px_6px_28px_6px] border-[3px] border-[#141414] bg-[#FFF6E5] px-[18px] text-lg font-bold shadow-[5px_5px_0_#141414]"
           >
@@ -104,6 +114,7 @@ function Pendente({ e, aoResponder }: { e: Entrega; aoResponder: () => void }) {
               rows={4}
               maxLength={4000}
               className={campo}
+              ref={comentarioRef}
               value={comentario}
               onChange={(ev) => setComentario(ev.target.value)}
             />
