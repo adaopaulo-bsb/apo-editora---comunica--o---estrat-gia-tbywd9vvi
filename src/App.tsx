@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import { useLayoutEffect, useRef } from 'react'
 import { posicionarPagina } from './lib/navegacao'
+import { aplicarSeoPublico } from './lib/seoPublico'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -57,6 +58,7 @@ function NavegacaoPagina() {
       const titulo =
         titulosRotas.find(([rota]) => matchPath(rota, pathname))?.[1] ?? 'Página não encontrada'
       document.title = titulo === MARCA.nome ? titulo : titulo + ' | ' + MARCA.nome
+      aplicarSeoPublico(pathname)
     }
     const quadro = requestAnimationFrame(() => posicionarPagina(hash, mudouPagina, tipo))
     return () => cancelAnimationFrame(quadro)
