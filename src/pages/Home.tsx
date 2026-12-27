@@ -371,12 +371,12 @@ const CartaoEquipe = ({
         </div>
       </div>
       {children}
-      <div onPointerLeave={(e) => e.pointerType === 'mouse' && setAberto(false)}>
+      <div>
         <button
           type="button"
           aria-expanded={aberto}
           aria-controls={id}
-          onPointerEnter={(e) => e.pointerType === 'mouse' && setAberto(true)}
+          aria-label={(aberto ? 'Ocultar trajetória de ' : 'Ver trajetória completa de ') + nome}
           onClick={() => setAberto((v) => !v)}
           className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-pop text-base font-extrabold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
         >
@@ -398,12 +398,7 @@ const CartaoEquipe = ({
             />
           </svg>
         </button>
-        <div
-          id={id}
-          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-            aberto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-          }`}
-        >
+        <div id={id} hidden={!aberto}>
           <div className="overflow-hidden">
             <div className="mt-4 border-t-[3px] border-[#141414] pt-4">
               <p className="font-pop text-xs font-bold uppercase tracking-[1px] text-terracota">
