@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import LeituraNota from '@/components/LeituraNota'
 import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
+import OrcamentoComercial from '@/components/OrcamentoComercial'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
@@ -106,6 +107,7 @@ export default function RaioX() {
   const [limite, setLimite] = useState(2)
   const [usados, setUsados] = useState(0)
   const [demorou, setDemorou] = useState(false)
+  const [filaIndisponivel, setFilaIndisponivel] = useState('')
   const espera = useRef<number | undefined>(undefined)
   const limiteAtingido = usados >= limite
 
@@ -120,6 +122,14 @@ export default function RaioX() {
     if (passo !== 2 && passo !== 3) return
     let ativo = true
     void (async () => {
+      try {
+        const cota = await pb.send<{ limite: number; usadas: number }>('/backend/v1/raio-x/cota', { method: 'GET', requestKey: null })
+        if (ativo) { setLimite(cota.limite); setUsados(cota.usadas) }
+        return
+      } catch {
+        // Compatibilidade caso a rota ainda não esteja disponível; o gatilho
+        // continua sendo a autoridade e não inicia job quando a cota falha.
+      }
       try {
         const c = await pb
           .collection('config')
@@ -250,6 +260,7 @@ export default function RaioX() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
+    if (limiteAtingido) return setErro('O limite de Raio-X gratuitos foi alcançado. Fale com um editor.')
     if (!arquivo) return setErro('Escolha o arquivo do manuscrito.')
     if (arquivo.size === 0)
       return setErro(
@@ -279,6 +290,18 @@ export default function RaioX() {
       await pb.collection('arquivos').create(fd)
       setObraId(o.id)
       setPasso(4)
+      setFilaIndisponivel('')
+      try {
+        const cota = await pb.send<{ limite: number; usadas: number; situacao: string }>('/backend/v1/raio-x/cota', {
+          method: 'GET', query: { obra: o.id }, requestKey: null,
+        })
+        if (cota.situacao === 'limite' || cota.situacao === 'sem_job') {
+          setFilaIndisponivel(cota.situacao === 'limite'
+            ? 'Seu manuscrito foi recebido, mas o limite de Raio-X gratuitos foi alcançado.'
+            : 'Seu manuscrito foi recebido, mas não foi possível confirmar a análise.')
+          return
+        }
+      } catch { /* versão anterior do backend ou indisponibilidade temporária; acompanhar */ }
       acompanhar(o.id)
     } catch (err) {
       setErro(getErrorMessage(err))
@@ -543,14 +566,12 @@ export default function RaioX() {
                   Recebemos a sua obra
                 </h2>
                 <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
-                  O Raio-X está sendo preparado. Esta página se atualiza sozinha quando ele ficar
-                  pronto.
+                  {filaIndisponivel || 'O Raio-X está sendo preparado. Esta página se atualiza sozinha quando ele ficar pronto.'}
                 </p>
-                {demorou && (
+                {(demorou || filaIndisponivel) && (
                   <div className="mt-4">
                     <p className="text-base leading-relaxed text-muted-foreground">
-                      A análise está demorando mais que o normal. Se não aparecer em alguns minutos,
-                      fale com um editor.
+                      {filaIndisponivel ? 'Consulte a obra em Minha área ou fale com um editor; não é preciso reenviar o manuscrito.' : 'A análise está demorando mais que o normal. Se não aparecer em alguns minutos, fale com um editor.'}
                     </p>
                     <FalarComEditor>
                       <button
@@ -649,6 +670,7 @@ export default function RaioX() {
                     </FalarComEditor>
                   </div>
                 )}
+                <OrcamentoComercial key={obraId} obraId={obraId} />
                 <BotaoBaixarRaioX titulo={titulo} resultado={resultado} />
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do

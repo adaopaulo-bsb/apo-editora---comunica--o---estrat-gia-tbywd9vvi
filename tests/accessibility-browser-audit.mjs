@@ -30,6 +30,9 @@ const audioEntrega = { id:'audioficticio01', obra:workId, titulo:'Capítulo fict
   collectionId:'audio_teste',collectionName:'apo_audio_entregas',status:'aguardando_autor',created:date }
 const audioEntrega2 = {...audioEntrega,id:'audioficticio02',titulo:'Capítulo fictício 02'}
 const roteiroAudio = {id:'roteiroficticio01',obra:workId,titulo:'Roteiro fictício',roteiro_json:'{"blocos":[]}',reserva:500,created:date}
+const quoteCatalog = [{id:'parecer-teste',codigo:'parecer_ate_60k',nome:'Parecer editorial',unidade:'fixo',cotacao:false,min:35000,max:55000,prazoMin:3,prazoMax:5},
+  {id:'audio-teste',codigo:'audiolivro',nome:'Produção de audiolivro',unidade:'fixo',cotacao:true,min:null,max:null,prazoMin:0,prazoMax:0}]
+const quoteContext = {palavras:100,caracteres:600,paginas:0,medicaoAutomatica:true,nota:7,raioX:sampleResult.id,contratados:[],nivelSugerido:2}
 const dataset = { apo_audio_entregas:[audioEntrega,audioEntrega2], apo_audio_roteiros:[roteiroAudio], obras:[work], entregas:[delivery], raio_x:[sampleResult], recados:[{id:'recado_teste',obra:workId,texto:'Recado fictício',created:date}], config:[{id:'config_teste',valor:'10',chave:'raio_x_gratuitos_por_conta'}], pedidos:[], arquivos:[] }
 
 async function mockAuthContext(role, viewport) {
@@ -50,6 +53,19 @@ async function mockAuthContext(role, viewport) {
     // Token fictício exclusivamente na interceptação local; não é uma operação real nem grava dados.
     if (url.pathname === '/api/files/token' && request.method() === 'POST')
       return route.fulfill({status:200,headers:cors,json:{token:'token-ficticio'}})
+    if (url.pathname === '/backend/v1/raio-x/cota' && request.method() === 'GET')
+      return route.fulfill({status:200,headers:cors,json:{limite:10,usadas:0}})
+    if (url.pathname === '/backend/v1/orcamentos/'+workId+'/acao' && request.method() === 'POST') {
+      const data = request.postDataJSON()
+      if (data.acao === 'contexto') return route.fulfill({status:200,headers:cors,json:{contexto:quoteContext,catalogo:quoteCatalog}})
+      if (data.acao === 'simular' && role === 'autor') {
+        const selected = quoteCatalog.filter(i=>data.servicos.includes(i.codigo.startsWith('parecer_')?'parecer':i.codigo))
+        const items = selected.map(i=>({...i,quantidade:1,subtotalMin:i.min,subtotalMax:i.max}))
+        return route.fulfill({status:200,headers:cors,json:{plano:{...quoteContext,laudas:1,paginas:0,exemplares:0,itens:items,minimo:items.reduce((n,i)=>n+(i.min||0),0),maximo:items.reduce((n,i)=>n+(i.max||0),0),abate:false,pendentes:items.filter(i=>i.cotacao).length}}})
+      }
+      // Não simular sucesso de ações que registram dados, nem fazer chamada externa.
+      return route.fulfill({status:403,headers:cors,json:{message:'Escrita desabilitada em teste.'}})
+    }
     if (request.method() !== 'GET') return route.fulfill({status:403,headers:cors,json:{message:'Escrita desabilitada em teste.'}})
     // Abertura com preload=none: nenhuma mídia real é fornecida.
     if (url.pathname.startsWith('/api/files/')) return route.fulfill({status:404,headers:cors})
@@ -284,6 +300,17 @@ try {
             else await page.getByText(work.titulo,{exact:true}).first().waitFor({state:'visible',timeout:12000})
             await audit(route,state)
             if (state==='obra autor') {
+              const quote = page.getByRole('region',{name:'Orçamento comercial'})
+              const calc = quote.getByRole('button',{name:'Calcular estimativa'})
+              await calc.waitFor()
+              assert.ok(await quote.getByRole('spinbutton',{name:'Caracteres com espaços'}).evaluate(el=>el.readOnly))
+              await quote.getByRole('checkbox',{name:'Produção de audiolivro — sob cotação'}).check()
+              await calc.focus()
+              await page.keyboard.press('Enter')
+              await quote.getByText('Estimativa preliminar — não é proposta de contratação',{exact:true}).waitFor()
+              assert.match(await quote.innerText(),/Sob cotação/)
+              await quote.getByRole('button',{name:'Solicitar validação do editor'}).waitFor()
+              await audit(route,'estimativa comercial com item sob cotação; sem submissão')
               await page.getByRole('button',{name:'Pedir ajustes',exact:true}).first().click()
               const comentario = page.getByRole('textbox',{name:'O que você quer mudar?'})
               await comentario.waitFor()
@@ -329,6 +356,10 @@ try {
               await audit(route,'etapa 3 - arquivo fictício, sem envio')
               await page.getByRole('button',{name:'Voltar',exact:true}).click()
               await page.locator('[aria-current="step"]').filter({hasText:'2.'}).waitFor()
+            }
+            if (state==='obra editor') {
+              await page.getByRole('region',{name:'Orçamento comercial'}).getByText('Nenhuma solicitação de orçamento comercial nesta obra.').waitFor()
+              await audit(route,'painel de propostas comerciais')
             }
             if (state==='painel editor') {
               const filters = page.getByRole('group',{name:'Filtrar por etapa'})

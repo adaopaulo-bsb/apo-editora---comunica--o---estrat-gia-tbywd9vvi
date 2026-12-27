@@ -1,0 +1,29 @@
+name: APO Editora — estrutura comercial isolada
+on:
+  push:
+    branches: [integracao/comercial-pos-interface]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check pocketbase/hooks/apo_orcamentos.js
+          node --check pocketbase/hooks/arquivos_raio_x.js
+          node --check pocketbase/hooks/jobs_processor.js
+          node --check pocketbase/migrations/0037_apo_orcamento_comercial.js
+          node --test tests/apo_orcamentos.test.cjs
+      - name: PocketBase temporário — dados fictícios
+        run: |
+          version=0.26.6
+          curl --fail --location --silent --show-error "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_linux_amd64.zip" -o "$RUNNER_TEMP/pb.zip"
+          unzip -q "$RUNNER_TEMP/pb.zip" -d "$RUNNER_TEMP/apo-pb"
+          APO_POCKETBASE_BIN="$RUNNER_TEMP/apo-pb/pocketbase" python3 tests/pocketbase_orcamentos.py
