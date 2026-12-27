@@ -91,6 +91,11 @@ async function fixture(mode){
    await page.waitForURL(base+'/')
    await openLogin();await checkNoToken()
   }else{
+   for(const path of ['/acessibilidade','/audiolivros/como-funciona','/audiolivros/orcamento']){
+    await page.goto(base+path,{waitUntil:'domcontentloaded'})
+    await page.locator('main h1').waitFor()
+    assert.equal(await page.getByRole('heading',{name:'Área de conta temporariamente indisponível'}).count(),0,'rota pública permanece disponível')
+   }
    for(const path of ['/raio-x','/minha-area','/minha-area/obra/ficticia','/editor','/editor/obra/ficticia','/verify-email?token=ficticio','/_','/verificar/ficticio']){
     await page.goto(base+path,{waitUntil:'domcontentloaded'})
     await page.getByRole('heading',{name:'Área de conta temporariamente indisponível'}).waitFor()
