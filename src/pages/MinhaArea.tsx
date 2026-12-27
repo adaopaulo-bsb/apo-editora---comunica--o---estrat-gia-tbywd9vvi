@@ -104,7 +104,7 @@ function RaioXBloco({ rx, titulo }: { rx: RaioXRegistro; titulo: string }) {
             <p className="mt-1 text-[17px] leading-relaxed">{r.antes_depois.antes}</p>
           </div>
           <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-3 shadow-[4px_4px_0_#141414]">
-            <p className="font-pop text-xs font-semibold uppercase tracking-wider text-terracota">
+            <p className="font-pop text-xs font-semibold uppercase tracking-wider text-[#141414]">
               Depois
             </p>
             <p className="mt-1 text-[17px] leading-relaxed">{r.antes_depois.depois}</p>
