@@ -79,3 +79,25 @@ test('sem DOM: store vazio em memória',()=>{
  assert.equal(criarAuthStore().token,'')
  assert.equal(criarAuthStore().isValid,false)
 })
+
+test('sessão anterior inacessível não é usada e não pode ser apagada enquanto negada',()=>{
+ const f=fakeStorage()
+ f.values.set('pocketbase_auth',JSON.stringify({token,record}))
+ let acessivel=false
+ const w={}
+ Object.defineProperty(w,'localStorage',{get(){if(!acessivel)throw new Error('SecurityError');return f.storage}})
+ withWindow(w,()=>{
+  const fallback=criarAuthStore()
+  assert.equal(fallback.token,'')
+  assert.equal(fallback.isValid,false)
+  assert.equal(f.calls.length,0,'nenhuma leitura ou escrita de armazenamento inacessível')
+  fallback.clear()
+  assert.equal(fallback.token,'')
+  assert.ok(f.values.has('pocketbase_auth'),'logout em memória não pode apagar chave inacessível')
+  acessivel=true
+  // A nova carga usa o comportamento nativo; não mascarar sessão antiga persistida.
+  // Em produção, esta limitação exige logout explícito depois de reativar storage.
+  assert.equal(criarAuthStore().token,token)
+  assert.equal(fallback.token,'','fallback já iniciado não adota token antigo')
+ })
+})
