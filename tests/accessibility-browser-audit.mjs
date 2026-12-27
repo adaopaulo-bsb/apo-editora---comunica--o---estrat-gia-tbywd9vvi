@@ -203,7 +203,7 @@ try {
       assert.match(await page.title(), /Acessibilidade/)
       await page.waitForFunction(()=>document.activeElement?.id==='conteudo-principal')
       await page.getByRole('heading',{name:'Compromisso com a acessibilidade'}).waitFor()
-      await page.getByRole('heading',{name:'Programas de leitura de tela'}).waitFor()
+      await page.getByRole('heading',{name:'Softwares leitores de tela'}).waitFor()
       const declaracao = await page.locator('main').innerText()
       assert.match(declaracao,/ABNT NBR 17225:2025/)
       assert.match(declaracao,/inclusive por meio de avaliação humana/)

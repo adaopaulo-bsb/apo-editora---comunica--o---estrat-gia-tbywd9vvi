@@ -19,8 +19,8 @@ test('declaração pública acessível pelo rodapé e registrada no roteador', (
 
 test('declaração informa referências, recursos e avaliação humana sem afirmar certificação', ()=>{
   assert.match(pagina,/Compromisso com a acessibilidade/)
-  assert.match(pagina,/O site adota como referências as diretrizes internacionais WCAG 2\.2 e a norma brasileira ABNT NBR 17225:2025\. Oferece recursos de navegação por teclado, ampliação de texto, redução de animações e estrutura preparada para programas de leitura de tela\. Realizamos avaliações técnicas e mantemos um canal para identificar e solucionar eventuais barreiras\./)
-  assert.match(pagina,/Seguimos avaliando a compatibilidade com diferentes programas de leitura de tela, inclusive por meio de avaliação humana\./)
+  assert.match(pagina,/O site adota como referências as diretrizes internacionais WCAG 2\.2 e a norma brasileira ABNT NBR 17225:2025\. Oferece recursos de navegação por teclado, ampliação de texto, redução de animações e estrutura preparada para softwares leitores de tela\. Realizamos avaliações técnicas e mantemos um canal para identificar e solucionar eventuais barreiras\./)
+  assert.match(pagina,/Seguimos avaliando a compatibilidade com diferentes softwares leitores de tela, inclusive por meio de avaliação humana\./)
   assert.doesNotMatch(pagina,/certificad[oa]|conformidade integral|100% acessível/i)
   assert.match(pagina,/Não é preciso informar deficiência, diagnóstico, senha/)
   assert.match(pagina,/Nada é enviado automaticamente/)

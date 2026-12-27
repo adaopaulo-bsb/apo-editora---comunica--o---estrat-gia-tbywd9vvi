@@ -72,10 +72,11 @@ export default function Acessibilidade() {
             </p>
           </article>
           <article className={cartao}>
-            <h3 className="font-pop text-xl font-extrabold">Programas de leitura de tela</h3>
+            <h3 className="font-pop text-xl font-extrabold">Softwares leitores de tela</h3>
             <p className="mt-2 leading-relaxed">
-              A estrutura usa títulos, rótulos, regiões de navegação e mensagens de estado.
-              Seguimos avaliando a compatibilidade com diferentes programas de leitura de tela,
+              Essas tecnologias assistivas permitem a pessoas cegas ou com baixa visão navegar pelo
+              site. A estrutura usa títulos, rótulos, regiões de navegação e mensagens de estado.
+              Seguimos avaliando a compatibilidade com diferentes softwares leitores de tela,
               inclusive por meio de avaliação humana.
             </p>
           </article>
@@ -107,7 +108,7 @@ export default function Acessibilidade() {
           <p className="mt-4 max-w-[75ch] leading-relaxed">
             O site adota como referências as diretrizes internacionais WCAG 2.2 e a norma brasileira
             ABNT NBR 17225:2025. Oferece recursos de navegação por teclado, ampliação de texto,
-            redução de animações e estrutura preparada para programas de leitura de tela. Realizamos
+            redução de animações e estrutura preparada para softwares leitores de tela. Realizamos
             avaliações técnicas e mantemos um canal para identificar e solucionar eventuais barreiras.
           </p>
         </div>
