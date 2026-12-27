@@ -515,8 +515,7 @@ export default function RaioX() {
                 onChange={(e) => setAceite(e.target.checked)}
               />
               <span>
-                Autorizo o uso do manuscrito para gerar a análise prévia. O texto é privado: só eu e
-                os editores da APO temos acesso.
+                Autorizo o uso do manuscrito para gerar a análise prévia. A obra não será publicada por este envio; um trecho poderá ser processado com apoio de serviços de inteligência artificial.
               </span>
             </label>
             <button

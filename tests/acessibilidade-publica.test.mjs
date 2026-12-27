@@ -34,3 +34,9 @@ test('contatos da equipe são reusados, relato sem formulário e sem rede autom�
   assert.match(pagina,/target="_blank"\s+rel="noopener noreferrer"/)
   assert.doesNotMatch(pagina,/<(?:form|input|textarea)\b|fetch\(|pb\./)
 })
+
+test('autorização do Raio-X não confunde obra não publicada com processamento de terceiros', ()=>{
+  const raioX = readFileSync('src/pages/RaioX.tsx','utf8')
+  assert.match(raioX,/Autorizo o uso do manuscrito para gerar a análise prévia\. A obra não será publicada por este envio; um trecho poderá ser processado com apoio de serviços de inteligência artificial\./)
+  assert.doesNotMatch(raioX,/só eu e\s+os editores da APO temos acesso/)
+})
