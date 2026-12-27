@@ -77,6 +77,9 @@ export default function RaioX() {
   const etapaAtualRef = useRef<HTMLLIElement | null>(null)
   const etapaAnteriorRef = useRef<Passo>(passo)
   const [erro, setErro] = useState('')
+  const [campoComErro, setCampoComErro] = useState<'arquivo' | 'aceite' | null>(null)
+  const arquivoRef = useRef<HTMLInputElement>(null)
+  const aceiteRef = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState(false)
   // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
   const [aguardandoEmail, setAguardandoEmail] = useState(false)
@@ -248,16 +251,30 @@ export default function RaioX() {
     espera.current = window.setTimeout(() => setDemorou(true), 5 * 60 * 1000)
   }
 
+  function sinalizarErroCampo(campo: 'arquivo' | 'aceite', mensagem: string) {
+    setCampoComErro(campo)
+    setErro(mensagem)
+    ;(campo === 'arquivo' ? arquivoRef : aceiteRef).current?.focus()
+  }
+
+  function limparErroCampo(campo: 'arquivo' | 'aceite') {
+    if (campoComErro === campo) {
+      setCampoComErro(null)
+      setErro('')
+    }
+  }
+
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    if (!arquivo) return setErro('Escolha o arquivo do manuscrito.')
+    if (!arquivo) return sinalizarErroCampo('arquivo', 'Escolha o arquivo do manuscrito.')
     if (arquivo.size === 0)
-      return setErro(
+      return sinalizarErroCampo('arquivo',
         'Este arquivo está vazio. Abra-o no seu computador, salve de novo e envie outra vez.',
       )
     if (arquivo.size > 25 * 1024 * 1024)
-      return setErro('O arquivo passa de 25 MB. Envie uma versão menor.')
-    if (!aceite) return setErro('É preciso aceitar o uso do manuscrito para a análise.')
+      return sinalizarErroCampo('arquivo', 'O arquivo passa de 25 MB. Envie uma versão menor.')
+    if (!aceite) return sinalizarErroCampo('aceite', 'É preciso aceitar o uso do manuscrito para a análise.')
+    setCampoComErro(null)
     setErro('')
     setEnviando(true)
     try {
@@ -325,6 +342,7 @@ export default function RaioX() {
 
         {erro && (
           <p
+            id="raio-x-erro"
             role="alert"
             className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 font-pop text-[15px] font-semibold text-[#141414] shadow-[4px_4px_0_#E2491F]"
           >
@@ -509,17 +527,29 @@ export default function RaioX() {
             >
               <input
                 className={campo}
+                ref={arquivoRef}
                 type="file"
+                aria-invalid={campoComErro === 'arquivo' || undefined}
+                aria-describedby={campoComErro === 'arquivo' ? 'raio-x-erro' : undefined}
                 accept=".pdf,.doc,.docx,.rtf,.txt,.epub"
-                onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  setArquivo(e.target.files?.[0] ?? null)
+                  limparErroCampo('arquivo')
+                }}
               />
             </Campo>
             <label className="flex items-start gap-3 font-pop text-[15px] leading-snug text-[#141414]">
               <input
+                ref={aceiteRef}
                 type="checkbox"
                 className="mt-0.5 h-5 w-5 flex-none accent-[#141414]"
                 checked={aceite}
-                onChange={(e) => setAceite(e.target.checked)}
+                aria-invalid={campoComErro === 'aceite' || undefined}
+                aria-describedby={campoComErro === 'aceite' ? 'raio-x-erro' : undefined}
+                onChange={(e) => {
+                  setAceite(e.target.checked)
+                  limparErroCampo('aceite')
+                }}
               />
               <span>
                 Autorizo o uso do manuscrito para gerar a análise prévia. A obra não será publicada
@@ -537,7 +567,11 @@ export default function RaioX() {
             </button>
             <button
               type="button"
-              onClick={() => setPasso(2)}
+              onClick={() => {
+                setCampoComErro(null)
+                setErro('')
+                setPasso(2)
+              }}
               className="ml-5 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
             >
               Voltar
