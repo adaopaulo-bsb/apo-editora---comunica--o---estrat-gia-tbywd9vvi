@@ -41,8 +41,8 @@ export default function Acessibilidade() {
             Acessibilidade
           </h1>
           <p className="mt-5 max-w-[65ch] text-lg font-semibold leading-relaxed">
-            Queremos que o site da Editora <MarcaLivr /> possa ser usado por todas as pessoas, inclusive
-            pessoas cegas, com baixa visão ou que navegam sem mouse.
+            Queremos que o site da Editora <MarcaLivr /> possa ser usado por todas as pessoas,
+            inclusive pessoas cegas, com baixa visão ou que navegam sem mouse.
           </p>
           <a
             href="#relatar-barreira"

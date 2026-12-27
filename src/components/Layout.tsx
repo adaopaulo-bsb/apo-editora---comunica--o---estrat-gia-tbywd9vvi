@@ -239,7 +239,10 @@ export default function Layout() {
             href="/#audiolivros"
             className="inline-flex min-h-[44px] w-fit items-center gap-2 font-bold text-[#FFC727] underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FFC727]"
           >
-            <Headphones aria-hidden="true" className="h-5 w-5" /> <span><TextoLivr texto={MARCA.audiolivros} /></span>
+            <Headphones aria-hidden="true" className="h-5 w-5" />{' '}
+            <span>
+              <TextoLivr texto={MARCA.audiolivros} />
+            </span>
           </a>
           <Link
             to="/acessibilidade"

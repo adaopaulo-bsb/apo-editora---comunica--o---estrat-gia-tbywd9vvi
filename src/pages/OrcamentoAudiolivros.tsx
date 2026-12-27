@@ -110,7 +110,9 @@ export default function OrcamentoAudiolivros() {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
-            <Fita><MarcaLivr /> Audiolivros</Fita>
+            <Fita>
+              <MarcaLivr /> Audiolivros
+            </Fita>
           </div>
           <h1
             id="orcamento-audio-titulo"

@@ -54,7 +54,9 @@ export default function AudiolivrosComoFunciona() {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
-            <Fita><MarcaLivr /> Audiolivros</Fita>
+            <Fita>
+              <MarcaLivr /> Audiolivros
+            </Fita>
           </div>
           <div className="grid min-w-0 grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className="min-w-0">
@@ -77,8 +79,8 @@ export default function AudiolivrosComoFunciona() {
             <div className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-[#FFF6E5] p-6 shadow-[6px_6px_0_#141414]">
               <p className="font-pop text-xl font-extrabold">Uma parceria especializada</p>
               <p className="mt-3 text-base leading-relaxed">
-                Editora <MarcaLivr /> e Imagem Acústica Audiodescrição, com supervisão técnica e artística de
-                Aline Corrêa.
+                Editora <MarcaLivr /> e Imagem Acústica Audiodescrição, com supervisão técnica e
+                artística de Aline Corrêa.
               </p>
               <a
                 href="#parceria-tecnica"
@@ -208,7 +210,8 @@ export default function AudiolivrosComoFunciona() {
           Sua obra pode ganhar voz.
         </h2>
         <p className="mt-3 text-lg leading-relaxed">
-          Prepare o escopo para que a Editora <MarcaLivr /> avalie o orçamento e o prazo conforme o projeto.
+          Prepare o escopo para que a Editora <MarcaLivr /> avalie o orçamento e o prazo conforme o
+          projeto.
         </p>
         <div className="mt-6 grid min-w-0 max-w-[450px] grid-cols-1">
           <a href="/audiolivros/orcamento" className={`${classeBotaoLivro()} w-full ${foco}`}>

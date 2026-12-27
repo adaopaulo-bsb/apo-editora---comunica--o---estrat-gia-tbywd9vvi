@@ -406,7 +406,9 @@ const CartaoEquipe = ({
                 {dados.rotulo}
               </p>
               <h4 className="mt-1 font-pop text-xl font-extrabold leading-tight">{dados.titulo}</h4>
-              <p className="mt-2 text-base leading-snug text-muted-foreground"><TextoLivr texto={dados.texto} /></p>
+              <p className="mt-2 text-base leading-snug text-muted-foreground">
+                <TextoLivr texto={dados.texto} />
+              </p>
               <div className="mt-3">
                 {dados.itens.map(([quando, cargo, onde, texto]) => (
                   <div key={cargo} className="border-t-2 border-dashed border-[#141414]/30 py-3">
@@ -456,7 +458,8 @@ export default function Home() {
             merece uma edição à altura da <Destaque>sua história</Destaque>
           </h1>
           <p className="max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            A Editora <MarcaLivr /> reúne profissionais experientes em edição de livros, com apoio de IA.
+            A Editora <MarcaLivr /> reúne profissionais experientes em edição de livros, com apoio
+            de IA.
           </p>
           <p className="max-w-xl rounded-[4px_26px_4px_26px] border-[3px] border-[#141414] bg-white px-[18px] py-4 text-base leading-relaxed shadow-[6px_6px_0_#1E9BD7] sm:text-[17px]">
             Responda a um questionário, envie seu manuscrito e receba, sem custo, o{' '}
@@ -538,7 +541,9 @@ export default function Home() {
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
                 <Headphones aria-hidden="true" className="h-7 w-7" />
               </span>
-              <Fita><MarcaLivr /> Audiolivros</Fita>
+              <Fita>
+                <MarcaLivr /> Audiolivros
+              </Fita>
             </div>
             <h2
               id="audiolivros-titulo"
@@ -767,7 +772,8 @@ export default function Home() {
                     Comunicóloga, audiodescritora e empresária, licenciada em Letras – Língua
                     Portuguesa pela UEPA. Há mais de duas décadas atua em defesa dos direitos das
                     pessoas com deficiência. É fundadora da Imagem Acústica Audiodescrição e
-                    idealizadora e apresentadora do videocast <i>Vista Sonora</i>. Na <MarcaLivr /> Audiolivros, exerce a supervisão técnica e artística da narração.
+                    idealizadora e apresentadora do videocast <i>Vista Sonora</i>. Na <MarcaLivr />{' '}
+                    Audiolivros, exerce a supervisão técnica e artística da narração.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {['Audiodescrição', 'Acessibilidade', 'Direção vocal'].map((c) => (
