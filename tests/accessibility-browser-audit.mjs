@@ -127,6 +127,16 @@ try {
         if (route==='/raio-x' || route==='/minha-area') {
           const botao = page.locator('form button[type="submit"]')
           assert.equal(await botao.count(),1,'Envio declarado explicitamente no HTML')
+          await botao.focus()
+          const anel = await botao.evaluate(el=>{
+            const estilo=getComputedStyle(el)
+            return {visivel:el.matches(':focus-visible'),cor:estilo.outlineColor,largura:estilo.outlineWidth,offset:estilo.outlineOffset,halo:estilo.boxShadow}
+          })
+          assert.equal(anel.visivel,true,'Foco pelo teclado')
+          assert.equal(anel.cor,'rgb(20, 20, 20)')
+          assert.equal(anel.largura,'3px')
+          assert.equal(anel.offset,'3px')
+          assert.match(anel.halo,/rgb\(255, 246, 229\).*0px 0px 0px 3px/,'Halo claro de contraste')
           const nome = route==='/raio-x'?'Criar conta e continuar':'Entrar'
           assert.equal(await page.getByRole('button',{name:nome,exact:true}).getAttribute('type'),'submit')
           if (route==='/raio-x') {
@@ -163,6 +173,18 @@ try {
       assert.equal(await skip.evaluate(el=>document.activeElement===el),true,'Primeiro Tab no link de salto')
       await page.keyboard.press('Enter')
       assert.equal(await page.locator('#conteudo-principal').evaluate(el=>document.activeElement===el),true,'Link de salto move o foco')
+      await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}))
+      const menu = page.getByRole('link',{name:'Menu, voltar ao início da página'})
+      await menu.waitFor()
+      await menu.focus()
+      assert.equal(await menu.evaluate(el=>getComputedStyle(el).outlineColor),'rgb(20, 20, 20)')
+      assert.match(await menu.evaluate(el=>getComputedStyle(el).boxShadow),/rgb\(255, 246, 229\)/)
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(()=>document.activeElement?.id==='topo')
+      await page.waitForFunction(()=>window.scrollY===0)
+      await menu.waitFor({state:'hidden'})
+      await page.keyboard.press('Tab')
+      assert.ok(await page.getByRole('button',{name:'Reduzir animações'}).evaluate(el=>el===document.activeElement),'Tab segue do menu ao primeiro controle do cabeçalho')
       const navigation = page.getByRole('navigation',{name:'Principal'})
       assert.equal(await navigation.getByRole('link',{name:'Minha Área',exact:true}).getAttribute('href'),'/minha-area')
       assert.match(await page.locator('main').innerText(),/Literatura inclusiva\. Sua história ganha voz\./)

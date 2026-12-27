@@ -81,6 +81,7 @@ function VoltarAoMenu() {
   return (
     <a
       href="#topo"
+      onClick={() => document.getElementById('topo')?.focus({ preventScroll: true })}
       aria-label="Menu, voltar ao início da página"
       className="botao-pop fixed bottom-5 right-4 z-40 flex min-h-[52px] items-center gap-2 rounded-[6px_22px_6px_22px] border-[3px] border-[#FFF6E5] bg-[#141414] px-4 font-pop text-base font-extrabold text-[#FFC727] shadow-[4px_4px_0_#EC3D8A] sm:bottom-8 sm:right-8"
     >
@@ -141,7 +142,7 @@ export default function Layout() {
       >
         Pular para o conteúdo principal
       </a>
-      <header id="topo" className="bg-[#FFF6E5] font-pop text-[#141414]">
+      <header id="topo" tabIndex={-1} className="bg-[#FFF6E5] font-pop text-[#141414]">
         <ControleMovimento />
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
           <div className="flex max-w-full flex-col items-start gap-1 sm:pb-8">
