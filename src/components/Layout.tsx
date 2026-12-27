@@ -1,7 +1,7 @@
 /* Layout: cabeçalho (estante "Pop do Cerrado") e rodapé do site público da APO Editora */
 import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
-import { Headphones } from 'lucide-react'
+import { Accessibility, Headphones } from 'lucide-react'
 import Orcamento from '@/components/Orcamento'
 
 /* Cada item do menu é a lombada de um livro na estante. */
@@ -237,6 +237,12 @@ export default function Layout() {
           >
             <Headphones aria-hidden="true" className="h-5 w-5" /> APO Audiolivros
           </a>
+          <Link
+            to="/acessibilidade"
+            className="inline-flex min-h-[44px] w-fit max-w-full items-center gap-2 font-bold text-[#FFC727] underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FFC727]"
+          >
+            <Accessibility aria-hidden="true" className="h-5 w-5 shrink-0" /> Acessibilidade e relato de barreiras
+          </Link>
           <p className="max-w-xl text-base leading-relaxed text-[#FFF6E5]">
             Uma iniciativa da APO Comunicação &amp; Estratégia. Cada obra é conduzida por um editor,
             com apoio de inteligência artificial em etapas do trabalho.
