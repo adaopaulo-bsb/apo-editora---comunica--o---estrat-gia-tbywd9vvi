@@ -150,7 +150,7 @@ export default function Editor() {
             type="button"
             aria-pressed={filtro === id}
             onClick={() => setFiltro(id)}
-            className={`min-h-[44px] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] px-4 text-[15px] font-bold ${
+            className={`min-h-[44px] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] px-4 text-[15px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] ${
               filtro === id ? 'bg-[#141414] text-[#FFC727]' : 'bg-[#FFF6E5] hover:bg-[#FFE08A]'
             }`}
           >
@@ -159,6 +159,7 @@ export default function Editor() {
         ))}
       </div>
 
+      <p role="status" className="sr-only">{carregando ? 'Carregando obras.' : `${visiveis.length} ${visiveis.length === 1 ? 'obra encontrada' : 'obras encontradas'}.`}</p>
       {carregando && <p className="mt-8 text-lg">Carregando…</p>}
       {!carregando && visiveis.length === 0 && (
         <p className="mt-8 text-lg text-muted-foreground">Nenhuma obra nesta etapa.</p>

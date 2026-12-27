@@ -9,25 +9,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Seta } from '@/components/pop'
+import { contatosEditoriais } from '@/lib/contatosEditoriais'
 
-const editores = [
-  {
-    nome: 'Adão Paulo Oliveira',
-    papel: 'Editor',
-    telefone: '5561999656652',
-    retrato: '/equipe/adao.jpg',
-    cor: '#FFC727',
-    sombra: 'shadow-[5px_5px_0_#FFC727]',
-  },
-  {
-    nome: 'Tati Rocha',
-    papel: 'Editora-associada',
-    telefone: '5561999395260',
-    retrato: '/equipe/tati.jpg',
-    cor: '#EC3D8A',
-    sombra: 'shadow-[5px_5px_0_#EC3D8A]',
-  },
-]
 
 const mensagem = 'Olá! Vim pelo site da APO Editora e gostaria de falar sobre a minha obra.'
 
@@ -39,11 +22,11 @@ export default function FalarComEditor({ children }: { children: ReactNode }) {
         <DialogHeader>
           <DialogTitle>Falar com um editor</DialogTitle>
           <DialogDescription className="text-base text-muted-foreground">
-            Escolha com quem você quer conversar. A conversa abre no WhatsApp.
+            Escolha com quem você quer conversar. A conversa abre o WhatsApp em uma nova aba.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          {editores.map((e) => (
+          {contatosEditoriais.map((e) => (
             <a
               key={e.telefone}
               href={`https://wa.me/${e.telefone}?text=${encodeURIComponent(mensagem)}`}

@@ -11,7 +11,7 @@ const NotFound = () => {
   }, [location.pathname])
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-5 font-pop text-[#141414]">
+    <main id="conteudo-principal" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-background px-5 font-pop text-[#141414]">
       <div className="relative flex max-w-md flex-col items-start gap-5">
         <LivroVoando
           esquerda={CORES.rosa}
