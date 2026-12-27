@@ -40,7 +40,7 @@ test('armazenamento normal preserva implementação, chave e logout originais',(
   assert.equal(f.values.size,0)
  })
 })
-test('getter negado seleciona memória vazia; sem token ou credencial alternativa',()=>{
+test('getter negado recusa login e qualquer armazenamento de credencial',()=>{
  const w={}
  Object.defineProperty(w,'localStorage',{get(){throw new Error('SecurityError')}})
  withWindow(w,()=>{
@@ -49,15 +49,15 @@ test('getter negado seleciona memória vazia; sem token ou credencial alternativ
   assert.equal(store instanceof LocalAuthStore,false)
   assert.equal(store.token,'')
   assert.equal(store.isValid,false)
-  store.save(token,record)
-  assert.equal(store.token,token)
-  assert.equal(criarAuthStore().token,'','nova sessão não persiste token')
+  assert.throws(()=>store.save(token,record),/armazenamento local/i)
+  assert.equal(store.token,'')
+  assert.equal(criarAuthStore().token,'','nova sessão continua vazia')
   store.clear()
   assert.equal(store.isValid,false)
   assert.equal(store.record,null)
  })
 })
-for(const method of ['get','set','remove'])test('método '+method+' negado: memória isolada sem acessar token anterior',()=>{
+for(const method of ['get','set','remove'])test('método '+method+' negado: sessão bloqueada sem acessar token anterior',()=>{
  const f=fakeStorage(method)
  f.values.set('pocketbase_auth',JSON.stringify({token:'anterior-sintetico',record:null}))
  withWindow({localStorage:f.storage},()=>{
@@ -65,8 +65,8 @@ for(const method of ['get','set','remove'])test('método '+method+' negado: mem�
   assert.equal(store instanceof LocalAuthStore,false)
   assert.equal(store.token,'')
   assert.equal(store.isValid,false)
-  store.save(token,record)
-  assert.equal(store.token,token)
+  assert.throws(()=>store.save(token,record),/armazenamento local/i)
+  assert.equal(store.token,'')
   store.clear()
   assert.equal(store.token,'')
   assert.equal(store.record,null)
@@ -78,6 +78,7 @@ for(const method of ['get','set','remove'])test('método '+method+' negado: mem�
 test('sem DOM: store vazio em memória',()=>{
  assert.equal(criarAuthStore().token,'')
  assert.equal(criarAuthStore().isValid,false)
+ assert.throws(()=>criarAuthStore().save(token,record),/armazenamento local/i)
 })
 
 test('sessão anterior inacessível não é usada e não pode ser apagada enquanto negada',()=>{
