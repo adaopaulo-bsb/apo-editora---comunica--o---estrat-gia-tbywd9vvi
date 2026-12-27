@@ -15,8 +15,19 @@ const browser=await chromium.launch()
 const report=[]
 async function fixture(mode){
  const ctx=await browser.newContext({viewport:{width:320,height:700},reducedMotion:'reduce',serviceWorkers:'block'})
- if(mode==='getter') await ctx.addInitScript(({origin})=>{if(location.origin===origin)Object.defineProperty(window,'localStorage',{get(){throw new DOMException('armazenamento indisponível','SecurityError')}})},{origin})
- if(mode==='methods') await ctx.addInitScript(({origin})=>{if(location.origin===origin)for(const key of ['getItem','setItem','removeItem'])Storage.prototype[key]=()=>{throw new DOMException('armazenamento indisponível','SecurityError')}},{origin})
+ // Uma credencial antiga exclusivamente sintética existe antes da restrição.
+ // A aplicação deve iniciar deslogada, nunca enviá-la ao backend de fixture.
+ const anterior={token:token.replace(/ficticio$/,'anterior'),record}
+ if(mode==='getter') await ctx.addInitScript(({origin,anterior})=>{
+  if(location.origin!==origin)return
+  localStorage.setItem('pocketbase_auth',JSON.stringify(anterior))
+  Object.defineProperty(window,'localStorage',{get(){throw new DOMException('armazenamento indisponível','SecurityError')}})
+ },{origin,anterior})
+ if(mode==='methods') await ctx.addInitScript(({origin,anterior})=>{
+  if(location.origin!==origin)return
+  localStorage.setItem('pocketbase_auth',JSON.stringify(anterior))
+  for(const key of ['getItem','setItem','removeItem'])Storage.prototype[key]=()=>{throw new DOMException('armazenamento indisponível','SecurityError')}
+ },{origin,anterior})
  const traffic={authCalls:0,authorizedReads:0,unauthorizedReads:0,otherWrites:0}
  await ctx.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url())
@@ -70,6 +81,7 @@ async function fixture(mode){
   assert.equal(await motion.getAttribute('aria-pressed'),'true')
   await openLogin();await checkNoToken()
   assert.equal(traffic.authorizedReads,0)
+  assert.equal(traffic.unauthorizedReads,0,'nenhuma tentativa com token antigo em fallback')
   await login()
   assert.ok(traffic.authorizedReads>=1)
   if(mode==='normal'){
