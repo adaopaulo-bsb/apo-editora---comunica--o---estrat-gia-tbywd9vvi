@@ -1,4 +1,4 @@
-/* Minha área: acompanhamento de uma obra pelo autor (aprovações, etapas, arquivos e recados) */
+/* Minha Área: acompanhamento de uma obra pelo autor (aprovações, etapas, arquivos e recados) */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
@@ -193,7 +193,7 @@ export default function ObraAutor() {
           to="/minha-area"
           className="mt-4 inline-flex min-h-[44px] items-center gap-2 font-bold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
         >
-          Ir para a Minha área
+          Ir para Minha Área
           <Seta />
         </Link>
       </section>
@@ -215,7 +215,7 @@ export default function ObraAutor() {
           <span className="rotate-180">
             <Seta />
           </span>
-          Minhas obras
+          Voltar às minhas obras
         </Link>
         <h1 className="mt-2 text-[38px] font-extrabold leading-[1.1] [font-stretch:82%]">
           <Destaque cor={CORES.amarelo} giro={-2}>
@@ -235,7 +235,7 @@ export default function ObraAutor() {
         className="rounded-[4px_4px_32px_4px] border-[3px] border-[#141414] bg-white px-3.5 pb-3.5 pt-[18px] shadow-[6px_6px_0_#1E9BD7]"
       >
         <h2 id="t-onde" className="ml-1 text-2xl font-extrabold">
-          Onde está o seu livro
+          Andamento da obra
         </h2>
         <ol className="mt-3">
           {etapasDaObra(obra).map((e, i, todas) => {

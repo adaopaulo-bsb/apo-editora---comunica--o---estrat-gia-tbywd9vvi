@@ -1,4 +1,4 @@
-/* Área do editor: painel com todas as obras, contadores e filtro por etapa */
+/* Área do Editor: painel com todas as obras, contadores e filtro por etapa */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
@@ -19,18 +19,18 @@ const sombras = ['#1E9BD7', '#EC3D8A', '#1FA463', '#FFC727']
 export function SemAcesso() {
   return (
     <section className="mx-auto max-w-xl px-5 py-16 font-pop text-[#141414]">
-      <Fita>Área do editor</Fita>
+      <Fita>Área do Editor</Fita>
       <h1 className="mt-4 text-[36px] font-extrabold leading-tight [font-stretch:82%]">
         Esta área é só da equipe editorial
       </h1>
       <p className="mt-3 text-[17px] text-muted-foreground">
-        Entre com a sua conta de editor na Minha área e volte aqui.
+        Entre com sua conta em “Minha Área”. Depois, acesse “Área do Editor”.
       </p>
       <Link
         to="/minha-area"
         className="mt-6 inline-flex min-h-[44px] items-center gap-2 text-base font-bold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
       >
-        Ir para a Minha área
+        Ir para Minha Área
         <Seta />
       </Link>
     </section>
@@ -112,7 +112,7 @@ export default function Editor() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 font-pop text-[#141414] sm:px-6">
-      <Fita>Área do editor</Fita>
+      <Fita>Área do Editor</Fita>
       <h1 className="mt-4 text-[36px] font-extrabold leading-[1.1] [font-stretch:82%] sm:text-[44px]">
         {nome ? `Olá, ${nome}. ` : ''}
         <Destaque cor={CORES.rosa} giro={-2}>
