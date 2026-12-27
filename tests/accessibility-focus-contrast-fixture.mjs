@@ -26,7 +26,8 @@ const same=(a,b)=>a&&b&&a.every((v,i)=>Math.abs(v-b[i])<=2)
 async function context(viewport,storageBlocked=false){
  const ctx=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'})
  await ctx.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort())
- if(storageBlocked)await ctx.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Armazenamento simulado indisponível','SecurityError')}}))
+ if(storageBlocked==='getter')await ctx.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Armazenamento simulado indisponível','SecurityError')}}))
+ if(storageBlocked==='methods')await ctx.addInitScript(()=>{for(const k of ['getItem','setItem'])Storage.prototype[k]=()=>{throw new DOMException('Armazenamento simulado indisponível','SecurityError')}})
  return ctx
 }
 async function snapFocus(page,loc,nome,width){
@@ -62,6 +63,7 @@ async function snapFocus(page,loc,nome,width){
 try{
  for(const viewport of [{width:1280,height:900},{width:640,height:720},{width:320,height:700}]){
   const width=viewport.width,ctx=await context(viewport),page=await ctx.newPage()
+  page.setDefaultTimeout(10000)
   try{
    await page.goto(base,{waitUntil:'domcontentloaded'})
    await page.locator('main').waitFor()
@@ -75,7 +77,7 @@ try{
    await page.screenshot({path:join(out,'equipe-'+width+'.png')})
    await snapFocus(page,page.getByRole('link',{name:'Fazer o Raio-X gratuito'}).first(),'raiox',width)
    await snapFocus(page,page.getByRole('link',{name:'Conhecer a equipe'}).first(),'equipe',width)
-   await snapFocus(page,page.getByRole('link',{name:'Orçamento de audiolivro'}).first(),'orcamento-audio',width)
+   await snapFocus(page,page.locator('a[href="/audiolivros/orcamento"]').first(),'orcamento-audio',width)
    const footer=page.locator('footer')
    await snapFocus(page,footer.getByRole('link',{name:'Acessibilidade e relato de barreiras'}),'rodape',width)
    const menu=page.getByRole('link',{name:'Menu, voltar ao início da página'})
@@ -105,6 +107,7 @@ try{
    report.push({kind:'modal',width,guard:guarda,sequence,restored,axe:{violations:axe.violations.map(x=>x.id),incomplete:axe.incomplete.map(x=>x.id)}})
    const movimento=page.getByRole('button',{name:'Reduzir animações'})
    await movimento.click()
+   await page.waitForFunction(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
    const motion1=await page.evaluate(()=>({attribute:document.documentElement.hasAttribute('data-apo-reduzir-movimento'),stored:localStorage.getItem('apo-reduzir-movimento'),behavior:getComputedStyle(document.documentElement).scrollBehavior}))
    await page.reload()
    await page.getByRole('button',{name:'Reduzir animações',pressed:true}).waitFor()
@@ -125,14 +128,20 @@ try{
   }catch(error){errors.push({width,error:String(error)})}
   await ctx.close()
  }
- const blocked=await context({width:320,height:700},true),page=await blocked.newPage()
- try{
-  await page.goto(base,{waitUntil:'domcontentloaded'})
-  const motion=page.getByRole('button',{name:'Reduzir animações'})
-  await motion.click()
-  report.push({kind:'storageBlocked',pressed:await motion.getAttribute('aria-pressed'),attribute:await page.evaluate(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento'))})
- }catch(error){errors.push({width:320,state:'storage-blocked',error:String(error)})}
- await blocked.close()
+ for(const mode of ['getter','methods']){
+  const blocked=await context({width:320,height:700},mode),page=await blocked.newPage()
+  const runtime=[]
+  page.on('pageerror',e=>runtime.push(String(e)))
+  try{
+   await page.goto(base,{waitUntil:'domcontentloaded'})
+   const motion=page.getByRole('button',{name:'Reduzir animações'})
+   await motion.waitFor({timeout:5000})
+   await motion.click()
+   await page.waitForFunction(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
+   report.push({kind:'storageBlocked',mode,rendered:true,pressed:await motion.getAttribute('aria-pressed'),attribute:await page.evaluate(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento')),runtime})
+  }catch(error){report.push({kind:'storageBlocked',mode,rendered:false,runtime,error:String(error).slice(0,300),root:await page.locator('#root').count()})}
+  await blocked.close()
+ }
 }finally{
  await browser.close()
  writeFileSync(join(out,'report.json'),JSON.stringify({report,errors},null,2))
