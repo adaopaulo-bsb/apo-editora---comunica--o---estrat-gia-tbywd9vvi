@@ -398,6 +398,7 @@ export default function RaioX() {
               />
             </Campo>
             <button
+              type="submit"
               disabled={enviando}
               className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >
@@ -490,7 +491,10 @@ export default function RaioX() {
                 onChange={(e) => setPublico(e.target.value)}
               />
             </Campo>
-            <button className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60">
+            <button
+              type="submit"
+              className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
+            >
               Continuar
               <Seta />
             </button>
@@ -524,6 +528,7 @@ export default function RaioX() {
               </span>
             </label>
             <button
+              type="submit"
               disabled={enviando}
               className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >

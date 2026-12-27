@@ -115,6 +115,17 @@ try {
           const footer = page.locator('footer')
           assert.equal(await footer.getByRole('link', {name:'Acessibilidade e relato de barreiras'}).getAttribute('href'), '/acessibilidade')
         }
+        if (route==='/raio-x' || route==='/minha-area') {
+          const botao = page.locator('form button[type="submit"]')
+          assert.equal(await botao.count(),1,'Envio declarado explicitamente no HTML')
+          const nome = route==='/raio-x'?'Criar conta e continuar':'Entrar'
+          assert.equal(await page.getByRole('button',{name:nome,exact:true}).getAttribute('type'),'submit')
+          if (route==='/raio-x') {
+            await page.getByRole('button',{name:'Já tenho conta',exact:true}).click()
+            assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).getAttribute('type'),'submit')
+            await page.getByRole('button',{name:'Ainda não tenho conta',exact:true}).click()
+          }
+        }
         await audit(route)
       } catch (error) {
         errors.push({ route, width: viewport.width, error:String(error) })
@@ -191,7 +202,12 @@ try {
       await page.getByRole('heading',{level:1,name:'Acessibilidade'}).waitFor()
       assert.match(await page.title(), /Acessibilidade/)
       await page.waitForFunction(()=>document.activeElement?.id==='conteudo-principal')
-      assert.match(await page.locator('main').innerText(),/Não declaramos certificação nem conformidade integral/)
+      await page.getByRole('heading',{name:'Compromisso com a acessibilidade'}).waitFor()
+      await page.getByRole('heading',{name:'Programas de leitura de tela'}).waitFor()
+      const declaracao = await page.locator('main').innerText()
+      assert.match(declaracao,/ABNT NBR 17225:2025/)
+      assert.match(declaracao,/inclusive por meio de avaliação humana/)
+      assert.doesNotMatch(declaracao,/certificad[oa]|conformidade integral|100% acessível/i)
       const irAoRelato = page.getByRole('link',{name:'Relatar uma barreira',exact:true})
       await irAoRelato.focus()
       await page.keyboard.press('Enter')
@@ -334,11 +350,13 @@ try {
             }
             if (state==='etapa 2') {
               await page.getByRole('textbox',{name:/Título da obra/}).fill('Obra fictícia')
+              assert.equal(await page.getByRole('button',{name:'Continuar',exact:true}).getAttribute('type'),'submit')
               await page.getByRole('button',{name:'Continuar',exact:true}).click()
               const etapa = page.locator('[aria-current="step"]').filter({hasText:'3.'})
               await etapa.waitFor()
               assert.ok(await etapa.evaluate(el=>document.activeElement===el),'Foco acompanha a etapa do manuscrito')
               await page.getByRole('checkbox',{name:/Autorizo o uso do manuscrito.*serviços de inteligência artificial/}).waitFor()
+              assert.equal(await page.getByRole('button',{name:'Enviar e gerar o Raio-X',exact:true}).getAttribute('type'),'submit')
               await page.locator('input[type=file]').setInputFiles({name:'teste.txt',mimeType:'text/plain',buffer:Buffer.from('Texto fictício para teste.')})
               await audit(route,'etapa 3 - arquivo fictício, sem envio')
               await page.getByRole('button',{name:'Voltar',exact:true}).click()

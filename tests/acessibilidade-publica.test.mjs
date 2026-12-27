@@ -17,9 +17,11 @@ test('declaração pública acessível pelo rodapé e registrada no roteador', (
   assert.match(pagina, /id="relatar-barreira"/)
 })
 
-test('declaração informa limites e não equivale a certificação', ()=>{
-  assert.match(pagina,/Não declaramos certificação nem conformidade integral/)
-  assert.match(pagina,/a avaliação com pessoas usuárias de tecnologias assistivas/i)
+test('declaração informa referências, recursos e avaliação humana sem afirmar certificação', ()=>{
+  assert.match(pagina,/Compromisso com a acessibilidade/)
+  assert.match(pagina,/O site adota como referências as diretrizes internacionais WCAG 2\.2 e a norma brasileira ABNT NBR 17225:2025\. Oferece recursos de navegação por teclado, ampliação de texto, redução de animações e estrutura preparada para programas de leitura de tela\. Realizamos avaliações técnicas e mantemos um canal para identificar e solucionar eventuais barreiras\./)
+  assert.match(pagina,/Seguimos avaliando a compatibilidade com diferentes programas de leitura de tela, inclusive por meio de avaliação humana\./)
+  assert.doesNotMatch(pagina,/certificad[oa]|conformidade integral|100% acessível/i)
   assert.match(pagina,/Não é preciso informar deficiência, diagnóstico, senha/)
   assert.match(pagina,/Nada é enviado automaticamente/)
 })
@@ -39,4 +41,17 @@ test('autorização do Raio-X não confunde obra não publicada com processament
   const raioX = readFileSync('src/pages/RaioX.tsx','utf8').replace(/\s+/g, ' ')
   assert.match(raioX,/Autorizo o uso do manuscrito para gerar a análise prévia\. A obra não será publicada por este envio; um trecho poderá ser processado com apoio de serviços de inteligência artificial\./)
   assert.doesNotMatch(raioX,/só eu e\s+os editores da APO temos acesso/)
+})
+
+
+test('todos os formulários de Raio-X e Minha Área possuem submissão explícita', ()=>{
+  for (const [arquivo,total] of [['RaioX',3],['MinhaArea',1]]) {
+    const fonte = readFileSync('src/pages/'+arquivo+'.tsx','utf8')
+    const formularios = [...fonte.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)]
+    assert.equal(formularios.length,total)
+    for (const [form] of formularios) {
+      assert.equal([...form.matchAll(/<button\b[^>]*\btype="submit"/g)].length,1)
+      for (const [botao] of form.matchAll(/<button\b[^>]*>/g)) assert.match(botao,/\btype="(?:submit|button)"/)
+    }
+  }
 })
