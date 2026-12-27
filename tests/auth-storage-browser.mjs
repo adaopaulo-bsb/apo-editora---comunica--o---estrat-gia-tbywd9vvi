@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+const deps=process.env.APO_AUDIT_DEPS
+assert.ok(deps)
+const { chromium }=createRequire(join(deps,'package.json'))('playwright')
+const base=process.env.APO_AUDIT_URL??'http://127.0.0.1:4173'
+assert.equal(new URL(base).hostname,'127.0.0.1')
+const origin=new URL(base).origin
+const token=Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,id:'usuarioficticio',type:'auth'})).toString('base64url')+'.ficticio'
+const record={id:'usuarioficticio',collectionId:'users_teste',collectionName:'users',name:'Autor sintético',email:'autor@example.invalid',verified:true,role:'autor'}
+const work={id:'obra-ficticia',titulo:'Obra exclusivamente sintética',genero:'Crônicas',estado:'rascunho',created:'2026-01-01 12:00:00.000Z',updated:'2026-01-01 12:00:00.000Z',collectionId:'obras_teste',collectionName:'obras'}
+const browser=await chromium.launch()
+const report=[]
+async function fixture(mode){
+ const ctx=await browser.newContext({viewport:{width:320,height:700},reducedMotion:'reduce',serviceWorkers:'block'})
+ // Uma credencial antiga exclusivamente sintética existe antes da restrição.
+ // A aplicação deve iniciar deslogada, nunca enviá-la ao backend de fixture.
+ const anterior={token:token.replace(/ficticio$/,'anterior'),record}
+ if(mode==='getter') await ctx.addInitScript(({origin,anterior})=>{
+  if(location.origin!==origin)return
+  localStorage.setItem('pocketbase_auth',JSON.stringify(anterior))
+  Object.defineProperty(window,'localStorage',{get(){throw new DOMException('armazenamento indisponível','SecurityError')}})
+ },{origin,anterior})
+ if(mode==='methods') await ctx.addInitScript(({origin,anterior})=>{
+  if(location.origin!==origin)return
+  localStorage.setItem('pocketbase_auth',JSON.stringify(anterior))
+  for(const key of ['getItem','setItem','removeItem'])Storage.prototype[key]=()=>{throw new DOMException('armazenamento indisponível','SecurityError')}
+ },{origin,anterior})
+ const traffic={authCalls:0,authorizedReads:0,unauthorizedReads:0,otherWrites:0}
+ await ctx.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url())
+  if(url.origin===origin)return route.continue()
+  if(url.origin!=='http://127.0.0.1:8090')return route.abort()
+  const cors={'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'}
+  if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:cors})
+  if(request.method()==='POST'&&url.pathname==='/api/collections/users/auth-with-password'){
+   const data=request.postDataJSON()
+   assert.equal(data.identity,'autor@example.invalid')
+   assert.equal(data.password,'senha-exclusivamente-ficticia')
+   traffic.authCalls++
+   return route.fulfill({status:200,headers:cors,json:{token,record}})
+  }
+  if(request.method()!=='GET'){traffic.otherWrites++;return route.fulfill({status:403,headers:cors,json:{message:'Escrita bloqueada em fixture'}})}
+  if(request.headers()['authorization']!==token){traffic.unauthorizedReads++;return route.fulfill({status:401,headers:cors,json:{message:'Token necessário em fixture'}})}
+  traffic.authorizedReads++
+  const data=url.pathname==='/api/collections/obras/records'?[work]:[]
+  return route.fulfill({status:200,headers:cors,json:{page:1,perPage:500,totalItems:data.length,totalPages:1,items:data}})
+ })
+ const page=await ctx.newPage()
+ const runtime=[]
+ page.on('pageerror',e=>runtime.push(String(e)))
+ const openLogin=async()=>{
+  await page.goto(base+'/minha-area',{waitUntil:'domcontentloaded'})
+  await page.getByRole('button',{name:'Entrar',exact:true}).waitFor()
+ }
+ const checkNoToken=async()=>{
+  const snapshot=await page.evaluate(()=>{
+   let local=null
+   try{local=localStorage.getItem('pocketbase_auth')}catch{}
+   return {local,sessionKeys:Object.keys(sessionStorage),cookie:document.cookie}
+  })
+  assert.equal(snapshot.local,null)
+  assert.equal(snapshot.sessionKeys.includes('pocketbase_auth'),false)
+  assert.doesNotMatch(snapshot.cookie,/pocketbase_auth/)
+ }
+ const login=async()=>{
+  await page.getByRole('textbox',{name:'E-mail'}).fill('autor@example.invalid')
+  await page.getByLabel('Senha').fill('senha-exclusivamente-ficticia')
+  await page.getByRole('button',{name:'Entrar',exact:true}).click()
+  await page.getByRole('heading',{name:'Olá, Autor sintético'}).waitFor()
+  await page.getByRole('heading',{name:'Obra exclusivamente sintética'}).waitFor()
+ }
+ try{
+  await page.goto(base,{waitUntil:'domcontentloaded'})
+  await page.locator('main h1').waitFor()
+  const motion=page.getByRole('button',{name:'Reduzir animações'})
+  await motion.click()
+  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
+  assert.equal(await motion.getAttribute('aria-pressed'),'true')
+  if(mode==='normal'){
+   await openLogin();await checkNoToken()
+   assert.equal(traffic.authorizedReads,0)
+   await login()
+   assert.ok(traffic.authorizedReads>=1)
+   assert.ok(await page.evaluate(()=>localStorage.getItem('pocketbase_auth')))
+   await page.reload()
+   await page.getByRole('heading',{name:'Obra exclusivamente sintética'}).waitFor()
+   await page.getByRole('button',{name:'Sair',exact:true}).click()
+   await page.waitForURL(base+'/')
+   await openLogin();await checkNoToken()
+  }else{
+   for(const path of ['/acessibilidade','/audiolivros/como-funciona','/audiolivros/orcamento']){
+    await page.goto(base+path,{waitUntil:'domcontentloaded'})
+    await page.locator('main h1').waitFor()
+    assert.equal(await page.getByRole('heading',{name:'Área de conta temporariamente indisponível'}).count(),0,'rota pública permanece disponível')
+   }
+   for(const path of ['/raio-x','/minha-area','/minha-area/obra/ficticia','/editor','/editor/obra/ficticia','/verify-email?token=ficticio','/_','/verificar/ficticio']){
+    await page.goto(base+path,{waitUntil:'domcontentloaded'})
+    await page.getByRole('heading',{name:'Área de conta temporariamente indisponível'}).waitFor()
+    assert.equal(await page.locator('form').count(),0,'nenhum formulário de conta é montado')
+    assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0)
+    await checkNoToken()
+   }
+   await page.getByRole('link',{name:'Voltar à página inicial',exact:true}).click()
+   await page.waitForURL(base+'/')
+   await page.locator('main h1').waitFor()
+   assert.equal(traffic.authCalls,0,'nenhuma tentativa de autenticação no modo bloqueado')
+   assert.equal(traffic.authorizedReads,0,'nenhuma leitura autenticada no modo bloqueado')
+   assert.equal(traffic.unauthorizedReads,0,'nenhuma tentativa com token antigo')
+  }
+  assert.equal(traffic.otherWrites,0)
+  assert.equal(traffic.unauthorizedReads,0)
+  assert.deepEqual(runtime,[])
+  report.push({mode,passed:true,traffic,persisted:mode==='normal',runtime})
+ }catch(e){report.push({mode,passed:false,error:String(e),traffic,runtime})}
+ finally{await ctx.close()}
+}
+try{for(const mode of ['normal','getter','methods'])await fixture(mode)}
+finally{await browser.close();writeFileSync('auth-storage-audit.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report))}
+if(report.some(r=>!r.passed))process.exitCode=1
