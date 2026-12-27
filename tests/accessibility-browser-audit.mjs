@@ -22,6 +22,8 @@ async function assertSeo(page, path) {
   const canonical = page.locator('head link[rel="canonical"]')
   const ogUrl = page.locator('head meta[property="og:url"]')
   if (publicRoutes.includes(pathname)) {
+    // waitForURL pode concluir antes do commit do Router/useLayoutEffect.
+    await page.waitForFunction(expected=>document.querySelector('link[rel="canonical"]')?.getAttribute('href')===expected,publicOrigin+pathname)
     assert.equal(await canonical.count(),1,'uma única canonical na rota pública')
     assert.equal(await canonical.getAttribute('href'),publicOrigin+pathname)
     assert.equal(await ogUrl.count(),1)
@@ -30,6 +32,7 @@ async function assertSeo(page, path) {
     assert.equal(await page.locator('head meta[property="og:image"]').getAttribute('content'),publicOrigin+'/og-image.png')
     assert.equal(await page.locator('head meta[name="twitter:image"]').getAttribute('content'),publicOrigin+'/og-image.png')
   } else {
+    await page.waitForFunction(()=>document.querySelector('meta[name="robots"]')?.getAttribute('content')==='noindex, nofollow')
     assert.equal(await canonical.count(),0,'rota não pública não expõe canonical')
     assert.equal(await ogUrl.count(),0,'rota não pública não expõe URL em OG')
     assert.equal(await page.locator('head meta[name="robots"]').getAttribute('content'),'noindex, nofollow')
