@@ -24,10 +24,10 @@ test('Chamada na abertura e uma única seção de destino, antes dos demais cont
   assert.match(home, /id="audiolivros-titulo"/)
 })
 
-test('Inclusão, autorização de voz e revisão humana descritas, consulta existente preservada', () => {
+test('Inclusão, autorização de voz e revisão humana descritas, orçamento independente acessível', () => {
   assert.match(home, /pessoas cegas ou com baixa visão/)
   assert.match(home, /vozes\s+autorizadas,\s+direção artística e\s+revisão humana/)
-  assert.match(home, /<FalarComEditor>[\s\S]*Consultar produção de audiolivro/)
+  assert.match(home, /href="\/audiolivros\/orcamento"[\s\S]*Orçamento de audiolivro/)
   assert.match(home, /A produção depende da autorização da\s+obra e da voz/)
 })
 

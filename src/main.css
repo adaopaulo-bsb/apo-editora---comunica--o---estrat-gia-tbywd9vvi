@@ -503,3 +503,27 @@ html {
     animation: none;
   }
 }
+
+
+/* Preferência explícita de acessibilidade: mantém todo conteúdo estático e disponível. */
+html[data-apo-reduzir-movimento] {
+  scroll-behavior: auto !important;
+}
+html[data-apo-reduzir-movimento] *,
+html[data-apo-reduzir-movimento] *::before,
+html[data-apo-reduzir-movimento] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

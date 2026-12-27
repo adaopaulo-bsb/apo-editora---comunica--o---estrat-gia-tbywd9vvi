@@ -208,7 +208,7 @@ export default function MinhaArea() {
             <label className="block">
               <span className="mb-1.5 block text-[15px] font-bold">E-mail</span>
               <input
-                className="w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-[17px] text-[#141414] outline-none transition-shadow focus:shadow-[4px_4px_0_#1E9BD7]"
+                className="w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-[17px] text-[#141414] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] transition-shadow focus:shadow-[4px_4px_0_#141414]"
                 type="email"
                 required
                 autoComplete="email"
@@ -219,7 +219,7 @@ export default function MinhaArea() {
             <label className="block">
               <span className="mb-1.5 block text-[15px] font-bold">Senha</span>
               <input
-                className="w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-[17px] text-[#141414] outline-none transition-shadow focus:shadow-[4px_4px_0_#1E9BD7]"
+                className="w-full rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-3 py-3 text-[17px] text-[#141414] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#141414] transition-shadow focus:shadow-[4px_4px_0_#141414]"
                 type="password"
                 required
                 autoComplete="current-password"
