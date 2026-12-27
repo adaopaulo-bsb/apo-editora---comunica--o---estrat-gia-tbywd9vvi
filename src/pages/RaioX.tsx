@@ -318,7 +318,10 @@ export default function RaioX() {
           ))}
         </ol>
 
-        <p className="sr-only" role="status">Etapa {passo} de {etapas.length}: {etapas[passo - 1]}{aguardandoEmail && passo === 1 ? '. Confirme o seu e-mail.' : ''}</p>
+        <p className="sr-only" role="status">
+          Etapa {passo} de {etapas.length}: {etapas[passo - 1]}
+          {aguardandoEmail && passo === 1 ? '. Confirme o seu e-mail.' : ''}
+        </p>
 
         {erro && (
           <p
@@ -515,7 +518,9 @@ export default function RaioX() {
                 onChange={(e) => setAceite(e.target.checked)}
               />
               <span>
-                Autorizo o uso do manuscrito para gerar a análise prévia. A obra não será publicada por este envio; um trecho poderá ser processado com apoio de serviços de inteligência artificial.
+                Autorizo o uso do manuscrito para gerar a análise prévia. A obra não será publicada
+                por este envio; um trecho poderá ser processado com apoio de serviços de
+                inteligência artificial.
               </span>
             </label>
             <button

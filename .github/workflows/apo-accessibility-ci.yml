@@ -1,7 +1,8 @@
 name: APO Editora — auditoria de acessibilidade isolada
 on:
   push:
-    branches: [accessibility/wcag22-initial-review, accessibility/public-statement, release/interface-site]
+    branches:
+      [accessibility/wcag22-initial-review, accessibility/public-statement, release/interface-site]
 permissions:
   contents: read
 jobs:

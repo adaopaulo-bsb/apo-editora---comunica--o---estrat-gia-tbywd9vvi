@@ -1,5 +1,12 @@
 /* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
-import { BrowserRouter, Routes, Route, useLocation, useNavigationType, matchPath } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  useNavigationType,
+  matchPath,
+} from 'react-router-dom'
 import { useLayoutEffect, useRef } from 'react'
 import { posicionarPagina } from './lib/navegacao'
 import { Toaster } from '@/components/ui/toaster'
@@ -46,7 +53,8 @@ function NavegacaoPagina() {
     const mudouPagina = anterior.current !== pathname
     anterior.current = pathname
     if (mudouPagina) {
-      const titulo = titulosRotas.find(([rota]) => matchPath(rota, pathname))?.[1] ?? 'Página não encontrada'
+      const titulo =
+        titulosRotas.find(([rota]) => matchPath(rota, pathname))?.[1] ?? 'Página não encontrada'
       document.title = titulo === 'APO Editora' ? titulo : titulo + ' | APO Editora'
     }
     const quadro = requestAnimationFrame(() => posicionarPagina(hash, mudouPagina, tipo))

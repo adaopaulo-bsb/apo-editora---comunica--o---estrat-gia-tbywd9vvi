@@ -28,7 +28,8 @@ const labels = {
 }
 const box =
   'space-y-4 rounded-[4px_28px_4px_28px] border-[3px] border-[#141414] bg-white p-5 shadow-[5px_5px_0_#1E9BD7]'
-const field = 'w-full min-w-0 rounded-[4px_14px_4px_14px] border-2 border-[#141414] px-3 py-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414]'
+const field =
+  'w-full min-w-0 rounded-[4px_14px_4px_14px] border-2 border-[#141414] px-3 py-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414]'
 const btn =
   'inline-flex min-h-[44px] items-center justify-center rounded-[4px_14px_4px_14px] border-2 border-[#141414] bg-[#FFC727] px-4 py-2 font-extrabold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414] disabled:opacity-50 aria-disabled:opacity-50'
 function downloadPlan(p: Plano) {
@@ -70,7 +71,8 @@ function AudioSeguro({ item }: { item: EntregaAudio }) {
     try {
       const u = await urlArquivoSeguro(item, item.arquivo)
       if (mounted.current) {
-        focusAudio.current = document.activeElement === abrirButton.current || document.activeElement === document.body
+        focusAudio.current =
+          document.activeElement === abrirButton.current || document.activeElement === document.body
         if (u === url) {
           if (focusAudio.current) audio.current?.focus()
           focusAudio.current = false
@@ -126,10 +128,27 @@ function AudioSeguro({ item }: { item: EntregaAudio }) {
         />
       )}
       <div className="flex flex-wrap gap-2">
-        <button ref={abrirButton} type="button" className={btn} aria-disabled={busy} aria-label={(url ? 'Renovar acesso: ' : 'Ouvir áudio: ') + item.titulo} onClick={() => { if (!busy) void abrir() }}>
+        <button
+          ref={abrirButton}
+          type="button"
+          className={btn}
+          aria-disabled={busy}
+          aria-label={(url ? 'Renovar acesso: ' : 'Ouvir áudio: ') + item.titulo}
+          onClick={() => {
+            if (!busy) void abrir()
+          }}
+        >
           {url ? 'Renovar acesso' : 'Ouvir áudio'}
         </button>
-        <button type="button" className={btn} aria-disabled={busy} aria-label={'Baixar MP3: ' + item.titulo} onClick={() => { if (!busy) void baixar() }}>
+        <button
+          type="button"
+          className={btn}
+          aria-disabled={busy}
+          aria-label={'Baixar MP3: ' + item.titulo}
+          onClick={() => {
+            if (!busy) void baixar()
+          }}
+        >
           Baixar MP3
         </button>
       </div>
@@ -184,16 +203,35 @@ function Responder({ item, recarregar }: { item: EntregaAudio; recarregar: () =>
           value={comment}
           onChange={(e) => {
             setComment(e.target.value)
-            if (ajustesInvalidos) { setAjustesInvalidos(false); setError('') }
+            if (ajustesInvalidos) {
+              setAjustesInvalidos(false)
+              setError('')
+            }
           }}
         />
       </label>
-      {error && <p id={'audio-erro-' + item.id} role="alert">{error}</p>}
+      {error && (
+        <p id={'audio-erro-' + item.id} role="alert">
+          {error}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} disabled={busy} aria-label={'Aprovar versão: ' + item.titulo} onClick={() => responder('aprovar')}>
+        <button
+          type="button"
+          className={btn}
+          disabled={busy}
+          aria-label={'Aprovar versão: ' + item.titulo}
+          onClick={() => responder('aprovar')}
+        >
           Aprovar versão
         </button>
-        <button type="button" className={btn} disabled={busy} aria-label={'Pedir ajustes: ' + item.titulo} onClick={() => responder('ajustes')}>
+        <button
+          type="button"
+          className={btn}
+          disabled={busy}
+          aria-label={'Pedir ajustes: ' + item.titulo}
+          onClick={() => responder('ajustes')}
+        >
           Pedir ajustes
         </button>
       </div>
@@ -419,11 +457,18 @@ export default function ApoAudio({
                     Reserva preventiva: {p.reserva.toLocaleString('pt-BR')} créditos / lote. O saldo
                     acumulado é controlado pelo laboratório.
                   </p>
-                  <button type="button" className={btn} aria-label={'Exportar roteiro para o laboratório: ' + p.titulo} onClick={() => downloadPlan(p)}>
+                  <button
+                    type="button"
+                    className={btn}
+                    aria-label={'Exportar roteiro para o laboratório: ' + p.titulo}
+                    onClick={() => downloadPlan(p)}
+                  >
                     Exportar roteiro para o laboratório
                   </button>
                   <details>
-                    <summary aria-label={'Conferir roteiro e contexto: ' + p.titulo}>Conferir roteiro e contexto</summary>
+                    <summary aria-label={'Conferir roteiro e contexto: ' + p.titulo}>
+                      Conferir roteiro e contexto
+                    </summary>
                     <pre className="whitespace-pre-wrap break-words text-xs">{p.roteiro_json}</pre>
                   </details>
                 </article>

@@ -159,7 +159,11 @@ export default function Editor() {
         ))}
       </div>
 
-      <p role="status" className="sr-only">{carregando ? 'Carregando obras.' : `${visiveis.length} ${visiveis.length === 1 ? 'obra encontrada' : 'obras encontradas'}.`}</p>
+      <p role="status" className="sr-only">
+        {carregando
+          ? 'Carregando obras.'
+          : `${visiveis.length} ${visiveis.length === 1 ? 'obra encontrada' : 'obras encontradas'}.`}
+      </p>
       {carregando && <p className="mt-8 text-lg">Carregando…</p>}
       {!carregando && visiveis.length === 0 && (
         <p className="mt-8 text-lg text-muted-foreground">Nenhuma obra nesta etapa.</p>

@@ -841,7 +841,9 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <p role="status" className="sr-only">{visiveis.length} {visiveis.length === 1 ? 'obra encontrada' : 'obras encontradas'}</p>
+        <p role="status" className="sr-only">
+          {visiveis.length} {visiveis.length === 1 ? 'obra encontrada' : 'obras encontradas'}
+        </p>
         <div className="grid gap-9 md:grid-cols-2">
           {visiveis.map((o, i) => (
             <article

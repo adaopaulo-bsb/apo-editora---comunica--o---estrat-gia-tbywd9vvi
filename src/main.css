@@ -504,7 +504,6 @@ html {
   }
 }
 
-
 /* Preferência explícita de acessibilidade: mantém todo conteúdo estático e disponível. */
 html[data-apo-reduzir-movimento] {
   scroll-behavior: auto !important;
@@ -519,7 +518,9 @@ html[data-apo-reduzir-movimento] *::after {
   scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;

@@ -7,12 +7,14 @@ export function tituloEscopo(dados: FormData): string {
 export function montarEscopoAudiolivro(dados: FormData): string {
   const titulo = tituloEscopo(dados)
   if (!titulo) throw new Error('Informe o título da obra.')
-  const ler = (campo: string, padrao = 'A definir') => String(dados.get(campo) ?? '').trim() || padrao
+  const ler = (campo: string, padrao = 'A definir') =>
+    String(dados.get(campo) ?? '').trim() || padrao
   const quantidade = Number(ler('quantidade', '0'))
   const unidade = ler('unidade', 'palavras')
-  const tamanho = Number.isSafeInteger(quantidade) && quantidade > 0
-    ? quantidade.toLocaleString('pt-BR') + ' ' + unidade
-    : 'A medir pelo texto integral a narrar'
+  const tamanho =
+    Number.isSafeInteger(quantidade) && quantidade > 0
+      ? quantidade.toLocaleString('pt-BR') + ' ' + unidade
+      : 'A medir pelo texto integral a narrar'
   const formatos = dados.getAll('formato').map(String)
   return [
     'APO EDITORA — BRIEFING PARA ORÇAMENTO DE AUDIOLIVRO',

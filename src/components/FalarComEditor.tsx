@@ -11,7 +11,6 @@ import {
 import { Seta } from '@/components/pop'
 import { contatosEditoriais } from '@/lib/contatosEditoriais'
 
-
 const mensagem = 'Olá! Vim pelo site da APO Editora e gostaria de falar sobre a minha obra.'
 
 export default function FalarComEditor({ children }: { children: ReactNode }) {
