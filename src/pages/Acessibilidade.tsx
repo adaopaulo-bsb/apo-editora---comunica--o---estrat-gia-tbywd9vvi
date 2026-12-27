@@ -1,3 +1,4 @@
+import { MarcaLivr } from '@/components/MarcaLivr'
 import { Link } from 'react-router-dom'
 import { Accessibility, ArrowLeft, ExternalLink } from 'lucide-react'
 import { Fita } from '@/components/pop'
@@ -40,7 +41,7 @@ export default function Acessibilidade() {
             Acessibilidade
           </h1>
           <p className="mt-5 max-w-[65ch] text-lg font-semibold leading-relaxed">
-            Queremos que o site da Editora Livr possa ser usado por todas as pessoas, inclusive
+            Queremos que o site da Editora <MarcaLivr /> possa ser usado por todas as pessoas, inclusive
             pessoas cegas, com baixa visão ou que navegam sem mouse.
           </p>
           <a

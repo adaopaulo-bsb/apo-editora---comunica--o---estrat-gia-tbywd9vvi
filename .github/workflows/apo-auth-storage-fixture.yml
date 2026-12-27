@@ -1,7 +1,7 @@
 name: Editora Livr — armazenamento defensivo (fixture isolado)
 on:
   push:
-    branches: [accessibility/storage-public-only-livr, release/seo-storage-livr]
+    branches: [accessibility/storage-public-only-livr, release/seo-storage-livr, branding/livr-icone-inline]
 permissions:
   contents: read
 jobs:
@@ -26,7 +26,7 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run lint
           pnpm exec tsc --noEmit -p tsconfig.app.json
-          node --test tests/auth-storage.test.mjs tests/accessibility-navigation.test.mjs tests/orcamento-audiolivro.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs tests/acessibilidade-publica.test.mjs tests/accessibility-p0.test.mjs tests/identidade-livr.test.mjs tests/seo-publico.test.mjs
+          node --test tests/auth-storage.test.mjs tests/accessibility-navigation.test.mjs tests/orcamento-audiolivro.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs tests/acessibilidade-publica.test.mjs tests/accessibility-p0.test.mjs tests/identidade-livr.test.mjs tests/seo-publico.test.mjs tests/marca-livr-inline.test.mjs
           pnpm run build
       - name: Chromium temporário
         run: |
