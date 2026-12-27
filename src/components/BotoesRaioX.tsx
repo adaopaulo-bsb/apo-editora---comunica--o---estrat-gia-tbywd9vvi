@@ -59,10 +59,15 @@ export async function baixarRaioXPdf(titulo: string, resultado: ResultadoParaLei
 /* O HTML usa exclusivamente os mesmos dados já carregados no contexto autorizado.
    Sem solicitação adicional, persistência remota ou script no arquivo. */
 export function baixarRaioXHtml(titulo: string, resultado: ResultadoParaLeitura) {
-  const html = montarHtmlRaioX(titulo, resultado, {
-    leitura: leituraDaNota(resultado.nota),
-    explicacao: explicacaoDaNota(resultado.nota),
-  }, CONTATOS)
+  const html = montarHtmlRaioX(
+    titulo,
+    resultado,
+    {
+      leitura: leituraDaNota(resultado.nota),
+      explicacao: explicacaoDaNota(resultado.nota),
+    },
+    CONTATOS,
+  )
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
@@ -85,10 +90,18 @@ export function BotaoBaixarRaioX({
 }) {
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
-      <button type="button" onClick={() => baixarRaioXPdf(titulo, resultado)} className={classeBotao}>
+      <button
+        type="button"
+        onClick={() => baixarRaioXPdf(titulo, resultado)}
+        className={classeBotao}
+      >
         Baixar este Raio-X em PDF
       </button>
-      <button type="button" onClick={() => baixarRaioXHtml(titulo, resultado)} className={classeBotao}>
+      <button
+        type="button"
+        onClick={() => baixarRaioXHtml(titulo, resultado)}
+        className={classeBotao}
+      >
         Baixar HTML acessível
       </button>
     </div>
@@ -116,7 +129,11 @@ export default function BotoesRaioX({ titulo, resultado, className = '' }: Props
       >
         Baixar PDF
       </button>
-      <button type="button" onClick={() => baixarRaioXHtml(titulo, resultado)} className={classeBotao}>
+      <button
+        type="button"
+        onClick={() => baixarRaioXHtml(titulo, resultado)}
+        className={classeBotao}
+      >
         Baixar HTML acessível
       </button>
 

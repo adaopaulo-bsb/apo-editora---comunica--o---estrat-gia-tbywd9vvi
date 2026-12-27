@@ -268,12 +268,14 @@ export default function RaioX() {
     e.preventDefault()
     if (!arquivo) return sinalizarErroCampo('arquivo', 'Escolha o arquivo do manuscrito.')
     if (arquivo.size === 0)
-      return sinalizarErroCampo('arquivo',
+      return sinalizarErroCampo(
+        'arquivo',
         'Este arquivo está vazio. Abra-o no seu computador, salve de novo e envie outra vez.',
       )
     if (arquivo.size > 25 * 1024 * 1024)
       return sinalizarErroCampo('arquivo', 'O arquivo passa de 25 MB. Envie uma versão menor.')
-    if (!aceite) return sinalizarErroCampo('aceite', 'É preciso aceitar o uso do manuscrito para a análise.')
+    if (!aceite)
+      return sinalizarErroCampo('aceite', 'É preciso aceitar o uso do manuscrito para a análise.')
     setCampoComErro(null)
     setErro('')
     setEnviando(true)
