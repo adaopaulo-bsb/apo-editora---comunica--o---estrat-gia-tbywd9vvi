@@ -13,7 +13,7 @@ assert.equal(new URL(base).hostname, '127.0.0.1', 'Testar apenas preview local, 
 const browser = await chromium.launch()
 const report = []
 const errors = []
-const routes = ['/', '/#audiolivros', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
+const routes = ['/', '/acessibilidade', '/#audiolivros', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 
@@ -127,6 +127,10 @@ try {
         assert.equal(await page.locator('main').count(), 1, 'Um landmark principal')
         assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR')
         assert.ok(await page.title())
+        if (route !== '/pagina-inexistente') {
+          const footer = page.locator('footer')
+          assert.equal(await footer.getByRole('link', {name:'Acessibilidade e relato de barreiras'}).getAttribute('href'), '/acessibilidade')
+        }
         await audit(route)
       } catch (error) {
         errors.push({ route, width: viewport.width, error:String(error) })
@@ -180,6 +184,48 @@ try {
       errors.push({ route:'/',width:viewport.width,state:'teclado/modal',error:String(error) })
       console.error(String(error))
     }
+    try {
+      await page.goto(base, {waitUntil:'domcontentloaded'})
+      const linkAcessibilidade = page.locator('footer').getByRole('link',{name:'Acessibilidade e relato de barreiras'})
+      await linkAcessibilidade.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/acessibilidade')
+      await page.getByRole('heading',{level:1,name:'Acessibilidade'}).waitFor()
+      assert.match(await page.title(), /Acessibilidade/)
+      await page.waitForFunction(()=>document.activeElement?.id==='conteudo-principal')
+      assert.match(await page.locator('main').innerText(),/Não declaramos certificação nem conformidade integral/)
+      const irAoRelato = page.getByRole('link',{name:'Relatar uma barreira',exact:true})
+      await irAoRelato.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL('**/acessibilidade#relatar-barreira')
+      await page.getByRole('heading',{name:'Encontrou uma barreira?'}).waitFor()
+      const area = page.getByRole('region',{name:'Encontrou uma barreira?'})
+      assert.equal(await area.getByRole('link').count(),2)
+      // Conferir os destinos e mensagens, sem abrir WhatsApp, enviar mensagens ou dados reais.
+      const links = await area.getByRole('link').evaluateAll(elements=>elements.map(el=>({name:el.innerText,href:el.href,target:el.target,rel:el.rel})))
+      assert.equal(new Set(links.map(link=>new URL(link.href).pathname)).size,2)
+      for (const contato of links) {
+        const url = new URL(contato.href)
+        assert.equal(url.origin,'https://wa.me')
+        assert.match(url.pathname,/^\/55\d{11}$/)
+        assert.match(url.searchParams.get('text'),/barreira de acessibilidade/)
+        assert.match(contato.name,/nova aba/)
+        assert.equal(contato.target,'_blank')
+        assert.match(contato.rel,/noopener/)
+      }
+      assert.equal(await area.locator('form,input,textarea').count(),0)
+      await audit('/acessibilidade','relato sem conta ou envio automático')
+      const voltar = page.getByRole('link',{name:'Voltar à página inicial',exact:true})
+      await voltar.focus()
+      await page.keyboard.press('Enter')
+      await page.waitForURL(base + '/')
+      await page.waitForFunction(()=>document.activeElement?.id==='conteudo-principal')
+      assert.equal(await page.locator('footer').getByRole('link',{name:'Acessibilidade e relato de barreiras'}).count(),1)
+    } catch (error) {
+      errors.push({route:'/acessibilidade',width:viewport.width,state:'navegação/relato',error:String(error)})
+      console.error(String(error))
+    }
+
     try {
       await page.goto(base + '/#audiolivros', {waitUntil:'domcontentloaded'})
       const link = page.getByRole('link', {name:'Orçamento de audiolivro'})

@@ -1,7 +1,7 @@
 name: APO Editora — estrutura comercial isolada
 on:
   push:
-    branches: [integracao/estrutura-comercial-livr]
+    branches: [integracao/estrutura-comercial-livr, integracao/estrutura-site-candidata]
 permissions:
   contents: read
 jobs:
