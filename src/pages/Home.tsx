@@ -42,13 +42,14 @@ const etapas = [
   ],
 ]
 
-type Filtro = 'todas' | 'contos' | 'poesia' | 'juridico'
+type Filtro = 'todas' | 'contos' | 'poesia' | 'juridico' | 'jornalismo'
 
 const filtros: [Filtro, string][] = [
   ['todas', 'Todas'],
   ['contos', 'Contos e crônicas'],
   ['poesia', 'Poesia'],
   ['juridico', 'Jurídico'],
+  ['jornalismo', 'Jornalismo'],
 ]
 
 const obras: {
@@ -135,7 +136,7 @@ const obras: {
     alt: 'Capa do Anuário da Advocacia Pública do Brasil',
     titulo: 'Anuário da Advocacia Pública do Brasil',
     ano: '2014',
-    tags: ['juridico'],
+    tags: ['juridico', 'jornalismo'],
     desc: 'Edição especial sobre a atuação da advocacia pública no país: do pré-sal à Copa, os defensores do patrimônio e das políticas sociais.',
     creditos: [
       ['Gênero', 'Jurídico'],
@@ -450,7 +451,7 @@ export default function Home() {
             className="absolute -top-14 right-0 z-10 w-16 sm:-top-12 sm:w-20"
             style={giro('12deg', '-2s')}
           />
-          <Fita>Talentos humanos e IA de última geração</Fita>
+          <Fita>Experiência editorial e IA</Fita>
           <h1 className="font-pop text-[44px] font-extrabold leading-[1.14] tracking-[-0.5px] text-[#141414] [font-stretch:82%] sm:text-6xl lg:text-[66px]">
             Seu{' '}
             <Destaque cor={CORES.rosa} giro={-3}>
@@ -459,8 +460,7 @@ export default function Home() {
             merece uma edição à altura da <Destaque>sua história</Destaque>
           </h1>
           <p className="max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            A APO Comunicação e Estratégia trabalha com um time de profissionais com vasta
-            experiência em editoração, e suporte de Inteligência Artificial.
+            A APO Editora reúne profissionais experientes em edição de livros, com apoio de IA.
           </p>
           <p className="max-w-xl rounded-[4px_26px_4px_26px] border-[3px] border-[#141414] bg-white px-[18px] py-4 text-base leading-relaxed shadow-[6px_6px_0_#1E9BD7] sm:text-[17px]">
             Responda a um questionário, envie seu manuscrito e receba, sem custo, o{' '}
@@ -479,7 +479,7 @@ export default function Home() {
                 APO Audiolivros
               </strong>
               <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">
-                Sua história ganha voz. Mais acesso à literatura.
+                Literatura inclusiva. Sua história ganha voz.
               </span>
             </span>
             <Seta />
@@ -561,7 +561,7 @@ export default function Home() {
             <p className="max-w-[62ch] text-base leading-relaxed text-[#141414] sm:text-lg">
               Produzimos audiolivros sob consulta, com tecnologia de inteligência artificial, vozes
               autorizadas, direção artística e revisão humana. O autor acompanha e avalia a versão
-              narrada na Minha área.
+              narrada em “Minha Área”.
             </p>
             <div className="grid w-full max-w-[450px] gap-4">
               <a
@@ -571,7 +571,7 @@ export default function Home() {
                 <MioloBotaoLivro>
                   <span className="flex items-center gap-2">
                     <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" />
-                    Como funciona
+                    Produção de audiolivros
                   </span>
                 </MioloBotaoLivro>
               </a>
@@ -579,7 +579,7 @@ export default function Home() {
                 href="/audiolivros/orcamento"
                 className={`${classeBotaoLivro()} w-full focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]`}
               >
-                <MioloBotaoLivro>Orçamento de audiolivro</MioloBotaoLivro>
+                <MioloBotaoLivro>Orçamento audiolivro</MioloBotaoLivro>
               </a>
             </div>
           </div>
@@ -606,6 +606,7 @@ export default function Home() {
             Crônicas: 'contos',
             Poesia: 'poesia',
             Jurídico: 'juridico',
+            Jornalismo: 'jornalismo',
           }
           setFiltro(mapa[g] ?? 'todas')
           document.getElementById('obras')?.scrollIntoView({ behavior: 'auto' })
@@ -657,7 +658,7 @@ export default function Home() {
         <div className="mt-10 flex">
           <Orcamento>
             <button type="button" className={`${classeBotaoFolha('#1E9BD7')} w-full sm:w-auto`}>
-              Orçamento: veja preços e prazos
+              Orçamento editorial
               <Seta />
             </button>
           </Orcamento>
@@ -801,8 +802,7 @@ export default function Home() {
             </CartaoEquipe>
           </div>
           <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5]">
-            Cada obra é conduzida por um editor da APO, com a colaboração de Inteligência Artificial
-            em etapas do trabalho.
+            Cada obra é conduzida por um editor da APO, com apoio de inteligência artificial em etapas do trabalho.
           </p>
         </div>
       </section>
@@ -891,7 +891,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 sm:px-6">
           <Fita>Próximo passo</Fita>
           <h2 className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-[#FFF6E5] px-[18px] py-3.5 font-pop text-[38px] font-extrabold leading-[1.08] text-[#141414] shadow-[6px_6px_0_#141414] [font-stretch:82%] sm:text-5xl">
-            Comece pelo Raio-X, ou fale com um editor
+            Comece pelo Raio-X ou fale com um editor
           </h2>
           <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap">
             <a href="/raio-x" className={classeBotaoLivro(true)}>

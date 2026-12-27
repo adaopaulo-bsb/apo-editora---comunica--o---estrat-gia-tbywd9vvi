@@ -48,15 +48,15 @@ const lombadas: Lombada[] = [
     fundo: 'repeating-conic-gradient(#E2491F 0 25%, #F28A66 0 50%) 0 0 / 12px 12px',
   },
   {
-    rotulo: 'Minha área',
+    rotulo: 'Minha Área',
     href: '/minha-area',
     tamanho: 'sm:h-[146px] sm:w-[60px]',
     fundo: 'radial-gradient(#D9A441 1.8px, transparent 2.2px) 0 0 / 10px 10px, #1F3A2E',
   },
   {
-    rotulo: 'Orçamento',
+    rotulo: 'Orçamento editorial',
     orcamento: true,
-    tamanho: 'sm:h-[140px] sm:w-[58px]',
+    tamanho: 'sm:h-[166px] sm:w-[58px]',
     fundo: 'repeating-linear-gradient(90deg, #FFC727 0 5px, #FFE08A 5px 10px)',
   },
 ]
