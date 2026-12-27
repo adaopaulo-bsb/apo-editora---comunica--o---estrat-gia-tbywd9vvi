@@ -1,4 +1,4 @@
-/* Área do editor: ficha de uma obra (etapas, entregas, recados, orçamento, Raio-X e manuscrito) */
+/* Área do Editor: ficha de uma obra (etapas, entregas, recados, orçamento, Raio-X e manuscrito) */
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
@@ -223,7 +223,7 @@ export default function EditorObra() {
         <span className="rotate-180">
           <Seta />
         </span>
-        Voltar às obras
+        Voltar à Área do Editor
       </Link>
       <div className="mt-3">
         <Fita>{`${obra.genero || 'Obra'} · enviada em ${dataBR(obra.created)}`}</Fita>
@@ -274,7 +274,7 @@ export default function EditorObra() {
             Etapas contratadas
           </h2>
           <p className="text-[15px] text-muted-foreground">
-            Toque numa lombada para torná-la a etapa atual. O autor vê na hora.
+            Selecione a etapa. O autor acompanha em “Minha Área”.
           </p>
         </div>
         <div className="mt-5 flex flex-wrap items-end gap-2">

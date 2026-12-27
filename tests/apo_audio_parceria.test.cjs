@@ -11,7 +11,7 @@ test('ação informativa precede orçamento e ambas têm a mesma largura', () =>
   assert.ok(secao.indexOf('href="/audiolivros/como-funciona"') < secao.indexOf('href="/audiolivros/orcamento"'))
   assert.match(secao, /grid w-full max-w-\[450px\] gap-4/)
   assert.match(secao, /href="\/audiolivros\/como-funciona"[\s\S]*!bg-\[#FFF6E5\] w-full/)
-  assert.match(secao, /href="\/audiolivros\/orcamento"[\s\S]*w-full[\s\S]*Orçamento de audiolivro/)
+  assert.match(secao, /href="\/audiolivros\/orcamento"[\s\S]*w-full[\s\S]*Orçamento audiolivro/)
   assert.match(app, /path="\/audiolivros\/orcamento" element=\{<OrcamentoAudiolivros \/>\}/)
   assert.match(app, /path="\/audiolivros\/como-funciona" element=\{<AudiolivrosComoFunciona \/>\}/)
 })
@@ -45,7 +45,7 @@ test('página possui sete etapas, parceria, acessibilidade, ética e links reais
   assert.match(home, /<article\s+id=\{ancora\}/)
   assert.match(page, /alt="Aline Corrêa"/)
   assert.match(page, /focus-visible:outline/)
-  assert.match(page, /href="\/audiolivros\/orcamento"[\s\S]*Orçamento de audiolivro/)
+  assert.match(page, /href="\/audiolivros\/orcamento"[\s\S]*Orçamento audiolivro/)
   assert.doesNotMatch(page, /<audio\b|elevenlabs|fetch\(|pb\./i)
 })
 

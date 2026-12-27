@@ -31,7 +31,7 @@ const NotFound = () => {
         </p>
         <Link to="/" className={classeBotaoLivro()}>
           <span className="flex flex-1 items-center justify-between gap-3 pl-5 pr-4">
-            Voltar ao início
+            Voltar à página inicial
             <Seta />
           </span>
         </Link>

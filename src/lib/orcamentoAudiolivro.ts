@@ -15,7 +15,7 @@ export function montarEscopoAudiolivro(dados: FormData): string {
     : 'A medir pelo texto integral a narrar'
   const formatos = dados.getAll('formato').map(String)
   return [
-    'APO EDITORA — BRIEFING PARA ORÇAMENTO DE AUDIOLIVRO',
+    'APO EDITORA — RESUMO PARA ORÇAMENTO DE AUDIOLIVRO',
     'Este documento descreve o escopo. Não é uma proposta comercial nem um contrato.',
     '',
     'Obra: ' + titulo,
@@ -23,8 +23,8 @@ export function montarEscopoAudiolivro(dados: FormData): string {
     'Extensão: ' + tamanho,
     'Texto: ' + ler('texto'),
     'Direitos para adaptação em áudio: ' + ler('direitos'),
-    'Identidade vocal: ' + ler('voz'),
-    'Direção artística: ' + ler('interpretacao'),
+    'Voz da narração: ' + ler('voz'),
+    'Estilo de narração: ' + ler('interpretacao'),
     'Revisão e aprovação: ' + ler('revisao'),
     'Entrega: ' + (formatos.length ? formatos.join('; ') : 'A definir com a equipe'),
     'Prazo pretendido: ' + ler('prazo'),
@@ -32,6 +32,6 @@ export function montarEscopoAudiolivro(dados: FormData): string {
     '',
     'A equipe precisa validar o texto e o volume efetivo, as autorizações, a voz, a direção',
     'artística, a revisão, a acessibilidade e os formatos antes de confirmar preço e prazo.',
-    'O envio deste briefing não foi automatizado. Você decide se e como compartilha o resumo.',
+    'O envio deste resumo não foi automatizado. Você decide se e como compartilha o documento.',
   ].join('\n')
 }

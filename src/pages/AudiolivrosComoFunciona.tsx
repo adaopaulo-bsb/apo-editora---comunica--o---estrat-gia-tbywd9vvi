@@ -24,7 +24,7 @@ const etapas = [
   ],
   [
     'Validação pelo autor',
-    'A versão revisada é disponibilizada para escuta privada na Minha área. O autor pode aprovar ou solicitar correções antes da entrega final.',
+    'A versão revisada é disponibilizada para escuta privada em “Minha Área”. O autor pode aprovar ou solicitar correções antes da entrega final.',
   ],
   [
     'Finalização e entrega',
@@ -47,7 +47,7 @@ export default function AudiolivrosComoFunciona() {
             href="/#audiolivros"
             className={`mb-6 inline-flex min-h-[44px] items-center gap-2 font-bold underline underline-offset-4 ${foco}`}
           >
-            <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar à APO Audiolivros
+            <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar a Audiolivros
           </a>
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
@@ -165,8 +165,7 @@ export default function AudiolivrosComoFunciona() {
                 href="/#equipe-aline"
                 className={`mt-3 inline-flex min-h-[44px] items-center gap-2 font-bold underline underline-offset-4 ${foco}`}
               >
-                <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" /> Conheça Aline na seção
-                Equipe
+                <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" /> Conheça Aline
               </a>
             </div>
           </div>
@@ -174,7 +173,7 @@ export default function AudiolivrosComoFunciona() {
             <div className="flex gap-4">
               <Accessibility aria-hidden="true" className="mt-1 h-9 w-9 shrink-0" />
               <div className="min-w-0 flex-1">
-                <h3 className="font-pop text-xl font-extrabold">Literatura sem barreiras</h3>
+                <h3 className="font-pop text-xl font-extrabold">Literatura inclusiva</h3>
                 <p className="mt-2 text-base leading-relaxed">
                   Os audiolivros ampliam as possibilidades de leitura, especialmente para pessoas
                   cegas ou com baixa visão, além de favorecer a fruição literária em diferentes
@@ -212,7 +211,7 @@ export default function AudiolivrosComoFunciona() {
         </p>
         <div className="mt-6 grid min-w-0 max-w-[450px] grid-cols-1">
           <a href="/audiolivros/orcamento" className={`${classeBotaoLivro()} w-full ${foco}`}>
-            <MioloBotaoLivro>Orçamento de audiolivro</MioloBotaoLivro>
+            <MioloBotaoLivro>Orçamento audiolivro</MioloBotaoLivro>
           </a>
         </div>
       </section>

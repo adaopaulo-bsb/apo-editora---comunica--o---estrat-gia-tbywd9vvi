@@ -60,7 +60,7 @@ export default function OrcamentoAudiolivros() {
     const url = URL.createObjectURL(new Blob([resultado.texto], { type: 'text/plain;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = 'APO-briefing-audiolivro.txt'
+    link.download = 'APO-resumo-audiolivro.txt'
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -73,7 +73,7 @@ export default function OrcamentoAudiolivros() {
       <section className="border-y-4 border-[#141414] bg-[#1E9BD7] px-4 py-10 sm:px-6 sm:py-14" aria-labelledby="orcamento-audio-titulo">
         <div className="mx-auto max-w-6xl">
           <Link to="/#audiolivros" className={'mb-6 inline-flex min-h-[44px] items-center gap-2 font-bold underline underline-offset-4 ' + foco}>
-            <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar à APO Audiolivros
+            <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar a Audiolivros
           </Link>
           <div className="mb-5 flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]"><Headphones aria-hidden="true" className="h-7 w-7" /></span>
@@ -160,12 +160,12 @@ export default function OrcamentoAudiolivros() {
           <fieldset className={cartao}>
             <legend className="max-w-full break-words rounded border-[2px] border-[#141414] bg-[#FFC727] px-3 py-1 font-pop text-xl font-extrabold">2. Narração e revisão</legend>
             <div className="space-y-4">
-              <label className={rotulo} htmlFor="audio-voz">Identidade vocal</label>
+              <label className={rotulo} htmlFor="audio-voz">Voz da narração</label>
               <select id="audio-voz" name="voz" className={campo} defaultValue="A definir com a direção artística" aria-describedby="audio-voz-ajuda">
                 <option>A definir com a direção artística</option><option>Uma voz autorizada</option><option>Mais de uma voz ou personagens</option><option>Voz própria ou profissional a avaliar</option>
               </select>
               <p id="audio-voz-ajuda" className={ajuda}>Qualquer uso de voz de uma pessoa exige autorização específica; não envie gravações ou documentos por este formulário.</p>
-              <label className={rotulo} htmlFor="audio-interpretacao">Direção artística pretendida</label>
+              <label className={rotulo} htmlFor="audio-interpretacao">Estilo de narração</label>
               <select className={campo} id="audio-interpretacao" name="interpretacao" defaultValue="A definir com a equipe">
                 <option>A definir com a equipe</option><option>Narração literária ou informativa</option><option>Interpretação expressiva, diálogos e personagens</option><option>Projeto especializado (infantil, técnico ou outro)</option>
               </select>
@@ -198,11 +198,11 @@ export default function OrcamentoAudiolivros() {
           <section aria-labelledby="resumo-orcamento-titulo" className={cartao + ' mt-8'}>
             <h2 id="resumo-orcamento-titulo" ref={resumo} tabIndex={-1} className="font-pop text-2xl font-extrabold">Resumo para orçamento</h2>
             <p className="mt-3 leading-relaxed">Confira seu pedido, copie ou baixe o arquivo. Não foi enviado à editora. Se alterar o formulário, gere o resumo novamente.</p>
-            <label className={rotulo + ' mt-4'} htmlFor="audio-resumo">Briefing gerado (somente leitura)</label>
+            <label className={rotulo + ' mt-4'} htmlFor="audio-resumo">Resumo do projeto (somente leitura)</label>
             <textarea id="audio-resumo" className={campo} value={resultado.texto} readOnly rows={12} />
             <div className="mt-4 flex flex-wrap gap-3">
               <button type="button" className={botao} onClick={copiar}>Copiar resumo</button>
-              <button type="button" className={botao + ' !bg-[#FFF6E5]'} onClick={baixar}>Baixar resumo TXT</button>
+              <button type="button" className={botao + ' !bg-[#FFF6E5]'} onClick={baixar}>Baixar resumo (TXT)</button>
             </div>
             <p role="status" className="mt-3 text-sm font-bold">{mensagem}</p>
             <p className="mt-4 leading-relaxed">Quando quiser solicitar uma proposta comercial, fale com um editor e compartilhe o resumo por sua própria iniciativa.</p>
