@@ -168,7 +168,7 @@ export function montarPdfRaioX(
     pag().push(`q ${larg.toFixed(2)} 0 0 ${alt} ${MARGEM} ${(y - alt).toFixed(2)} cm /Im1 Do Q`)
     y -= alt + 8
   }
-  bloco('APO EDITORA · ANÁLISE PRÉVIA', 9, true, 0, 2, '0.89 0.29 0.12')
+  bloco('EDITORA LIVR · ANÁLISE PRÉVIA', 9, true, 0, 2, '0.89 0.29 0.12')
   bloco(`Raio-X de “${titulo}”`, 20, true, 0, 10)
 
   if (r.nota !== undefined) {
@@ -240,7 +240,7 @@ export function montarPdfRaioX(
   garantir(90)
   y -= 10
   bloco('Quer conversar sobre a sua obra?', 14, true, 0, 2)
-  bloco('Fale com um editor da APO pelo WhatsApp:', 11, false, 0, 4)
+  bloco('Fale com um editor da Editora Livr pelo WhatsApp:', 11, false, 0, 4)
   for (const c of CONTATOS) {
     const linha = `${c.nome}: ${c.exibir}`
     garantir(20)
@@ -275,7 +275,7 @@ export function montarPdfRaioX(
       .join(' ')}] `
   }
   paginas.forEach((cmds, i) => {
-    const rodape = `BT 0.4 0.4 0.4 rg /F1 8 Tf ${MARGEM} 32 Td (${paraBytes(`APO Editora · Raio-X prévio · página ${i + 1} de ${total}`)}) Tj ET`
+    const rodape = `BT 0.4 0.4 0.4 rg /F1 8 Tf ${MARGEM} 32 Td (${paraBytes(`Editora Livr · Raio-X prévio · página ${i + 1} de ${total}`)}) Tj ET`
     const conteudo = [...cmds, rodape].join('\n')
     objetos[idPagina(i)] =
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${LARGURA} ${ALTURA}] ` +

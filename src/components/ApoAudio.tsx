@@ -39,7 +39,7 @@ function downloadPlan(p: Plano) {
   )
   const a = document.createElement('a')
   a.href = url
-  a.download = 'APO-roteiro-' + p.id + '.json'
+  a.download = 'Livr-roteiro-' + p.id + '.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -358,9 +358,9 @@ export default function ApoAudio({
     }
   }
   return (
-    <section className={box} aria-label="APO Audiolivros">
+    <section className={box} aria-label="Livr Audiolivros">
       <div>
-        <h2 className="text-2xl font-extrabold">APO Audiolivros</h2>
+        <h2 className="text-2xl font-extrabold">Livr Audiolivros</h2>
         <p className="text-sm text-muted-foreground">
           {editor
             ? 'Direção artística, roteiro e homologação vinculados à obra. Produção no laboratório local.'

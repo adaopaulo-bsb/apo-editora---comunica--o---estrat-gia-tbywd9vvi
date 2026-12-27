@@ -50,16 +50,16 @@ export function montarHtmlRaioX(
       : '',
     r.proximo_passo ? secao('Próximo passo sugerido', paragrafo(r.proximo_passo)) : '',
     contatos.length ? secao('Quer conversar sobre a sua obra?',
-      '<p>Fale com um editor da APO pelo WhatsApp:</p>' + lista(contatos.map(c => c.nome + ': ' + c.exibir))) : '',
+      '<p>Fale com um editor da Editora Livr pelo WhatsApp:</p>' + lista(contatos.map(c => c.nome + ': ' + c.exibir))) : '',
   ]
   return [
     '<!doctype html>',
     '<html lang="pt-BR"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">',
-    '<title>' + tituloDocumento + ' | APO Editora</title>',
+    '<title>' + tituloDocumento + ' | Editora Livr</title>',
     '<style>html{background:#fff;color:#141414}body{margin:0;padding:1.25rem;font-family:system-ui,sans-serif;font-size:1rem;line-height:1.6;overflow-wrap:anywhere}main{max-width:72ch;margin:0 auto}h1,h2,h3{line-height:1.3;margin-block:1.4rem .5rem}h1{font-size:1.8rem}h2{font-size:1.35rem}h3{font-size:1.1rem}.texto,li{white-space:pre-wrap}ul{padding-inline-start:1.5em}p{margin-block:.75em}section{margin-block:1.5rem}</style>',
-    '</head><body><main><header><p>APO EDITORA · ANÁLISE PRÉVIA</p><h1>' + tituloDocumento + '</h1></header>',
+    '</head><body><main><header><p>EDITORA LIVR · ANÁLISE PRÉVIA</p><h1>' + tituloDocumento + '</h1></header>',
     ...partes,
     '</main></body></html>',
   ].join('\n')

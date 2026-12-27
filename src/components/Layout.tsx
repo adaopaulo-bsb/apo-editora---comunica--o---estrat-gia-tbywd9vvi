@@ -1,4 +1,5 @@
-/* Layout: cabeçalho (estante "Pop do Cerrado") e rodapé do site público da APO Editora */
+import { MARCA } from '@/lib/identidade'
+/* Layout: cabeçalho (estante "Pop do Cerrado") e rodapé do site público da Editora Livr */
 import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { Accessibility, Headphones } from 'lucide-react'
@@ -143,16 +144,16 @@ export default function Layout() {
       <header id="topo" className="bg-[#FFF6E5] font-pop text-[#141414]">
         <ControleMovimento />
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
-          <Link
-            to="/"
-            className="flex items-center gap-3 sm:pb-8"
-            aria-label="APO Editora, página inicial"
-          >
-            <img src="/logo/apo-pop.png" alt="" className="h-11 w-auto sm:h-16" />
-            <span className="-rotate-[4deg] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#EC3D8A] px-2.5 py-0.5 text-lg font-extrabold shadow-[3px_3px_0_#141414] sm:text-2xl">
-              Editora
-            </span>
-          </Link>
+          <div className="flex max-w-full flex-col items-start gap-1 sm:pb-8">
+            <Link
+              to="/"
+              className="rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
+              aria-label={MARCA.nome + ', página inicial'}
+            >
+              <img src={MARCA.logo} alt="" aria-hidden="true" className="h-auto w-[184px] sm:w-[230px]" />
+            </Link>
+            <p className="text-sm font-bold leading-snug text-[#141414]">{MARCA.slogan}</p>
+          </div>
           <nav aria-label="Principal" className="w-full sm:w-auto">
             <div className="grid grid-cols-2 gap-2 px-1 sm:flex sm:items-end sm:justify-center sm:gap-[7px] sm:px-0">
               {lombadas.map((l, i) => {
@@ -222,20 +223,16 @@ export default function Layout() {
       <footer className="border-t-4 border-[#141414] bg-[#141414] font-pop text-[#FFF6E5]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
           <div className="flex flex-wrap items-center gap-4">
-            <img
-              src="/logo/apo-completo-claro.png"
-              alt="APO Comunicação & Estratégia"
-              className="h-16 w-auto"
-            />
-            <span className="-rotate-[4deg] rounded-[4px_16px_4px_16px] border-[3px] border-[#FFF6E5] bg-[#EC3D8A] px-2.5 py-0.5 text-lg font-extrabold text-[#141414]">
-              Editora
-            </span>
+            <div className="flex max-w-full flex-col items-center gap-2 rounded-md bg-[#FFF6E5] px-4 py-3 text-[#141414]">
+              <img src={MARCA.logo} alt={MARCA.nome} className="h-auto w-[168px] sm:w-[192px]" />
+              <p className="text-center text-sm font-bold leading-snug">{MARCA.slogan}</p>
+            </div>
           </div>
           <a
             href="/#audiolivros"
             className="inline-flex min-h-[44px] w-fit items-center gap-2 font-bold text-[#FFC727] underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#FFC727]"
           >
-            <Headphones aria-hidden="true" className="h-5 w-5" /> APO Audiolivros
+            <Headphones aria-hidden="true" className="h-5 w-5" /> {MARCA.audiolivros}
           </a>
           <Link
             to="/acessibilidade"

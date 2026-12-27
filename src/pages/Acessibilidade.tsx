@@ -8,7 +8,7 @@ const foco =
 const cartao =
   'min-w-0 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFF6E5] p-5 shadow-[4px_4px_0_#141414] sm:p-6'
 const mensagem =
-  'Olá! Gostaria de relatar uma barreira de acessibilidade no site da APO Editora. Página: . O que tentei fazer: . O que aconteceu: .'
+  'Olá! Gostaria de relatar uma barreira de acessibilidade no site da Editora Livr. Página: . O que tentei fazer: . O que aconteceu: .'
 
 export default function Acessibilidade() {
   return (
@@ -40,7 +40,7 @@ export default function Acessibilidade() {
             Acessibilidade
           </h1>
           <p className="mt-5 max-w-[65ch] text-lg font-semibold leading-relaxed">
-            Queremos que o site da APO Editora possa ser usado por todas as pessoas, inclusive
+            Queremos que o site da Editora Livr possa ser usado por todas as pessoas, inclusive
             pessoas cegas, com baixa visão ou que navegam sem mouse.
           </p>
           <a
