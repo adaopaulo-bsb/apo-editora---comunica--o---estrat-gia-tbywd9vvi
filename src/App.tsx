@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import { useLayoutEffect, useRef } from 'react'
 import { posicionarPagina } from './lib/navegacao'
+import { aplicarSeoPublico } from './lib/seoPublico'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -25,6 +26,7 @@ import EditorObra from './pages/EditorObra'
 import ConfirmarEmail from './pages/ConfirmarEmail'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
+import ContaComStorage from './components/ContaComStorage'
 
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
@@ -57,6 +59,7 @@ function NavegacaoPagina() {
       const titulo =
         titulosRotas.find(([rota]) => matchPath(rota, pathname))?.[1] ?? 'Página não encontrada'
       document.title = titulo === MARCA.nome ? titulo : titulo + ' | ' + MARCA.nome
+      aplicarSeoPublico(pathname)
     }
     const quadro = requestAnimationFrame(() => posicionarPagina(hash, mudouPagina, tipo))
     return () => cancelAnimationFrame(quadro)
@@ -77,14 +80,16 @@ const App = () => (
           <Route path="/acessibilidade" element={<Acessibilidade />} />
           <Route path="/audiolivros/como-funciona" element={<AudiolivrosComoFunciona />} />
           <Route path="/audiolivros/orcamento" element={<OrcamentoAudiolivros />} />
-          <Route path="/raio-x" element={<RaioX />} />
-          <Route path="/minha-area" element={<MinhaArea />} />
-          <Route path="/minha-area/obra/:id" element={<ObraAutor />} />
-          <Route path="/editor" element={<Editor />} />
-          <Route path="/editor/obra/:id" element={<EditorObra />} />
-          <Route path="/_" element={<ConfirmarEmail />} />
-          <Route path="/verify-email" element={<ConfirmarEmail />} />
-          <Route path="/verificar/:token" element={<ConfirmarEmail />} />
+          <Route element={<ContaComStorage />}>
+            <Route path="/raio-x" element={<RaioX />} />
+            <Route path="/minha-area" element={<MinhaArea />} />
+            <Route path="/minha-area/obra/:id" element={<ObraAutor />} />
+            <Route path="/editor" element={<Editor />} />
+            <Route path="/editor/obra/:id" element={<EditorObra />} />
+            <Route path="/_" element={<ConfirmarEmail />} />
+            <Route path="/verify-email" element={<ConfirmarEmail />} />
+            <Route path="/verificar/:token" element={<ConfirmarEmail />} />
+          </Route>
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />
