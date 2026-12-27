@@ -2,28 +2,34 @@
 export const DOMINIO_PUBLICO = 'https://editoralivr.com.br'
 const padrao = {
   titulo: 'Editora Livr: seu livro merece uma edição à altura da sua história',
-  descricao: 'Editora autônoma de Brasília: parecer, revisão, capa e publicação conduzidos por editores, com apoio de inteligência artificial.',
+  descricao:
+    'Editora autônoma de Brasília: parecer, revisão, capa e publicação conduzidos por editores, com apoio de inteligência artificial.',
 }
 
-const rotasPublicas: Readonly<Record<string, { titulo: string; descricao: string }>> = Object.freeze({
-  '/': padrao,
-  '/acessibilidade': {
-    titulo: 'Acessibilidade | Editora Livr',
-    descricao: 'Conheça os recursos de acessibilidade da Editora Livr e como relatar uma barreira de navegação.',
-  },
-  '/audiolivros/como-funciona': {
-    titulo: 'Produção de audiolivros | Editora Livr',
-    descricao: 'Conheça as etapas de produção de audiolivros, com vozes autorizadas, direção artística e revisão humana.',
-  },
-  '/audiolivros/orcamento': {
-    titulo: 'Orçamento de audiolivro | Editora Livr',
-    descricao: 'Prepare o resumo do seu projeto de audiolivro para a avaliação de orçamento e prazo da equipe editorial.',
-  },
-  '/raio-x': {
-    titulo: 'Raio-X gratuito | Editora Livr',
-    descricao: 'Conheça a análise prévia gratuita de manuscritos: pontos fortes, ajustes sugeridos e o caminho até a publicação.',
-  },
-})
+const rotasPublicas: Readonly<Record<string, { titulo: string; descricao: string }>> =
+  Object.freeze({
+    '/': padrao,
+    '/acessibilidade': {
+      titulo: 'Acessibilidade | Editora Livr',
+      descricao:
+        'Conheça os recursos de acessibilidade da Editora Livr e como relatar uma barreira de navegação.',
+    },
+    '/audiolivros/como-funciona': {
+      titulo: 'Produção de audiolivros | Editora Livr',
+      descricao:
+        'Conheça as etapas de produção de audiolivros, com vozes autorizadas, direção artística e revisão humana.',
+    },
+    '/audiolivros/orcamento': {
+      titulo: 'Orçamento de audiolivro | Editora Livr',
+      descricao:
+        'Prepare o resumo do seu projeto de audiolivro para a avaliação de orçamento e prazo da equipe editorial.',
+    },
+    '/raio-x': {
+      titulo: 'Raio-X gratuito | Editora Livr',
+      descricao:
+        'Conheça a análise prévia gratuita de manuscritos: pontos fortes, ajustes sugeridos e o caminho até a publicação.',
+    },
+  })
 
 export function metaPublica(pathname: string) {
   // O Router entrega pathname sem query nem hash. Exigir correspondência exata
@@ -39,11 +45,11 @@ export function aplicarSeoPublico(pathname: string, doc: Document = document) {
   const setMeta = (atributo: 'name' | 'property', chave: string, valor: string | null) => {
     const existentes = [...doc.querySelectorAll<HTMLMetaElement>(`meta[${atributo}="${chave}"]`)]
     if (valor === null) {
-      existentes.forEach(elemento => elemento.remove())
+      existentes.forEach((elemento) => elemento.remove())
       return
     }
     const meta = existentes.shift() ?? doc.createElement('meta')
-    existentes.forEach(elemento => elemento.remove())
+    existentes.forEach((elemento) => elemento.remove())
     meta.setAttribute(atributo, chave)
     meta.content = valor
     if (!meta.isConnected) doc.head.append(meta)
@@ -56,7 +62,7 @@ export function aplicarSeoPublico(pathname: string, doc: Document = document) {
     canonical.href = dados.canonical
     if (!canonical.isConnected) doc.head.append(canonical)
   }
-  links.forEach(link => link.remove())
+  links.forEach((link) => link.remove())
   setMeta('property', 'og:url', dados?.canonical ?? null)
   setMeta('name', 'description', dados?.descricao ?? padrao.descricao)
   setMeta('property', 'og:title', dados?.titulo ?? padrao.titulo)

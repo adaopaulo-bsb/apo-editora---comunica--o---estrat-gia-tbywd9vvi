@@ -1,4 +1,5 @@
 # Metadados públicos para editoralivr.com.br
+
 Candidata de SEO isolada: não publica nem altera roteamento, domínio/DNS, servidor, autenticação, dados, credenciais ou e-mails. Ambos os domínios continuam acessíveis, sem redirecionamento. O endereço canônico preferencial é https://editoralivr.com.br.
 
 Origem identificada: index.html tinha canonical e og:url fixos na home apoeditora.com.br; as imagens OG/Twitter também apontavam para o domínio antigo. Não existe sitemap.xml na base; robots.txt permite navegação pública e exclui /editor e /minha-area. Nenhum JSON-LD existente localizado na árvore de frontend/public. Nenhum dado estruturado novo foi inventado.
