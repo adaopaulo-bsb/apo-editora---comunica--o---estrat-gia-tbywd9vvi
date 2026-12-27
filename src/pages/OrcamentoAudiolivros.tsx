@@ -1,3 +1,4 @@
+import { MarcaLivr } from '@/components/MarcaLivr'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Headphones } from 'lucide-react'
@@ -109,7 +110,7 @@ export default function OrcamentoAudiolivros() {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
-            <Fita>Livr Audiolivros</Fita>
+            <Fita><MarcaLivr /> Audiolivros</Fita>
           </div>
           <h1
             id="orcamento-audio-titulo"
@@ -122,7 +123,7 @@ export default function OrcamentoAudiolivros() {
           </h1>
           <p className="mt-5 max-w-[65ch] text-lg font-semibold leading-relaxed">
             Prepare o escopo da sua produção, entenda os fatores que compõem o orçamento e gere um
-            resumo para avaliação da equipe da Editora Livr.
+            resumo para avaliação da equipe da Editora <MarcaLivr />.
           </p>
         </div>
       </section>

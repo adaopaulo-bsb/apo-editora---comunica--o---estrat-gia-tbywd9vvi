@@ -1,3 +1,4 @@
+import { MarcaLivr } from '@/components/MarcaLivr'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import LeituraNota from '@/components/LeituraNota'
 import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
@@ -320,7 +321,7 @@ export default function RaioX() {
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
           Em poucos minutos você recebe uma análise prévia, sem custo: nota de prontidão, pontos
-          fortes e ajustes. Depois, um editor da Editora Livr pode aprofundar.
+          fortes e ajustes. Depois, um editor da Editora <MarcaLivr /> pode aprofundar.
         </p>
 
         <ol className="mt-8 grid grid-cols-2 gap-2 font-pop text-[12px] sm:grid-cols-4 sm:text-[13px]">
@@ -441,7 +442,7 @@ export default function RaioX() {
               Você já usou seus {limite} Raio-X gratuitos
             </h2>
             <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
-              Para continuar, fale com um editor da Editora Livr: ele indica o melhor próximo passo
+              Para continuar, fale com um editor da Editora <MarcaLivr />: ele indica o melhor próximo passo
               para a sua obra.
             </p>
             <FalarComEditor>
@@ -700,7 +701,7 @@ export default function RaioX() {
                 <BotaoBaixarRaioX titulo={titulo} resultado={resultado} />
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
-                  manuscrito (cerca de 30 laudas). O parecer de um editor da Editora Livr lê a obra
+                  manuscrito (cerca de 30 laudas). O parecer de um editor da Editora <MarcaLivr /> lê a obra
                   inteira e é a etapa seguinte.
                 </p>
               </div>

@@ -1,3 +1,4 @@
+import { MarcaLivr } from '@/components/MarcaLivr'
 import { Link, Outlet } from 'react-router-dom'
 import { armazenamentoAuthDisponivel } from '@/lib/pocketbase/client'
 
@@ -11,7 +12,7 @@ export default function ContaComStorage() {
       </h1>
       <p className="mt-4 leading-relaxed">
         O navegador bloqueou o armazenamento local necessário para entrar na conta. As páginas
-        públicas da Editora Livr continuam disponíveis. Não é possível entrar, criar conta, confirmar
+        públicas da Editora <MarcaLivr /> continuam disponíveis. Não é possível entrar, criar conta, confirmar
         cadastro ou usar a área privada enquanto esse armazenamento estiver indisponível.
       </p>
       <p className="mt-4 leading-relaxed">

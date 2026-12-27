@@ -15,6 +15,47 @@ const report = []
 const errors = []
 const routes = ['/', '/acessibilidade', '/#audiolivros', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+async function assertMarcaInline(page) {
+  const data=await page.evaluate(()=>{
+    const visible=el=>el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && !el.closest('[hidden],[aria-hidden="true"]')
+    const raw=[]
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+    let n
+    while(n=walker.nextNode()){
+      const el=n.parentElement
+      if(!el || !/\bLivr\b/.test(n.textContent||'') || el.closest('[data-livr-inline],option,textarea,script,style,svg') || !visible(el)) continue
+      const range=document.createRange()
+      range.selectNode(n)
+      if(range.getClientRects().length)raw.push(n.textContent.trim().slice(0,100))
+    }
+    const marks=[...document.querySelectorAll('[data-livr-inline]')].filter(visible).map(el=>{
+      const svg=el.querySelector('svg')
+      const range=document.createRange()
+      range.selectNode(el.firstChild)
+      const text=range.getBoundingClientRect(), icon=svg?.getBoundingClientRect()
+      return {
+        text:el.textContent.trim(), hidden:svg?.getAttribute('aria-hidden'),
+        noFocus:svg?.getAttribute('focusable'), nowrap:getComputedStyle(el).whiteSpace,
+        pointer:svg && getComputedStyle(svg).pointerEvents,
+        one:el.querySelectorAll('svg').length,
+        aligned:!!icon && icon.width>0 && icon.height>0 && icon.left>=text.right-2 && icon.bottom>text.top && icon.top<text.bottom,
+      }
+    })
+    return {raw,marks}
+  })
+  assert.deepEqual(data.raw,[],'nenhuma menção visível editorial sem símbolo')
+  for(const mark of data.marks){
+    assert.equal(mark.text,'Livr')
+    assert.equal(mark.hidden,'true')
+    assert.equal(mark.noFocus,'false')
+    assert.equal(mark.nowrap,'nowrap')
+    assert.equal(mark.pointer,'none')
+    assert.equal(mark.one,1)
+    assert.equal(mark.aligned,true,'marca e símbolo juntos na mesma linha')
+  }
+  return data.marks.length
+}
+
 const publicRoutes = ['/', '/acessibilidade', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x']
 const publicOrigin = 'https://editoralivr.com.br'
 async function assertSeo(page, path) {
@@ -101,6 +142,7 @@ try {
     })
     let page = await ctx.newPage()
     const audit = async (route, state = 'inicial') => {
+      const marcasInline = await assertMarcaInline(page)
       await page.addScriptTag({ path: axePath })
       const result = await page.evaluate(async tags => window.axe.run({runOnly:{type:'tag',values:tags}}), tags)
       const violations = result.violations.map(({id,impact,help,nodes}) => ({ id, impact, help, nodes: nodes.map(n => ({target:n.target, summary:n.failureSummary})) }))
@@ -123,7 +165,7 @@ try {
       })
       await spacing.evaluate(el=>el.remove())
       const landmarks = await page.locator('main').ariaSnapshot()
-      const entry = { route, width: viewport.width, state, violations, incomplete, layout, layoutComEspacamento,
+      const entry = { route, width: viewport.width, state, marcasInline, violations, incomplete, layout, layoutComEspacamento,
         arvoreSemantica:landmarks }
       if (layoutComEspacamento.document > layoutComEspacamento.viewport + 1)
         errors.push({route,width:viewport.width,state,error:'Rolagem horizontal com espaçamento de texto',layoutComEspacamento})
@@ -146,6 +188,7 @@ try {
           assert.ok(await brand.locator('img').evaluate(img=>img.complete && img.naturalWidth>0),'Logo carregado')
           assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).count(),1)
           assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
+          assert.equal(await page.locator('footer').getByRole('link',{name:'Livr Audiolivros',exact:true}).count(),1)
         }
         if (route !== '/pagina-inexistente') {
           const footer = page.locator('footer')
@@ -241,6 +284,8 @@ try {
       const navigation = page.getByRole('navigation',{name:'Principal'})
       assert.equal(await navigation.getByRole('link',{name:'Minha Área',exact:true}).getAttribute('href'),'/minha-area')
       assert.match(await page.locator('main').innerText(),/Literatura inclusiva\. Sua história ganha voz\./)
+      assert.equal(await page.getByRole('link',{name:'Livr Audiolivros Literatura inclusiva. Sua história ganha voz.',exact:true}).count(),1)
+      assert.match(await page.locator('main').innerText(),/A Editora Livr reúne/)
       assert.match(await page.locator('#audiolivros').innerText(),/em “Minha Área”/)
       assert.equal(await page.getByRole('link',{name:'Produção de audiolivros',exact:true}).getAttribute('href'),'/audiolivros/como-funciona')
       const trigger = navigation.getByRole('button',{name:'Orçamento editorial',exact:true})
@@ -285,6 +330,16 @@ try {
       assert.match(await page.locator('#obras article').innerText(),/Anuário da Advocacia Pública do Brasil/)
       await audit('/','filtro Jornalismo')
       await filtroObras.getByRole('button',{name:'Todas',exact:true}).click()
+      const botoesTrajetoria = page.getByRole('button',{name:/Ver trajetória completa de/})
+      for(let i=0;i<3;i++){
+        const botao=botoesTrajetoria.nth(i)
+        const id=await botao.getAttribute('aria-controls')
+        const painelMarca=page.locator('[id='+JSON.stringify(id)+']')
+        await botao.click()
+        assert.equal(await painelMarca.locator('[data-livr-inline]').count(),1)
+        await assertMarcaInline(page)
+        await page.locator('[aria-controls='+JSON.stringify(id)+']').click()
+      }
       const trajetoria = page.getByRole('button',{name:/Ver trajetória completa de/}).first()
       const painelId = await trajetoria.getAttribute('aria-controls')
       const painel = page.locator('[id='+JSON.stringify(painelId)+']')
@@ -479,6 +534,7 @@ try {
               await pedir.waitFor()
               assert.ok(await pedir.evaluate(el=>el===document.activeElement),'Voltar restaura foco no pedido de ajustes')
               const areaAudio = page.getByRole('region',{name:'Livr Audiolivros'})
+              assert.equal(await areaAudio.getByRole('heading',{name:'Livr Audiolivros',exact:true}).locator('[data-livr-inline]').count(),1)
               const abrir = areaAudio.getByRole('button',{name:'Ouvir áudio: Capítulo fictício 01'})
               await abrir.waitFor()
               assert.equal(await areaAudio.getByRole('button',{name:'Ouvir áudio: Capítulo fictício 02'}).count(),1)
