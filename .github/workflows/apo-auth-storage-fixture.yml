@@ -1,7 +1,7 @@
 name: APO — armazenamento defensivo (fixture isolado)
 on:
   push:
-    branches: [accessibility/storage-resilient-auth]
+    branches: [accessibility/storage-public-only]
 permissions:
   contents: read
 jobs:
