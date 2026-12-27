@@ -109,7 +109,8 @@ export default function Acessibilidade() {
             O site adota como referências as diretrizes internacionais WCAG 2.2 e a norma brasileira
             ABNT NBR 17225:2025. Oferece recursos de navegação por teclado, ampliação de texto,
             redução de animações e estrutura preparada para softwares leitores de tela. Realizamos
-            avaliações técnicas e mantemos um canal para identificar e solucionar eventuais barreiras.
+            avaliações técnicas e mantemos um canal para identificar e solucionar eventuais
+            barreiras.
           </p>
         </div>
       </section>
