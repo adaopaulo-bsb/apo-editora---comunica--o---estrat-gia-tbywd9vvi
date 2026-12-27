@@ -1,3 +1,4 @@
+import { MARCA } from '@/lib/identidade'
 /* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
 import {
   BrowserRouter,
@@ -29,7 +30,7 @@ import Layout from './components/Layout'
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
 
 const titulosRotas: [string, string][] = [
-  ['/', 'APO Editora'],
+  ['/', MARCA.nome],
   ['/acessibilidade', 'Acessibilidade'],
   ['/audiolivros/como-funciona', 'Produção de audiolivros'],
   ['/audiolivros/orcamento', 'Orçamento de audiolivro'],
@@ -55,7 +56,7 @@ function NavegacaoPagina() {
     if (mudouPagina) {
       const titulo =
         titulosRotas.find(([rota]) => matchPath(rota, pathname))?.[1] ?? 'Página não encontrada'
-      document.title = titulo === 'APO Editora' ? titulo : titulo + ' | APO Editora'
+      document.title = titulo === MARCA.nome ? titulo : titulo + ' | ' + MARCA.nome
     }
     const quadro = requestAnimationFrame(() => posicionarPagina(hash, mudouPagina, tipo))
     return () => cancelAnimationFrame(quadro)

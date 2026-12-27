@@ -17,7 +17,7 @@ export function montarEscopoAudiolivro(dados: FormData): string {
       : 'A medir pelo texto integral a narrar'
   const formatos = dados.getAll('formato').map(String)
   return [
-    'APO EDITORA — RESUMO PARA ORÇAMENTO DE AUDIOLIVRO',
+    'EDITORA LIVR — RESUMO PARA ORÇAMENTO DE AUDIOLIVRO',
     'Este documento descreve o escopo. Não é uma proposta comercial nem um contrato.',
     '',
     'Obra: ' + titulo,

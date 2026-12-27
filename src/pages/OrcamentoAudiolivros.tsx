@@ -81,7 +81,7 @@ export default function OrcamentoAudiolivros() {
     )
     const link = document.createElement('a')
     link.href = url
-    link.download = 'APO-resumo-audiolivro.txt'
+    link.download = 'Livr-resumo-audiolivro.txt'
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -109,7 +109,7 @@ export default function OrcamentoAudiolivros() {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
-            <Fita>APO Audiolivros</Fita>
+            <Fita>Livr Audiolivros</Fita>
           </div>
           <h1
             id="orcamento-audio-titulo"
@@ -122,7 +122,7 @@ export default function OrcamentoAudiolivros() {
           </h1>
           <p className="mt-5 max-w-[65ch] text-lg font-semibold leading-relaxed">
             Prepare o escopo da sua produção, entenda os fatores que compõem o orçamento e gere um
-            resumo para avaliação da equipe da APO Editora.
+            resumo para avaliação da equipe da Editora Livr.
           </p>
         </div>
       </section>
