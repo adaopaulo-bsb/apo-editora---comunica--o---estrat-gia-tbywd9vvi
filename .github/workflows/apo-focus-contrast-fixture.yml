@@ -1,0 +1,51 @@
+name: APO — evidência de foco e contraste (fixture isolado)
+on:
+  push:
+    branches: [accessibility/focus-contrast-fixture]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_POCKETBASE_URL: http://127.0.0.1:8090
+      APO_AUDIT_URL: http://127.0.0.1:4173
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+      - name: Build isolado, sem banco de dados
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+      - name: Chromium e dependências temporárias
+        run: |
+          export APO_AUDIT_DEPS="$RUNNER_TEMP/apo-focus-deps"
+          echo "APO_AUDIT_DEPS=$APO_AUDIT_DEPS" >> "$GITHUB_ENV"
+          mkdir -p "$APO_AUDIT_DEPS"
+          npm install --prefix "$APO_AUDIT_DEPS" --no-audit --no-fund --ignore-scripts playwright@1.62.1 axe-core@4.14.1 pngjs@7.0.0
+          "$APO_AUDIT_DEPS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Captura de evidência local (somente páginas públicas do clone)
+        run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/apo-focus-preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/accessibility-focus-contrast-fixture.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apo-focus-contrast-evidence
+          path: focus-contrast-evidence/
+          if-no-files-found: warn
+          retention-days: 7
