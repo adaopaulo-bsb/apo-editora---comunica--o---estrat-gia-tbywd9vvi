@@ -1,3 +1,4 @@
+import { MarcaLivr } from '@/components/MarcaLivr'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import pb from '@/lib/pocketbase/client'
 import { ehEditor, urlArquivoSeguro, dataBR } from '@/lib/editorial'
@@ -360,7 +361,7 @@ export default function ApoAudio({
   return (
     <section className={box} aria-label="Livr Audiolivros">
       <div>
-        <h2 className="text-2xl font-extrabold">Livr Audiolivros</h2>
+        <h2 className="text-2xl font-extrabold"><MarcaLivr /> Audiolivros</h2>
         <p className="text-sm text-muted-foreground">
           {editor
             ? 'Direção artística, roteiro e homologação vinculados à obra. Produção no laboratório local.'

@@ -59,6 +59,7 @@ async function fixture(mode, viewport){
   assert.equal(await brand.count(),1)
   assert.equal(await brand.locator('img').getAttribute('src'),'/logo/livr.svg')
   assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
+  assert.equal(await page.locator('footer').getByRole('link',{name:'Livr Audiolivros',exact:true}).locator('[data-livr-inline]').count(),1)
   const pathname=new URL(page.url()).pathname
   const publicPaths=['/','/acessibilidade','/audiolivros/como-funciona','/audiolivros/orcamento','/raio-x']
   const canonical=page.locator('head link[rel="canonical"]')
@@ -129,6 +130,7 @@ async function fixture(mode, viewport){
    for(const path of ['/raio-x','/minha-area','/minha-area/obra/ficticia','/editor','/editor/obra/ficticia','/verify-email?token=ficticio','/_','/verificar/ficticio']){
     await page.goto(base+path,{waitUntil:'domcontentloaded'})
     await page.getByRole('heading',{name:'Área de conta temporariamente indisponível'}).waitFor()
+    assert.equal(await page.locator('main [data-livr-inline]').count(),1)
     assert.equal(await page.locator('form').count(),0,'nenhum formulário de conta é montado')
     assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0)
     await checkNoToken()
