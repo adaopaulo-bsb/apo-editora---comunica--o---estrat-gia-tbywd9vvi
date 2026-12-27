@@ -802,7 +802,8 @@ export default function Home() {
             </CartaoEquipe>
           </div>
           <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5]">
-            Cada obra é conduzida por um editor da APO, com apoio de inteligência artificial em etapas do trabalho.
+            Cada obra é conduzida por um editor da APO, com apoio de inteligência artificial em
+            etapas do trabalho.
           </p>
         </div>
       </section>
