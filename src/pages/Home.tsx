@@ -1,4 +1,4 @@
-/* Home pública da APO Editora: visual "Pop do Cerrado" */
+/* Home pública da Editora Livr: visual "Pop do Cerrado" */
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { BookOpen, Headphones } from 'lucide-react'
 import Orcamento from '@/components/Orcamento'
@@ -150,7 +150,7 @@ const trajetoriaAdao = {
   rotulo: 'Trajetória de Adão Paulo Oliveira',
   titulo: 'Experiência em jornalismo e comunicação jurídica',
   texto:
-    'Mais de 30 anos entre redações de televisão, assessorias de comunicação e publicações institucionais de órgãos do sistema de Justiça. Essa vivência com texto, edição e apuração orienta a linha editorial da APO.',
+    'Mais de 30 anos entre redações de televisão, assessorias de comunicação e publicações institucionais de órgãos do sistema de Justiça. Essa vivência com texto, edição e apuração orienta a linha editorial da Editora Livr.',
   itens: [
     [
       '1999 a 2001',
@@ -189,7 +189,7 @@ const trajetoriaTati = {
   rotulo: 'Trajetória de Tati Rocha',
   titulo: 'Professora de texto, autora e editora-associada',
   texto:
-    'Quase uma década em sala de aula ensinando a ler e a escrever, e hoje autora publicada. Esse olhar de professora orienta a leitura e a coordenação editorial de contos e crônicas na APO.',
+    'Quase uma década em sala de aula ensinando a ler e a escrever, e hoje autora publicada. Esse olhar de professora orienta a leitura e a coordenação editorial de contos e crônicas na Editora Livr.',
   itens: [
     [
       '1997 a 2005',
@@ -216,7 +216,7 @@ const trajetoriaAline = {
   rotulo: 'Trajetória de Aline Corrêa',
   titulo: 'Comunicação acessível, voz e inclusão',
   texto:
-    'Mais de duas décadas de atuação em defesa dos direitos das pessoas com deficiência. Sua experiência em linguagem, locução e acessibilidade contribui para a direção e a revisão artística da APO Audiolivros.',
+    'Mais de duas décadas de atuação em defesa dos direitos das pessoas com deficiência. Sua experiência em linguagem, locução e acessibilidade contribui para a direção e a revisão artística da Livr Audiolivros.',
   itens: [
     [
       'Formação',
@@ -455,7 +455,7 @@ export default function Home() {
             merece uma edição à altura da <Destaque>sua história</Destaque>
           </h1>
           <p className="max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            A APO Editora reúne profissionais experientes em edição de livros, com apoio de IA.
+            A Editora Livr reúne profissionais experientes em edição de livros, com apoio de IA.
           </p>
           <p className="max-w-xl rounded-[4px_26px_4px_26px] border-[3px] border-[#141414] bg-white px-[18px] py-4 text-base leading-relaxed shadow-[6px_6px_0_#1E9BD7] sm:text-[17px]">
             Responda a um questionário, envie seu manuscrito e receba, sem custo, o{' '}
@@ -471,7 +471,7 @@ export default function Home() {
             </span>
             <span className="min-w-0 flex-1">
               <strong className="block text-lg font-extrabold leading-tight sm:text-xl">
-                APO Audiolivros
+                Livr Audiolivros
               </strong>
               <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">
                 Literatura inclusiva. Sua história ganha voz.
@@ -537,7 +537,7 @@ export default function Home() {
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
                 <Headphones aria-hidden="true" className="h-7 w-7" />
               </span>
-              <Fita>APO Audiolivros</Fita>
+              <Fita>Livr Audiolivros</Fita>
             </div>
             <h2
               id="audiolivros-titulo"
@@ -766,7 +766,7 @@ export default function Home() {
                     Comunicóloga, audiodescritora e empresária, licenciada em Letras – Língua
                     Portuguesa pela UEPA. Há mais de duas décadas atua em defesa dos direitos das
                     pessoas com deficiência. É fundadora da Imagem Acústica Audiodescrição e
-                    idealizadora e apresentadora do videocast <i>Vista Sonora</i>. Na APO
+                    idealizadora e apresentadora do videocast <i>Vista Sonora</i>. Na Livr
                     Audiolivros, exerce a supervisão técnica e artística da narração.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -797,7 +797,7 @@ export default function Home() {
             </CartaoEquipe>
           </div>
           <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5]">
-            Cada obra é conduzida por um editor da APO, com apoio de inteligência artificial em
+            Cada obra é conduzida por um editor da Editora Livr, com apoio de inteligência artificial em
             etapas do trabalho.
           </p>
         </div>

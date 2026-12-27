@@ -110,7 +110,16 @@ try {
         await page.locator('main').first().waitFor({ state:'visible' })
         assert.equal(await page.locator('main').count(), 1, 'Um landmark principal')
         assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR')
-        assert.ok(await page.title())
+        assert.match(await page.title(), /Editora Livr/)
+        if (route !== '/pagina-inexistente') {
+          const brand = page.locator('header').getByRole('link',{name:'Editora Livr, página inicial'})
+          assert.equal(await brand.count(),1)
+          assert.equal(await brand.locator('img').getAttribute('src'),'/logo/livr.svg')
+          assert.equal(await brand.locator('img').getAttribute('aria-hidden'),'true')
+          assert.ok(await brand.locator('img').evaluate(img=>img.complete && img.naturalWidth>0),'Logo carregado')
+          assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).count(),1)
+          assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
+        }
         if (route !== '/pagina-inexistente') {
           const footer = page.locator('footer')
           assert.equal(await footer.getByRole('link', {name:'Acessibilidade e relato de barreiras'}).getAttribute('href'), '/acessibilidade')
@@ -118,6 +127,16 @@ try {
         if (route==='/raio-x' || route==='/minha-area') {
           const botao = page.locator('form button[type="submit"]')
           assert.equal(await botao.count(),1,'Envio declarado explicitamente no HTML')
+          await botao.focus()
+          const anel = await botao.evaluate(el=>{
+            const estilo=getComputedStyle(el)
+            return {visivel:el.matches(':focus-visible'),cor:estilo.outlineColor,largura:estilo.outlineWidth,offset:estilo.outlineOffset,halo:estilo.boxShadow}
+          })
+          assert.equal(anel.visivel,true,'Foco pelo teclado')
+          assert.equal(anel.cor,'rgb(20, 20, 20)')
+          assert.equal(anel.largura,'3px')
+          assert.equal(anel.offset,'3px')
+          assert.match(anel.halo,/rgb\(255, 246, 229\).*0px 0px 0px 3px/,'Halo claro de contraste')
           const nome = route==='/raio-x'?'Criar conta e continuar':'Entrar'
           assert.equal(await page.getByRole('button',{name:nome,exact:true}).getAttribute('type'),'submit')
           if (route==='/raio-x') {
@@ -154,6 +173,30 @@ try {
       assert.equal(await skip.evaluate(el=>document.activeElement===el),true,'Primeiro Tab no link de salto')
       await page.keyboard.press('Enter')
       assert.equal(await page.locator('#conteudo-principal').evaluate(el=>document.activeElement===el),true,'Link de salto move o foco')
+      // O salto anterior altera o hash e agenda rolagem no próximo frame. Testar o
+      // Menu numa navegação limpa, não contra esse efeito anterior concorrente.
+      await page.goto(base, {waitUntil:'load'})
+      await page.locator('main').first().waitFor()
+      await page.waitForFunction(()=>location.hash==='' && window.scrollY===0)
+      await page.keyboard.press('Tab')
+      await page.evaluate(async ()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        window.scrollTo({top:800,behavior:'instant'})
+      })
+      await page.waitForFunction(()=>window.scrollY>500)
+      const menu = page.getByRole('link',{name:'Menu, voltar ao início da página'})
+      await menu.waitFor({state:'visible'})
+      await page.waitForFunction(()=>window.scrollY>500 && document.querySelector('a[href="#topo"]')?.isConnected)
+      await menu.focus()
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('href')==='#topo')
+      assert.equal(await menu.evaluate(el=>getComputedStyle(el).outlineColor),'rgb(20, 20, 20)')
+      assert.match(await menu.evaluate(el=>getComputedStyle(el).boxShadow),/rgb\(255, 246, 229\)/)
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(()=>document.activeElement?.id==='topo')
+      await page.waitForFunction(()=>window.scrollY===0)
+      await menu.waitFor({state:'hidden'})
+      await page.keyboard.press('Tab')
+      assert.ok(await page.getByRole('button',{name:'Reduzir animações'}).evaluate(el=>el===document.activeElement),'Tab segue do menu ao primeiro controle do cabeçalho')
       const navigation = page.getByRole('navigation',{name:'Principal'})
       assert.equal(await navigation.getByRole('link',{name:'Minha Área',exact:true}).getAttribute('href'),'/minha-area')
       assert.match(await page.locator('main').innerText(),/Literatura inclusiva\. Sua história ganha voz\./)
@@ -324,8 +367,9 @@ try {
       const downloadPendente = page.waitForEvent('download')
       await page.getByRole('button',{name:'Baixar resumo (TXT)'}).click()
       const download = await downloadPendente
-      assert.equal(download.suggestedFilename(),'APO-resumo-audiolivro.txt')
+      assert.equal(download.suggestedFilename(),'Livr-resumo-audiolivro.txt')
       assert.match(readFileSync(await download.path(),'utf8'),/Obra exclusivamente fictícia/)
+      assert.match(readFileSync(await download.path(),'utf8'),/EDITORA LIVR/)
       assert.equal(escritas.length,0,'Geração, cópia e download não efetuam escritas em rede')
       page.off('request', observar)
     } catch (error) {
@@ -367,7 +411,16 @@ try {
               assert.equal(estrutura.main,1)
               assert.match(estrutura.h1,/Obra fictícia de auditoria/)
               assert.match(estrutura.corpo,/Texto exclusivamente de teste/)
+              assert.match(estrutura.corpo,/EDITORA LIVR · ANÁLISE PRÉVIA/)
               assert.equal(estrutura.ativos,0)
+              const pdf = page.getByRole('button',{name:'Baixar este Raio-X em PDF'})
+              const pdfPendente=page.waitForEvent('download')
+              await pdf.click()
+              const caminho=await (await pdfPendente).path()
+              const conteudoPdf=readFileSync(caminho,'latin1')
+              assert.ok(conteudoPdf.startsWith('%PDF-'))
+              assert.match(conteudoPdf,/EDITORA LIVR/)
+              assert.match(conteudoPdf,/Editora Livr/)
               assert.equal(escritas.length,0,'Download local não grava no servidor')
               page.off('request',observar)
               await audit(route,'Raio-X com download HTML alternativo')
@@ -382,7 +435,7 @@ try {
               const pedir = page.getByRole('button',{name:'Pedir ajustes',exact:true}).first()
               await pedir.waitFor()
               assert.ok(await pedir.evaluate(el=>el===document.activeElement),'Voltar restaura foco no pedido de ajustes')
-              const areaAudio = page.getByRole('region',{name:'APO Audiolivros'})
+              const areaAudio = page.getByRole('region',{name:'Livr Audiolivros'})
               const abrir = areaAudio.getByRole('button',{name:'Ouvir áudio: Capítulo fictício 01'})
               await abrir.waitFor()
               assert.equal(await areaAudio.getByRole('button',{name:'Ouvir áudio: Capítulo fictício 02'}).count(),1)
@@ -408,6 +461,9 @@ try {
               assert.equal(await texto.getAttribute('aria-invalid'),null)
             }
             if (state==='etapa 2') {
+              const objetivo = page.getByRole('combobox',{name:'O que você quer com o Raio-X?'})
+              assert.equal(await objetivo.locator('option:checked').innerText(),'Publicar com a Editora Livr')
+              assert.equal(await objetivo.inputValue(),'Publicar com a APO')
               await page.getByRole('textbox',{name:/Título da obra/}).fill('Obra fictícia')
               assert.equal(await page.getByRole('button',{name:'Continuar',exact:true}).getAttribute('type'),'submit')
               await page.getByRole('button',{name:'Continuar',exact:true}).click()

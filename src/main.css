@@ -423,8 +423,15 @@
 
 /* Revisão final: foco visível no teclado e rolagem suave para as âncoras */
 .botao-pop:focus-visible {
-  outline: 3px solid #1e9bd7;
+  /* Anel bicolor: contorno escuro sobre papel claro, halo claro sobre sombra escura. */
+  outline: 3px solid #141414;
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff6e5;
+}
+@media (forced-colors: active) {
+  .botao-pop:focus-visible {
+    outline-color: Highlight;
+  }
 }
 html {
   scroll-behavior: smooth;
