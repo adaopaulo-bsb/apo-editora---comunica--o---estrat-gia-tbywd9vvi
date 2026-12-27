@@ -1,0 +1,57 @@
+name: Editora Livr — armazenamento defensivo (fixture isolado)
+on:
+  push:
+    branches: [accessibility/storage-public-only-livr]
+permissions:
+  contents: read
+jobs:
+  auth-storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_POCKETBASE_URL: http://127.0.0.1:8090
+      APO_AUDIT_URL: http://127.0.0.1:4173
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+      - name: Build e regressões sem dados reais
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run lint
+          pnpm exec tsc --noEmit -p tsconfig.app.json
+          node --test tests/auth-storage.test.mjs tests/accessibility-navigation.test.mjs tests/orcamento-audiolivro.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs tests/acessibilidade-publica.test.mjs tests/accessibility-p0.test.mjs tests/identidade-livr.test.mjs
+          pnpm run build
+      - name: Chromium temporário
+        run: |
+          export APO_AUDIT_DEPS="$RUNNER_TEMP/apo-audit-deps"
+          echo "APO_AUDIT_DEPS=$APO_AUDIT_DEPS" >> "$GITHUB_ENV"
+          mkdir -p "$APO_AUDIT_DEPS"
+          npm install --prefix "$APO_AUDIT_DEPS" --no-audit --no-fund --ignore-scripts playwright@1.62.1 axe-core@4.14.1
+          "$APO_AUDIT_DEPS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fallback de storage e auditoria local (fixture auth, sem servidor real)
+        run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/apo-preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/auth-storage-browser.mjs
+          node tests/accessibility-browser-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apo-auth-storage-audit
+          path: |
+            auth-storage-audit.json
+            accessibility-audit.json
+          if-no-files-found: warn
+          retention-days: 7
