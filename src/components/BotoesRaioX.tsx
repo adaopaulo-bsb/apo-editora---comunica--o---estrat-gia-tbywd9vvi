@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import LeituraNota from '@/components/LeituraNota'
-import { montarPdfRaioX, type LogoPdf } from '@/lib/pdfRaioX'
+import { CONTATOS, montarPdfRaioX, type LogoPdf } from '@/lib/pdfRaioX'
+import { montarHtmlRaioX } from '@/lib/htmlRaioX'
+import { explicacaoDaNota, leituraDaNota } from '@/lib/editorial'
 
 export interface ResultadoParaLeitura {
   resumo?: string
@@ -17,12 +19,12 @@ export interface ResultadoParaLeitura {
 const classeBotao =
   'inline-flex min-h-[44px] items-center justify-center rounded-[4px_14px_4px_14px] border-[3px] border-[#141414] bg-white px-4 text-[15px] font-extrabold text-[#141414] shadow-[3px_3px_0_#141414] hover:bg-[#FFE08A]'
 
-function nomeSeguro(titulo: string): string {
+function nomeSeguro(titulo: string, extensao: 'pdf' | 'html' = 'pdf'): string {
   const base = titulo
     .replace(/[^\p{L}\p{N} ._-]/gu, '')
     .trim()
     .slice(0, 60)
-  return `Raio-X ${base || 'obra'}.pdf`
+  return `Raio-X ${base || 'obra'}.${extensao}`
 }
 
 /* Logo da APO (JPEG estático, 544 x 206); se não carregar, o PDF sai sem ele */
@@ -54,7 +56,24 @@ export async function baixarRaioXPdf(titulo: string, resultado: ResultadoParaLei
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/* Botão único para o autor guardar o próprio Raio-X em PDF */
+/* O HTML usa exclusivamente os mesmos dados já carregados no contexto autorizado.
+   Sem solicitação adicional, persistência remota ou script no arquivo. */
+export function baixarRaioXHtml(titulo: string, resultado: ResultadoParaLeitura) {
+  const html = montarHtmlRaioX(titulo, resultado, {
+    leitura: leituraDaNota(resultado.nota),
+    explicacao: explicacaoDaNota(resultado.nota),
+  }, CONTATOS)
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nomeSeguro(titulo, 'html')
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/* Opções de download do próprio Raio-X, sem mudar a permissão do resultado. */
 export function BotaoBaixarRaioX({
   titulo,
   resultado,
@@ -65,13 +84,14 @@ export function BotaoBaixarRaioX({
   className?: string
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => baixarRaioXPdf(titulo, resultado)}
-      className={`${classeBotao} ${className}`}
-    >
-      Baixar este Raio-X em PDF
-    </button>
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      <button type="button" onClick={() => baixarRaioXPdf(titulo, resultado)} className={classeBotao}>
+        Baixar este Raio-X em PDF
+      </button>
+      <button type="button" onClick={() => baixarRaioXHtml(titulo, resultado)} className={classeBotao}>
+        Baixar HTML acessível
+      </button>
+    </div>
   )
 }
 
@@ -94,7 +114,10 @@ export default function BotoesRaioX({ titulo, resultado, className = '' }: Props
         onClick={() => baixarRaioXPdf(titulo, resultado)}
         className={classeBotao}
       >
-        Baixar
+        Baixar PDF
+      </button>
+      <button type="button" onClick={() => baixarRaioXHtml(titulo, resultado)} className={classeBotao}>
+        Baixar HTML acessível
       </button>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
