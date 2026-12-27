@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /editor
 Disallow: /minha-area
+
+Sitemap: https://editoralivr.com.br/sitemap.xml
