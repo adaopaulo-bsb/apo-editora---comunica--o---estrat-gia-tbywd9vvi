@@ -104,7 +104,7 @@ function RaioXBloco({ rx, titulo }: { rx: RaioXRegistro; titulo: string }) {
             <p className="mt-1 text-[17px] leading-relaxed">{r.antes_depois.antes}</p>
           </div>
           <div className="rounded-[4px_20px_4px_20px] border-[3px] border-[#141414] bg-[#FFE08A] p-3 shadow-[4px_4px_0_#141414]">
-            <p className="font-pop text-xs font-semibold uppercase tracking-wider text-terracota">
+            <p className="font-pop text-xs font-semibold uppercase tracking-wider text-[#141414]">
               Depois
             </p>
             <p className="mt-1 text-[17px] leading-relaxed">{r.antes_depois.depois}</p>
@@ -195,6 +195,7 @@ export default function MinhaArea() {
           </p>
           {erro && (
             <p
+              id="minha-area-erro-login"
               role="alert"
               className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold shadow-[4px_4px_0_#E2491F]"
             >
@@ -212,8 +213,12 @@ export default function MinhaArea() {
                 type="email"
                 required
                 autoComplete="email"
+                aria-describedby={erro ? 'minha-area-erro-login' : undefined}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setErro('')
+                }}
               />
             </label>
             <label className="block">
@@ -223,8 +228,12 @@ export default function MinhaArea() {
                 type="password"
                 required
                 autoComplete="current-password"
+                aria-describedby={erro ? 'minha-area-erro-login' : undefined}
                 value={senha}
-                onChange={(e) => setSenha(e.target.value)}
+                onChange={(e) => {
+                  setSenha(e.target.value)
+                  setErro('')
+                }}
               />
             </label>
             <button

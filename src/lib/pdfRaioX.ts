@@ -109,7 +109,7 @@ export interface LogoPdf {
   altura: number
 }
 
-const CONTATOS = [
+export const CONTATOS = [
   { nome: 'Adão Paulo Oliveira', exibir: '(61) 99965-6652', telefone: '5561999656652' },
   { nome: 'Tati Rocha', exibir: '(61) 99939-5260', telefone: '5561999395260' },
 ]
