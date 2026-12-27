@@ -9,6 +9,8 @@ on:
         release/interface-site,
         branding/editora-livr,
         release/revisao-editorial-sincronizada,
+        integracao/comercial-pos-editorial-v233,
+        integracao/comercial-livr,
       ]
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run lint
           pnpm exec tsc --noEmit -p tsconfig.app.json
-          node --test tests/accessibility-navigation.test.mjs tests/orcamento-audiolivro.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs tests/acessibilidade-publica.test.mjs tests/accessibility-p0.test.mjs tests/identidade-livr.test.mjs
+          node --test tests/accessibility-navigation.test.mjs tests/orcamento-audiolivro.test.mjs tests/apo_audio_publico.test.cjs tests/apo_audio_parceria.test.cjs tests/acessibilidade-publica.test.mjs tests/accessibility-p0.test.mjs tests/identidade-livr.test.mjs tests/apo_orcamentos.test.cjs
           pnpm run build
       - name: Dependências do auditor em pasta separada
         run: |

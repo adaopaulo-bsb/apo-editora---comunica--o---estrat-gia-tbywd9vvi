@@ -11,7 +11,7 @@ test('identidade editorial e acessível usa a marca e o slogan aprovados, sem du
   assert.equal(MARCA.audiolivros,'Livr Audiolivros')
   assert.equal(MARCA.slogan,'Para ler. Para ouvir. Para todos.')
   assert.match(read('src/components/Layout.tsx'),/aria-label=\{MARCA.nome \+ ["']\, página inicial["']\}/)
-  assert.match(read('src/components/Layout.tsx'),/src=\{MARCA.logo\} alt="" aria-hidden="true"/)
+  assert.match(read('src/components/Layout.tsx'),/src=\{MARCA.logo\}\s+alt=""\s+aria-hidden="true"/)
   assert.match(read('src/components/Layout.tsx'),/alt=\{MARCA.nome\}/)
   assert.match(read('public/logo/livr.svg'),/fill="#FFC727"/)
   assert.doesNotMatch(read('public/logo/livr.svg'),/<script|<image|href=/)
