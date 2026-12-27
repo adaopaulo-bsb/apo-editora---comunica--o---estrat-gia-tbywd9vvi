@@ -81,7 +81,7 @@ export default function OrcamentoAudiolivros() {
     )
     const link = document.createElement('a')
     link.href = url
-    link.download = 'APO-briefing-audiolivro.txt'
+    link.download = 'APO-resumo-audiolivro.txt'
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -103,7 +103,7 @@ export default function OrcamentoAudiolivros() {
               foco
             }
           >
-            <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar à APO Audiolivros
+            <ArrowLeft aria-hidden="true" className="h-5 w-5" /> Voltar a Audiolivros
           </Link>
           <div className="mb-5 flex items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFC727]">
@@ -290,7 +290,7 @@ export default function OrcamentoAudiolivros() {
             </legend>
             <div className="space-y-4">
               <label className={rotulo} htmlFor="audio-voz">
-                Identidade vocal
+                Voz da narração
               </label>
               <select
                 id="audio-voz"
@@ -309,7 +309,7 @@ export default function OrcamentoAudiolivros() {
                 ou documentos por este formulário.
               </p>
               <label className={rotulo} htmlFor="audio-interpretacao">
-                Direção artística pretendida
+                Estilo de narração
               </label>
               <select
                 className={campo}
@@ -411,7 +411,7 @@ export default function OrcamentoAudiolivros() {
               formulário, gere o resumo novamente.
             </p>
             <label className={rotulo + ' mt-4'} htmlFor="audio-resumo">
-              Briefing gerado (somente leitura)
+              Resumo do projeto (somente leitura)
             </label>
             <textarea
               id="audio-resumo"
@@ -425,7 +425,7 @@ export default function OrcamentoAudiolivros() {
                 Copiar resumo
               </button>
               <button type="button" className={botao + ' !bg-[#FFF6E5]'} onClick={baixar}>
-                Baixar resumo TXT
+                Baixar resumo (TXT)
               </button>
             </div>
             <p role="status" className="mt-3 text-sm font-bold">

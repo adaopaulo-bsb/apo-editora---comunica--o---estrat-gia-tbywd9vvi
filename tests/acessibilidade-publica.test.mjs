@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { contatosEditoriais } from '../src/lib/contatosEditoriais.ts'
 
 const app = readFileSync('src/App.tsx','utf8')
-const layout = readFileSync('src/components/Layout.tsx','utf8')
-const pagina = readFileSync('src/pages/Acessibilidade.tsx','utf8')
+const layout = readFileSync('src/components/Layout.tsx','utf8').replace(/\s+/g, ' ')
+const pagina = readFileSync('src/pages/Acessibilidade.tsx','utf8').replace(/\s+/g, ' ')
 const modal = readFileSync('src/components/FalarComEditor.tsx','utf8')
 
 test('declaração pública acessível pelo rodapé e registrada no roteador', ()=>{
@@ -36,7 +36,7 @@ test('contatos da equipe são reusados, relato sem formulário e sem rede autom�
 })
 
 test('autorização do Raio-X não confunde obra não publicada com processamento de terceiros', ()=>{
-  const raioX = readFileSync('src/pages/RaioX.tsx','utf8')
+  const raioX = readFileSync('src/pages/RaioX.tsx','utf8').replace(/\s+/g, ' ')
   assert.match(raioX,/Autorizo o uso do manuscrito para gerar a análise prévia\. A obra não será publicada por este envio; um trecho poderá ser processado com apoio de serviços de inteligência artificial\./)
   assert.doesNotMatch(raioX,/só eu e\s+os editores da APO temos acesso/)
 })
