@@ -15,6 +15,29 @@ const report = []
 const errors = []
 const routes = ['/', '/acessibilidade', '/#audiolivros', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x', '/minha-area', '/verify-email', '/editor', '/minha-area/obra/teste-ficticio', '/editor/obra/teste-ficticio', '/pagina-inexistente']
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+const publicRoutes = ['/', '/acessibilidade', '/audiolivros/como-funciona', '/audiolivros/orcamento', '/raio-x']
+const publicOrigin = 'https://editoralivr.com.br'
+async function assertSeo(page, path) {
+  const pathname = new URL(path,base).pathname.toLowerCase().replace(/\/+$/, '') || '/'
+  const canonical = page.locator('head link[rel="canonical"]')
+  const ogUrl = page.locator('head meta[property="og:url"]')
+  if (publicRoutes.includes(pathname)) {
+    assert.equal(await canonical.count(),1,'uma única canonical na rota pública')
+    assert.equal(await canonical.getAttribute('href'),publicOrigin+pathname)
+    assert.equal(await ogUrl.count(),1)
+    assert.equal(await ogUrl.getAttribute('content'),publicOrigin+pathname)
+    assert.equal(await page.locator('head meta[name="robots"]').count(),0,'sem noindex residual')
+    assert.equal(await page.locator('head meta[property="og:image"]').getAttribute('content'),publicOrigin+'/og-image.png')
+    assert.equal(await page.locator('head meta[name="twitter:image"]').getAttribute('content'),publicOrigin+'/og-image.png')
+  } else {
+    assert.equal(await canonical.count(),0,'rota não pública não expõe canonical')
+    assert.equal(await ogUrl.count(),0,'rota não pública não expõe URL em OG')
+    assert.equal(await page.locator('head meta[name="robots"]').getAttribute('content'),'noindex, nofollow')
+  }
+  const metas = await page.locator('head meta, head link[rel="canonical"]').evaluateAll(nodes=>nodes.map(n=>n.outerHTML).join('\n'))
+  assert.doesNotMatch(metas,/teste-ficticio|id-seo-ficticio|token-seo-ficticio|fragmento-seo-ficticio|utm_source=seo-fixture/)
+}
+
 
 
 // Dados 100% sintéticos. Nenhuma solicitação é encaminhada a um servidor PocketBase.
@@ -111,6 +134,7 @@ try {
         assert.equal(await page.locator('main').count(), 1, 'Um landmark principal')
         assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR')
         assert.match(await page.title(), /Editora Livr/)
+        await assertSeo(page,route)
         if (route !== '/pagina-inexistente') {
           const brand = page.locator('header').getByRole('link',{name:'Editora Livr, página inicial'})
           assert.equal(await brand.count(),1)
@@ -164,6 +188,20 @@ try {
         errors.push({ route, width: viewport.width, error:String(error) })
         console.error(String(error))
       }
+    }
+    try {
+      for (const route of [
+        '/audiolivros/orcamento?utm_source=seo-fixture#fragmento-seo-ficticio',
+        '/minha-area/obra/id-seo-ficticio?token=token-seo-ficticio#fragmento-seo-ficticio',
+        '/verificar/token-seo-ficticio?token=id-seo-ficticio',
+      ]) {
+        await page.goto(base+route,{waitUntil:'domcontentloaded'})
+        await page.locator('main').first().waitFor({state:'visible'})
+        await assertSeo(page,route)
+      }
+    } catch (error) {
+      errors.push({route:'/seo',width:viewport.width,state:'query e token fictícios',error:String(error)})
+      console.error(String(error))
     }
     try {
       await page.goto(base, { waitUntil:'domcontentloaded' })
@@ -276,6 +314,7 @@ try {
       await page.keyboard.press('Enter')
       await page.waitForURL('**/acessibilidade')
       await page.getByRole('heading',{level:1,name:'Acessibilidade'}).waitFor()
+      await assertSeo(page,'/acessibilidade')
       assert.match(await page.title(), /Acessibilidade/)
       await page.waitForFunction(()=>document.activeElement?.id==='conteudo-principal')
       await page.getByRole('heading',{name:'Compromisso com a acessibilidade'}).waitFor()
@@ -310,6 +349,7 @@ try {
       await voltar.focus()
       await page.keyboard.press('Enter')
       await page.waitForURL(base + '/')
+      await assertSeo(page,'/')
       await page.waitForFunction(()=>document.activeElement?.id==='conteudo-principal')
       assert.equal(await page.locator('footer').getByRole('link',{name:'Acessibilidade e relato de barreiras'}).count(),1)
     } catch (error) {
