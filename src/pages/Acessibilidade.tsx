@@ -72,10 +72,12 @@ export default function Acessibilidade() {
             </p>
           </article>
           <article className={cartao}>
-            <h3 className="font-pop text-xl font-extrabold">Leitores de tela</h3>
+            <h3 className="font-pop text-xl font-extrabold">Softwares leitores de tela</h3>
             <p className="mt-2 leading-relaxed">
-              A estrutura usa títulos, rótulos, regiões de navegação e mensagens de estado.
-              Compatibilidade com diferentes leitores de tela ainda precisa de avaliação humana.
+              Essas tecnologias assistivas permitem a pessoas cegas ou com baixa visão navegar pelo
+              site. A estrutura usa títulos, rótulos, regiões de navegação e mensagens de estado.
+              Seguimos avaliando a compatibilidade com diferentes softwares leitores de tela,
+              inclusive por meio de avaliação humana.
             </p>
           </article>
           <article className={cartao}>
@@ -101,17 +103,13 @@ export default function Acessibilidade() {
       >
         <div className="mx-auto max-w-6xl">
           <h2 id="avaliacao-titulo" className="font-pop text-3xl font-extrabold">
-            Estado da acessibilidade
+            Compromisso com a acessibilidade
           </h2>
           <p className="mt-4 max-w-[75ch] leading-relaxed">
-            A revisão técnica considera as Diretrizes de Acessibilidade para Conteúdo Web (WCAG)
-            2.2, níveis A e AA, e as referências brasileiras de acessibilidade digital. Testes
-            automatizados ajudam a localizar barreiras, mas não comprovam sozinhos a conformidade.
-          </p>
-          <p className="mt-3 max-w-[75ch] leading-relaxed">
-            A avaliação com pessoas usuárias de tecnologias assistivas, a navegação de audiolivros e
-            os formatos acessíveis dos documentos ainda requerem validação. Não declaramos
-            certificação nem conformidade integral.
+            O site adota como referências as diretrizes internacionais WCAG 2.2 e a norma brasileira
+            ABNT NBR 17225:2025. Oferece recursos de navegação por teclado, ampliação de texto,
+            redução de animações e estrutura preparada para softwares leitores de tela. Realizamos
+            avaliações técnicas e mantemos um canal para identificar e solucionar eventuais barreiras.
           </p>
         </div>
       </section>

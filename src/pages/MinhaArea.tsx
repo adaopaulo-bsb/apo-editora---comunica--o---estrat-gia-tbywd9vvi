@@ -228,6 +228,7 @@ export default function MinhaArea() {
               />
             </label>
             <button
+              type="submit"
               disabled={entrando}
               className="botao-pop inline-flex min-h-[56px] items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
             >
