@@ -44,8 +44,9 @@ const ConfirmarEmail = () => {
   }, [token])
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-background px-5 py-16 font-pop text-[#141414]">
+    <section className="flex min-h-[70vh] items-center justify-center bg-background px-5 py-16 font-pop text-[#141414]">
       <div className="relative flex max-w-md flex-col items-start gap-5">
+        <p className="sr-only" role="status">{estado === 'confirmando' ? 'Confirmando o seu e-mail.' : estado === 'ok' ? 'E-mail confirmado.' : 'Não foi possível confirmar o e-mail.'}</p>
         <LivroVoando
           esquerda={CORES.rosa}
           direita={CORES.ceu}
@@ -93,7 +94,7 @@ const ConfirmarEmail = () => {
           </>
         )}
       </div>
-    </main>
+    </section>
   )
 }
 
