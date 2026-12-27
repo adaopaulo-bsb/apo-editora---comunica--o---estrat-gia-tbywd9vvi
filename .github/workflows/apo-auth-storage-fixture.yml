@@ -1,7 +1,7 @@
 name: Editora Livr — armazenamento defensivo (fixture isolado)
 on:
   push:
-    branches: [accessibility/storage-public-only-livr, release/seo-storage-livr, branding/livr-icone-inline]
+    branches: [accessibility/storage-public-only-livr, release/seo-storage-livr, branding/livr-icone-inline, ci/livr-icone-storage-fix]
 permissions:
   contents: read
 jobs:
