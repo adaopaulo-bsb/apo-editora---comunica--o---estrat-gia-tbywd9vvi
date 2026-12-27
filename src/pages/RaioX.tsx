@@ -441,8 +441,8 @@ export default function RaioX() {
               Você já usou seus {limite} Raio-X gratuitos
             </h2>
             <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
-              Para continuar, fale com um editor da Editora Livr: ele indica o melhor próximo passo para a
-              sua obra.
+              Para continuar, fale com um editor da Editora Livr: ele indica o melhor próximo passo
+              para a sua obra.
             </p>
             <FalarComEditor>
               <button
@@ -700,8 +700,8 @@ export default function RaioX() {
                 <BotaoBaixarRaioX titulo={titulo} resultado={resultado} />
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
-                  manuscrito (cerca de 30 laudas). O parecer de um editor da Editora Livr lê a obra inteira e
-                  é a etapa seguinte.
+                  manuscrito (cerca de 30 laudas). O parecer de um editor da Editora Livr lê a obra
+                  inteira e é a etapa seguinte.
                 </p>
               </div>
             )}
