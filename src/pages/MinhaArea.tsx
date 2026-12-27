@@ -183,7 +183,7 @@ export default function MinhaArea() {
     return (
       <section className="bg-background py-12 font-pop text-[#141414]">
         <div className="mx-auto max-w-xl px-5">
-          <Fita>Minha área</Fita>
+          <Fita>Minha Área</Fita>
           <h1 className="mt-4 font-pop text-[38px] font-extrabold leading-[1.12] text-[#141414] [font-stretch:82%] md:text-5xl">
             Entre na sua{' '}
             <Destaque cor={CORES.amarelo} giro={-2}>
@@ -261,7 +261,7 @@ export default function MinhaArea() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
-              Minha área
+              Minha Área
             </p>
             <h1 className="mt-2 font-pop text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] md:text-5xl">
               {nome ? `Olá, ${nome}` : 'Minhas obras'}
@@ -272,7 +272,7 @@ export default function MinhaArea() {
               to="/editor"
               className="botao-pop inline-flex min-h-[48px] items-center gap-2 rounded-[6px_22px_6px_22px] border-[3px] border-[#141414] bg-[#141414] px-4 font-pop text-base font-extrabold text-[#FFC727]"
             >
-              Área do editor
+              Área do Editor
               <Seta />
             </Link>
           )}

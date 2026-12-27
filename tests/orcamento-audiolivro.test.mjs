@@ -30,7 +30,7 @@ test('lista formatos selecionados, direitos e requisitos de voz', () => {
   f.append('formato', 'M4B')
   const texto = montarEscopoAudiolivro(f)
   assert.match(texto, /Direitos para adaptação em áudio: Autorização ainda não obtida/)
-  assert.match(texto, /Identidade vocal: Mais de uma voz ou personagens/)
+  assert.match(texto, /Voz da narração: Mais de uma voz ou personagens/)
   assert.match(texto, /Entrega: MP3 por capítulo, com índice; M4B/)
 })
 
