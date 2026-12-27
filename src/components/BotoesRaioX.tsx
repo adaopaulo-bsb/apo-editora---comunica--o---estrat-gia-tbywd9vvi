@@ -27,7 +27,7 @@ function nomeSeguro(titulo: string, extensao: 'pdf' | 'html' = 'pdf'): string {
   return `Raio-X ${base || 'obra'}.${extensao}`
 }
 
-/* Logo da APO (JPEG estático, 544 x 206); se não carregar, o PDF sai sem ele */
+/* Logo da Editora Livr (JPEG estático, 544 x 206); se não carregar, o PDF sai sem ele */
 async function carregarLogo(): Promise<LogoPdf | null> {
   try {
     const resp = await fetch('/logo/apo-pdf.jpg')
