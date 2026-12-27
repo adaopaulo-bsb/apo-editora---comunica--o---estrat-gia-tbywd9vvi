@@ -151,7 +151,12 @@ export default function Layout() {
               className="rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
               aria-label={MARCA.nome + ', página inicial'}
             >
-              <img src={MARCA.logo} alt="" aria-hidden="true" className="h-auto w-[184px] sm:w-[230px]" />
+              <img
+                src={MARCA.logo}
+                alt=""
+                aria-hidden="true"
+                className="h-auto w-[184px] sm:w-[230px]"
+              />
             </Link>
             <p className="text-sm font-bold leading-snug text-[#141414]">{MARCA.slogan}</p>
           </div>
