@@ -1,6 +1,6 @@
 import { MarcaLivr, TextoLivr } from '@/components/MarcaLivr'
 /* Home pública da Editora Livr: visual "Pop do Cerrado" */
-import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { BookOpen, Headphones } from 'lucide-react'
 import Orcamento from '@/components/Orcamento'
 import FalarComEditor from '@/components/FalarComEditor'
@@ -8,12 +8,10 @@ import {
   CORES,
   Destaque,
   Fita,
-  LivroVoando,
   Marcador,
   MioloBotaoLivro,
   NumeroEstampado,
   PADROES,
-  PAPEL,
   EstanteGeneros,
   Seta,
   classeBotaoFolha,
@@ -132,19 +130,6 @@ const obras: {
       ['Formato', '170 páginas'],
     ],
   },
-  {
-    capa: '/capas/anuario.jpg',
-    alt: 'Capa do Anuário da Advocacia Pública do Brasil',
-    titulo: 'Anuário da Advocacia Pública do Brasil',
-    ano: '2014',
-    tags: ['juridico', 'jornalismo'],
-    desc: 'Edição especial sobre a atuação da advocacia pública no país: do pré-sal à Copa, os defensores do patrimônio e das políticas sociais.',
-    creditos: [
-      ['Gênero', 'Jurídico'],
-      ['Publicação', 'Consultor Jurídico'],
-      ['Papel', 'Chefe da Assessoria de Comunicação: Adão Paulo Oliveira'],
-    ],
-  },
 ]
 
 const trajetoriaAdao = {
@@ -246,54 +231,9 @@ const trajetoriaAline = {
   ],
 }
 
-/* Fundo do palco das capas: tons suaves e pontilhado discreto, para as capas serem o destaque */
-const FUNDO_PALCO = `radial-gradient(rgba(20, 20, 20, 0.14) 1.6px, transparent 2px) 0 0 / 14px 14px, #EBD59A`
-
-/* Capas que flutuam no palco da abertura (composição de 560 × 500, reduzida no celular) */
-const palco = [
-  {
-    capa: '/capas/anuario.jpg',
-    alt: 'Capa do Anuário da Advocacia Pública',
-    pos: 'left-[30px] top-[96px] h-[200px]',
-    r: '-8deg',
-    atraso: '0s',
-  },
-  {
-    capa: '/capas/dv.jpg',
-    alt: 'Capa de O Direito à Vida',
-    pos: 'left-[200px] top-[40px] h-[210px]',
-    r: '3deg',
-    atraso: '-1.7s',
-  },
-  {
-    capa: '/capas/fc1.jpg',
-    alt: 'Capa de Fígado e Coração, 1ª edição',
-    pos: 'left-[380px] top-[60px] h-[210px]',
-    r: '7deg',
-    atraso: '-3.1s',
-  },
-  {
-    capa: '/capas/cartas.jpg',
-    alt: 'Capa de Cartas de Adão',
-    pos: 'left-[220px] top-[228px] h-[130px]',
-    r: '-6deg',
-    atraso: '-4s',
-  },
-  {
-    capa: '/capas/stf.jpg',
-    alt: 'Capa do Balanço da Presidência do Supremo Tribunal Federal',
-    pos: 'left-[110px] top-[280px] h-[180px]',
-    r: '-4deg',
-    atraso: '-0.9s',
-  },
-  {
-    capa: '/capas/fc2.jpg',
-    alt: 'Capa de Fígado e Coração, 2ª edição',
-    pos: 'left-[330px] top-[262px] h-[214px]',
-    r: '5deg',
-    atraso: '-2.4s',
-  },
-]
+/* Três capas em destaque na abertura V4; catálogo completo preservado abaixo. */
+const palco = ['/capas/dv.jpg', '/capas/fc2.jpg', '/capas/cartas.jpg']
+  .map(capa => obras.find(obra => obra.capa === capa)!)
 
 /* Cada etapa é uma folha que sai da rotativa, com estampa, canto e sombra próprios */
 const estiloEtapa = [
@@ -321,8 +261,6 @@ const sombraObra = [
   'shadow-[6px_6px_0_#1FA463]',
   'shadow-[6px_6px_0_#FFC727]',
 ]
-
-const giro = (r: string, atraso = '0s') => ({ '--r': r, animationDelay: atraso }) as CSSProperties
 
 const CartaoEquipe = ({
   dados,
@@ -438,97 +376,72 @@ export default function Home() {
 
   return (
     <div className="font-pop text-[#141414]">
-      <section
-        id="inicio"
-        className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:pt-10"
-      >
-        <div className="relative flex min-w-0 flex-col gap-5">
-          <LivroVoando
-            esquerda={CORES.terra}
-            direita={CORES.buriti}
-            className="absolute -top-14 right-0 z-10 w-16 sm:-top-12 sm:w-20"
-            style={giro('12deg', '-2s')}
-          />
+      <section id="inicio" className="livr-hero-v4">
+        <div className="livr-hero-texto">
           <Fita>Experiência editorial e IA</Fita>
-          <h1 className="font-pop text-[44px] font-extrabold leading-[1.14] tracking-[-0.5px] text-[#141414] [font-stretch:82%] sm:text-6xl lg:text-[66px]">
-            Seu{' '}
-            <Destaque cor={CORES.rosa} giro={-3}>
-              livro
-            </Destaque>{' '}
-            merece uma edição à altura da <Destaque>sua história</Destaque>
+          <h1>
+            Seu <span className="livr-destaque-livro">livro</span> merece uma edição à altura da{' '}
+            <span className="livr-destaque-historia">sua história</span>
           </h1>
-          <p className="max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
+          <p>
             A Editora <MarcaLivr /> reúne profissionais experientes em edição de livros, com apoio
             de IA.
           </p>
-          <p className="max-w-xl rounded-[4px_26px_4px_26px] border-[3px] border-[#141414] bg-white px-[18px] py-4 text-base leading-relaxed shadow-[6px_6px_0_#1E9BD7] sm:text-[17px]">
+          <p>
             Responda a um questionário, envie seu manuscrito e receba, sem custo, o{' '}
             <strong>Raio-X da obra</strong>: um diagnóstico com pontos fortes, ajustes e o caminho
             até a publicação.
           </p>
-          <a
-            href="#audiolivros"
-            className="group flex min-h-[64px] max-w-xl items-center gap-3 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFC727] p-3 text-left text-[#141414] shadow-[5px_5px_0_#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414] sm:gap-4 sm:p-4"
-          >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[3px] border-[#141414] bg-[#FFF6E5]">
+          <div className="livr-hero-acoes">
+            <a className="livr-v4-botao" href="/raio-x">Fazer o Raio-X gratuito</a>
+            <a className="livr-v4-botao livr-v4-botao-secundario" href="#equipe">Conhecer a equipe</a>
+          </div>
+        </div>
+        <div className="livr-hero-direita">
+          <div className="livr-v4-palco">
+            <div className="livr-v4-palco-label">
+              <span>Obras em destaque</span>
+              <a href="#obras">Ver obras</a>
+            </div>
+            <div className="livr-v4-capas">
+              {palco.map(c => (
+                <a key={c.capa} href="#obras">
+                  <img src={c.capa} alt={c.alt} />
+                </a>
+              ))}
+            </div>
+            <p className="livr-v4-palco-legenda">Histórias que merecem ganhar o mundo.</p>
+          </div>
+          <a href="#audiolivros" className="livr-v4-audio">
+            <span className="livr-v4-audio-icone">
               <Headphones aria-hidden="true" className="h-7 w-7" />
             </span>
-            <span className="min-w-0 flex-1">
-              <strong className="block text-lg font-extrabold leading-tight sm:text-xl">
-                <MarcaLivr /> Audiolivros
-              </strong>
-              <span className="mt-1 block text-sm font-semibold leading-snug sm:text-base">
-                Literatura inclusiva. Sua história ganha voz.
-              </span>
+            <span className="min-w-0">
+              <strong className="block text-xl font-extrabold leading-tight"><MarcaLivr /> Audiolivros</strong>
+              <span className="block text-base font-semibold leading-snug">Literatura inclusiva. Sua história ganha voz.</span>
             </span>
-            <Seta />
           </a>
-          <div className="mt-2 flex flex-col gap-[18px] sm:flex-row sm:flex-wrap">
-            <a href="/raio-x" className={classeBotaoLivro()}>
-              <MioloBotaoLivro>Fazer o Raio-X gratuito</MioloBotaoLivro>
-            </a>
-            <a href="#equipe" className={classeBotaoFolha()}>
-              Conhecer a equipe
-              <Seta />
-            </a>
-          </div>
-        </div>
-
-        <div
-          className="relative h-[310px] overflow-hidden rounded-[4px_40px_4px_40px] border-[3px] border-[#141414] sm:h-[470px] sm:rounded-[6px_60px_6px_60px] sm:border-4"
-          style={{ background: FUNDO_PALCO }}
-        >
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[#E2B7A5] [clip-path:polygon(0_64%,100%_28%,100%_100%,0_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[#A9C0D0] [clip-path:polygon(60%_100%,100%_56%,100%_100%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[#B5C7A8] [clip-path:polygon(0_0,22%_0,0_30%)]"
-          />
-          <div className="absolute left-1/2 top-0 h-[500px] w-[560px] origin-top -translate-x-1/2 scale-[0.62] sm:scale-[0.94]">
-            <LivroVoando
-              esquerda={CORES.terra}
-              direita={PAPEL}
-              className="absolute left-[30px] top-[24px] w-20"
-              style={giro('-12deg', '-1.2s')}
-            />
-            {palco.map((c) => (
-              <img
-                key={c.capa}
-                src={c.capa}
-                alt={c.alt}
-                className={`flutua absolute w-auto border-[3px] border-[#141414] shadow-[6px_6px_0_#141414] ${c.pos}`}
-                style={giro(c.r, c.atraso)}
-              />
-            ))}
-          </div>
         </div>
       </section>
+
+      <nav className="livr-v4-faixa" aria-label="Caminhos da edição">
+        <div className="livr-v4-faixa-miolo">
+          <div>
+            <a href="#como-funciona"><span aria-hidden="true" className="livr-v4-ponto livr-v4-ponto-rosa" />Editar</a>
+            <p>Do manuscrito ao livro.</p>
+          </div>
+          <div>
+            <a href="#audiolivros"><span aria-hidden="true" className="livr-v4-ponto livr-v4-ponto-ceu" />Ouvir</a>
+            <p>Literatura em outros formatos.</p>
+          </div>
+          <div>
+            <Orcamento>
+              <button type="button"><span aria-hidden="true" className="livr-v4-ponto livr-v4-ponto-verde" />Publicar</button>
+            </Orcamento>
+            <p>Planeje o investimento na sua obra.</p>
+          </div>
+        </div>
+      </nav>
 
       <section
         id="audiolivros"
@@ -716,10 +629,6 @@ export default function Home() {
                   <i>O Direito à Vida: Ensaios sobre a Doação de Órgãos</i> (OAB Águas Claras/DF,
                   2026), com assessoria editorial da APO
                 </li>
-                <li>
-                  Chefe da Assessoria de Comunicação, com participação no{' '}
-                  <i>Anuário da Advocacia Pública do Brasil</i> (Consultor Jurídico, 2014)
-                </li>
               </ul>
             </CartaoEquipe>
             <CartaoEquipe
@@ -802,7 +711,7 @@ export default function Home() {
               </div>
             </CartaoEquipe>
           </div>
-          <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5]">
+          <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5] [--livr-ondas:#FFC727]">
             Cada obra é conduzida por um editor da Editora <MarcaLivr />, com apoio de inteligência
             artificial em etapas do trabalho.
           </p>
@@ -843,8 +752,12 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <p role="status" className="sr-only">
+        <p
+          role="status"
+          className={visiveis.length ? 'sr-only' : 'mb-4 text-base text-muted-foreground'}
+        >
           {visiveis.length} {visiveis.length === 1 ? 'obra encontrada' : 'obras encontradas'}
+          {visiveis.length === 0 && '. Nenhuma obra desta área no portfólio.'}
         </p>
         <div className="grid gap-9 md:grid-cols-2">
           {visiveis.map((o, i) => (
@@ -852,6 +765,10 @@ export default function Home() {
               key={o.capa}
               className={`flex flex-col gap-5 rounded-[4px_4px_36px_4px] border-[3px] border-[#141414] bg-white p-5 sm:flex-row ${
                 sombraObra[i % sombraObra.length]
+              } ${
+                visiveis.length > 1 && visiveis.length % 2 === 1 && i === visiveis.length - 1
+                  ? 'md:col-span-2 md:w-[calc((100%_-_2.25rem)/2)] md:justify-self-center'
+                  : ''
               }`}
             >
               <img
@@ -884,12 +801,6 @@ export default function Home() {
         className="relative overflow-hidden border-t-4 border-[#141414] py-16 sm:py-20"
         style={{ background: PADROES.listrasCeu }}
       >
-        <LivroVoando
-          esquerda={CORES.amarelo}
-          direita={CORES.rosa}
-          className="absolute right-5 top-4 w-[70px] sm:right-[12%] sm:top-10 sm:w-24"
-          style={giro('10deg')}
-        />
         <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 sm:px-6">
           <Fita>Próximo passo</Fita>
           <h2 className="rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-[#FFF6E5] px-[18px] py-3.5 font-pop text-[38px] font-extrabold leading-[1.08] text-[#141414] shadow-[6px_6px_0_#141414] [font-stretch:82%] sm:text-5xl">
