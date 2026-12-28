@@ -1,10 +1,11 @@
 import { TextoLivr } from '@/components/MarcaLivr'
 import { MARCA } from '@/lib/identidade'
 /* Layout: cabeçalho (estante "Pop do Cerrado") e rodapé do site público da Editora Livr */
-import { useEffect, useState } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Accessibility, Headphones } from 'lucide-react'
 import Orcamento from '@/components/Orcamento'
+import AberturaLivr from '@/components/AberturaLivr'
 
 /* Cada item do menu é a lombada de um livro na estante. */
 type Lombada = {
@@ -102,7 +103,7 @@ function VoltarAoMenu() {
 }
 
 /* Preferência de movimento independente de login; o sistema tem precedência. */
-function ControleMovimento() {
+function usePreferenciaMovimento() {
   const [reduzir, setReduzir] = useState(() => {
     try {
       return localStorage.getItem('apo-reduzir-movimento') === '1'
@@ -132,8 +133,24 @@ function ControleMovimento() {
     }
   }, [reduzir])
 
+  return { reduzir, setReduzir, sistemaReduz, ativas }
+}
+
+function ControleMovimento({ preferencia, inicio, reverRef, aoRever }: {
+  preferencia: ReturnType<typeof usePreferenciaMovimento>
+  inicio: boolean
+  reverRef: RefObject<HTMLButtonElement | null>
+  aoRever: () => void
+}) {
+  const { setReduzir, sistemaReduz, ativas } = preferencia
   return (
-    <div className="mx-auto flex max-w-6xl items-center justify-end px-4 pt-1 sm:px-6">
+    <div className="livr-controle-movimento mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-2 px-4 pt-1 sm:px-6">
+      {inicio && (
+        <button type="button" ref={reverRef} disabled={!ativas} onClick={aoRever}
+          className="inline-flex min-h-[44px] items-center px-2 text-sm font-bold underline underline-offset-4 disabled:opacity-60 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414]">
+          Rever abertura
+        </button>
+      )}
       <button
         type="button"
         role="switch"
@@ -170,6 +187,12 @@ function ControleMovimento() {
 }
 
 export default function Layout() {
+  const { pathname, hash } = useLocation()
+  const inicio = pathname === '/'
+  const preferencia = usePreferenciaMovimento()
+  const logoRef = useRef<HTMLImageElement>(null)
+  const reverRef = useRef<HTMLButtonElement>(null)
+  const [pedido, setPedido] = useState(0)
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -178,10 +201,10 @@ export default function Layout() {
       >
         Pular para o conteúdo principal
       </a>
-      <header id="topo" tabIndex={-1} className="bg-[#FFF6E5] font-pop text-[#141414]">
-        <ControleMovimento />
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
-          <div className="flex max-w-full flex-col items-start gap-1 sm:pb-8">
+      <header id="topo" tabIndex={-1} className={`bg-[#FFF6E5] font-pop text-[#141414]${inicio ? ' livr-header-v4' : ''}`}>
+        <ControleMovimento preferencia={preferencia} inicio={inicio} reverRef={reverRef} aoRever={() => setPedido(n => n + 1)} />
+        <div className="livr-cabecalho-miolo mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-4 px-4 pt-4 sm:px-6 sm:pt-5">
+          <div className="livr-cabecalho-marca flex max-w-full flex-col items-start gap-1 sm:pb-8">
             <Link
               to="/"
               className="rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
@@ -191,13 +214,16 @@ export default function Layout() {
                 src={MARCA.logo}
                 alt=""
                 aria-hidden="true"
-                className="h-auto w-[220px] max-w-full sm:w-[285px] lg:w-[340px] xl:w-[360px]"
+                ref={logoRef}
+                width={336}
+                height={126}
+                className="livr-cabecalho-logo h-auto w-[220px] max-w-full sm:w-[285px] lg:w-[340px] xl:w-[360px]"
               />
             </Link>
             <p className="text-sm font-bold leading-snug text-[#141414] lg:text-base">{MARCA.slogan}</p>
           </div>
-          <nav aria-label="Principal" className="w-full sm:mr-5 sm:w-auto">
-            <div className="grid grid-cols-2 gap-2 px-1 sm:flex sm:items-end sm:justify-center sm:gap-[7px] sm:px-0">
+          <nav aria-label="Principal" className="livr-cabecalho-nav w-full sm:mr-5 sm:w-auto">
+            <div className="livr-lombadas grid grid-cols-2 gap-2 px-1 sm:flex sm:items-end sm:justify-center sm:gap-[7px] sm:px-0">
               {lombadas.map((l, i) => {
                 const estilo = { background: l.fundo, animationDelay: `${i * 0.18}s` }
                 const rotulo = (
@@ -239,7 +265,7 @@ export default function Layout() {
                   </a>
                 )
               })}
-              <div className="min-w-0 sm:ml-1 sm:origin-bottom-left sm:rotate-[9deg]">
+              <div className="livr-lombada-raiox min-w-0 sm:ml-1 sm:origin-bottom-left sm:rotate-[9deg]">
                 <a
                   href="/raio-x"
                   className={`${classeLombada} h-full w-full bg-[#141414] sm:h-[182px] sm:w-[74px]`}
@@ -251,8 +277,8 @@ export default function Layout() {
                 </a>
               </div>
             </div>
-            <div className="relative z-[1] h-3 rounded-[3px] bg-[#141414] sm:h-3.5" />
-            <div aria-hidden="true" className="flex justify-between px-7 sm:px-10">
+            <div className="livr-prateleira relative z-[1] h-3 rounded-[3px] bg-[#141414] sm:h-3.5" />
+            <div aria-hidden="true" className="livr-prateleira-pes flex justify-between px-7 sm:px-10">
               <span className="h-3.5 w-3.5 bg-[#141414] [clip-path:polygon(0_0,100%_0,0_100%)] sm:h-[18px] sm:w-[18px]" />
               <span className="h-3.5 w-3.5 bg-[#141414] [clip-path:polygon(0_0,100%_0,100%_100%)] sm:h-[18px] sm:w-[18px]" />
             </div>
@@ -297,6 +323,7 @@ export default function Layout() {
         </div>
       </footer>
       <VoltarAoMenu />
+      {inicio && <AberturaLivr habilitada={preferencia.ativas} automatica={!hash} pedido={pedido} logoRef={logoRef} reverRef={reverRef} />}
     </div>
   )
 }

@@ -11,6 +11,7 @@ const browser = await chromium.launch(process.env.APO_CHROMIUM_PATH
   ? { executablePath: process.env.APO_CHROMIUM_PATH, args: ['--no-sandbox'] }
   : {})
 const expected = ['/capas/dv.jpg','/capas/fc1.jpg','/capas/fc2.jpg','/capas/stf.jpg','/capas/cartas.jpg'].sort()
+const destaque = ['/capas/dv.jpg','/capas/fc2.jpg','/capas/cartas.jpg'].sort()
 try {
   for (const width of [320,375,640,1024,1280,1366]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
@@ -32,7 +33,7 @@ try {
     const logo=await brand.locator('img').boundingBox()
     const nav=await page.getByRole('navigation',{name:'Principal'}).boundingBox()
     assert.ok(logo && nav && Math.abs(logo.width/logo.height-336/126)<0.03,'Logo sem deformação')
-    assert.ok(logo.width >= (width>=1280 ? 360 : width>=1024 ? 340 : width>=640 ? 285 : 220),'Logo ampliada')
+    assert.ok(logo.width >= (width>1050 ? 250 : width>760 ? 210 : 220),'Logo V4 legível e proporcional')
     assert.ok(logo.x+logo.width<=nav.x || logo.y+logo.height<=nav.y || nav.y+nav.height<=logo.y,'Sem sobreposição logo/menu')
     if(width>=1024)assert.ok(logo.x+logo.width<=nav.x,'Logo e menu lado a lado em notebook/desktop')
     assert.match(await page.locator('header').innerText(), /Para ler\. Para ouvir\. Para todos\./)
@@ -57,19 +58,19 @@ try {
     assert.match(await page.locator('#equipe').innerText(), /Jornalista e psicólogo/)
     assert.match(await page.locator('#equipe').innerText(), /Jornalismo/)
     const covers = page.locator('#inicio img[src^="/capas/"]')
-    assert.deepEqual((await covers.evaluateAll(nodes => nodes.map(n=>n.getAttribute('src')))).sort(),expected)
+    assert.deepEqual((await covers.evaluateAll(nodes => nodes.map(n=>n.getAttribute('src')))).sort(),destaque)
     assert.deepEqual((await page.locator('#obras article img').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src')))).sort(),expected)
     await page.waitForFunction(()=>[...document.querySelectorAll('#inicio img[src^="/capas/"]')].every(i=>i.complete&&i.naturalWidth))
     assert.ok(await covers.evaluateAll(nodes=>nodes.every(n=>!!n.alt.trim())))
     const assertBounds = async () => {
       const geometry = await covers.evaluateAll(nodes => {
-        const stage=nodes[0].parentElement.parentElement.getBoundingClientRect()
+        const stage=nodes[0].closest('.livr-v4-palco').getBoundingClientRect()
         return nodes.map(n=>{
           const r=n.getBoundingClientRect()
           return {src:n.getAttribute('src'),y:r.y,inside:r.left>=stage.left && r.right<=stage.right && r.top>=stage.top && r.bottom<=stage.bottom}
         })
       })
-      assert.ok(geometry.every(g=>g.inside), 'As cinco capas cabem no mosaico em '+width+': '+JSON.stringify(geometry))
+      assert.ok(geometry.every(g=>g.inside), 'As três capas cabem no mosaico em '+width+': '+JSON.stringify(geometry))
     }
     await assertBounds()
     await page.emulateMedia({reducedMotion:'no-preference'})
@@ -82,7 +83,7 @@ try {
     })
     assert.deepEqual(await estadoVisual(),{cor:'rgb(8, 120, 62)',lado:'direita'})
     const ondas=page.locator('.ondas-sonoras > span').first()
-    assert.ok(parseFloat(await ondas.evaluate(el=>getComputedStyle(el).animationDuration))>0.001)
+    assert.equal(await ondas.evaluate(el=>getComputedStyle(el.closest('.ondas-sonoras')).display),'none','Estante em repouso após abertura V4')
     await motion.focus()
     assert.equal(await motion.evaluate(el=>el.matches(':focus-visible')),true)
     assert.equal(await motion.evaluate(el=>getComputedStyle(el).outlineWidth),'3px')
@@ -103,11 +104,9 @@ try {
     await page.keyboard.press('Enter')
     await page.getByRole('switch',{name:'Animações',exact:true,checked:true}).waitFor()
     await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
-    await page.waitForFunction(()=>document.querySelector('#inicio img.flutua')?.getAnimations().length>0)
-    for (const time of [0,1250,2500,3750]) {
-      await covers.evaluateAll((nodes,t)=>nodes.forEach(node=>node.getAnimations().forEach(anim=>{anim.pause();anim.currentTime=t})),time)
-      await assertBounds()
-    }
+    assert.equal(await page.locator('#inicio img.flutua').count(),0,'Capas V4 ficam estáticas')
+    await page.getByRole('button',{name:'Rever abertura'}).waitFor()
+    await assertBounds()
     await page.emulateMedia({reducedMotion:'reduce'})
     await page.getByRole('switch',{name:'Animações',exact:true,checked:false}).waitFor()
     assert.equal(await motion.getAttribute('aria-disabled'),'true')

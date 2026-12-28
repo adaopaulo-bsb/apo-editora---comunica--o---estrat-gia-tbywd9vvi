@@ -45,6 +45,7 @@ jobs:
             sleep 1
           done
           node tests/home-portfolio-browser.mjs
+          node tests/livr-abertura-browser.mjs
           node tests/accessibility-browser-audit.mjs
           node tests/auth-storage-browser.mjs
       - uses: actions/upload-artifact@v4
