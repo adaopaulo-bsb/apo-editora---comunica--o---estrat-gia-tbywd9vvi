@@ -38,6 +38,11 @@ async function assertMarcaInline(page) {
         noFocus:svg?.getAttribute('focusable'), nowrap:getComputedStyle(el).whiteSpace,
         pointer:svg && getComputedStyle(svg).pointerEvents,
         one:el.querySelectorAll('svg').length,
+        onda: svg && getComputedStyle(svg.querySelector('path:last-child')).stroke,
+        contorno: svg && getComputedStyle(svg.querySelector('circle')).stroke,
+        circulo: svg && getComputedStyle(svg.querySelector('circle')).fill,
+        barras: svg && getComputedStyle(svg.querySelector('path')).stroke,
+        escuro: getComputedStyle(el).getPropertyValue('--livr-ondas').trim().toUpperCase()==='#FFC727',
         aligned:!!icon && icon.width>0 && icon.height>0 && icon.left>=text.right-2 && icon.bottom>text.top && icon.top<text.bottom,
       }
     })
@@ -51,6 +56,10 @@ async function assertMarcaInline(page) {
     assert.equal(mark.nowrap,'nowrap')
     assert.equal(mark.pointer,'none')
     assert.equal(mark.one,1)
+    assert.equal(mark.onda, mark.escuro ? 'rgb(255, 199, 39)' : 'rgb(20, 20, 20)')
+    assert.equal(mark.contorno,mark.onda)
+    assert.equal(mark.circulo,'rgb(255, 199, 39)')
+    assert.equal(mark.barras,'rgb(20, 20, 20)')
     assert.equal(mark.aligned,true,'marca e símbolo juntos na mesma linha')
   }
   return data.marks.length
@@ -187,6 +196,7 @@ try {
           assert.equal(await brand.locator('img').getAttribute('aria-hidden'),'true')
           assert.ok(await brand.locator('img').evaluate(img=>img.complete && img.naturalWidth>0),'Logo carregado')
           assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).count(),1)
+          assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).getAttribute('src'),'/logo/livr-negativo.svg')
           assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
           assert.equal(await page.locator('footer').getByRole('link',{name:'Livr Audiolivros',exact:true}).count(),1)
         }
@@ -280,7 +290,7 @@ try {
       await page.waitForFunction(()=>window.scrollY===0)
       await menu.waitFor({state:'hidden'})
       await page.keyboard.press('Tab')
-      assert.ok(await page.getByRole('button',{name:'Reduzir animações'}).evaluate(el=>el===document.activeElement),'Tab segue do menu ao primeiro controle do cabeçalho')
+      assert.ok(await page.getByRole('switch',{name:'Animações',exact:true}).evaluate(el=>el===document.activeElement),'Tab segue do menu ao primeiro controle do cabeçalho')
       const navigation = page.getByRole('navigation',{name:'Principal'})
       assert.equal(await navigation.getByRole('link',{name:'Minha Área',exact:true}).getAttribute('href'),'/minha-area')
       assert.match(await page.locator('main').innerText(),/Literatura inclusiva\. Sua história ganha voz\./)
@@ -308,26 +318,30 @@ try {
       await page.getByRole('dialog').waitFor({state:'hidden'})
       assert.equal(await trigger.evaluate(el=>document.activeElement===el),true,'Escape restaura foco')
       await page.emulateMedia({reducedMotion:'no-preference'})
-      const movimento = page.getByRole('button',{name:'Reduzir animações'})
+      const movimento = page.getByRole('switch',{name:'Animações',exact:true})
+      await page.getByRole('switch',{name:'Animações',exact:true,checked:true}).waitFor()
       await movimento.focus()
       await page.keyboard.press('Space')
-      assert.equal(await movimento.getAttribute('aria-pressed'),'true')
+      assert.equal(await movimento.getAttribute('aria-checked'),'false')
       await page.waitForFunction(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
       assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior),'auto')
       const duracao = await page.locator('.lombada').first().evaluate(el=>getComputedStyle(el).animationDuration)
       assert.ok(duracao.split(',').every(x=>parseFloat(x.trim())<=0.00001),'Animação interrompida pela preferência')
       await page.reload()
-      await page.getByRole('button',{name:'Reduzir animações',pressed:true}).waitFor()
-      await page.getByRole('button',{name:'Reduzir animações'}).click()
+      await page.getByRole('switch',{name:'Animações',exact:true,checked:false}).waitFor()
+      await page.getByRole('switch',{name:'Animações',exact:true}).click()
       await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
       await page.emulateMedia({reducedMotion:'reduce'})
+      await page.getByRole('switch',{name:'Animações',exact:true,checked:false}).waitFor()
+      assert.equal(await movimento.getAttribute('aria-disabled'),'true')
       await audit('/','movimento reduzido pelo sistema')
       const filtroGenero = page.getByRole('button',{name:'Ver obras de Jornalismo',exact:true})
       await filtroGenero.click()
       const filtroObras = page.getByRole('group',{name:'Filtrar obras por área'})
       assert.equal(await filtroObras.getByRole('button',{name:'Jornalismo',exact:true}).getAttribute('aria-pressed'),'true')
-      assert.equal(await page.locator('#obras article').count(),1,'Jornalismo não deve exibir obras de outros gêneros')
-      assert.match(await page.locator('#obras article').innerText(),/Anuário da Advocacia Pública do Brasil/)
+      assert.equal(await page.locator('#obras article').count(),0,'Jornalismo não deve exibir obras de outros gêneros')
+      assert.match(await page.locator('#obras [role=status]').innerText(),/0 obras encontradas\. Nenhuma obra desta área no portfólio\./)
+      assert.equal(await page.locator('#obras [role=status]').isVisible(),true)
       await audit('/','filtro Jornalismo')
       await filtroObras.getByRole('button',{name:'Todas',exact:true}).click()
       const botoesTrajetoria = page.getByRole('button',{name:/Ver trajetória completa de/})
@@ -359,7 +373,7 @@ try {
       await trajetoria.waitFor()
       assert.equal(await painel.evaluate(el=>el.hidden),true)
       assert.equal(await trajetoria.getAttribute('aria-expanded'),'false')
-      assert.equal(await page.locator('#obras article').count(),6,'restaurar todos os títulos')
+      assert.equal(await page.locator('#obras article').count(),5,'restaurar todos os títulos')
 
     } catch (error) {
       errors.push({ route:'/',width:viewport.width,state:'teclado/modal',error:String(error) })

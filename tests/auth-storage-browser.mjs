@@ -58,6 +58,7 @@ async function fixture(mode, viewport){
   const brand=page.locator('header').getByRole('link',{name:'Editora Livr, página inicial'})
   assert.equal(await brand.count(),1)
   assert.equal(await brand.locator('img').getAttribute('src'),'/logo/livr.svg')
+  assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).getAttribute('src'),'/logo/livr-negativo.svg')
   assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
   assert.equal(await page.locator('footer').getByRole('link',{name:'Livr Audiolivros',exact:true}).locator('[data-livr-inline]').count(),1)
   const pathname=new URL(page.url()).pathname
@@ -105,10 +106,12 @@ async function fixture(mode, viewport){
   await page.goto(base,{waitUntil:'domcontentloaded'})
   await page.locator('main h1').waitFor()
   await assertBrand()
-  const motion=page.getByRole('button',{name:'Reduzir animações'})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const motion=page.getByRole('switch',{name:'Animações',exact:true})
+  await page.getByRole('switch',{name:'Animações',exact:true,checked:true}).waitFor()
   await motion.click()
   await page.waitForFunction(()=>document.documentElement.hasAttribute('data-apo-reduzir-movimento'))
-  assert.equal(await motion.getAttribute('aria-pressed'),'true')
+  assert.equal(await motion.getAttribute('aria-checked'),'false')
   if(mode==='normal'){
    await openLogin();await checkNoToken();await assertBrand()
    assert.equal(traffic.authorizedReads,0)
