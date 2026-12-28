@@ -91,8 +91,8 @@ export default function Acessibilidade() {
           <article className={cartao}>
             <h3 className="font-pop text-xl font-extrabold">Movimento reduzido</h3>
             <p className="mt-2 leading-relaxed">
-              Use o botão “Reduzir animações” no cabeçalho. O site também respeita a preferência de
-              movimento reduzido do dispositivo.
+              Desligue “Animações” no cabeçalho. Se o dispositivo estiver configurado para
+              reduzir o movimento, as animações permanecem desligadas.
             </p>
           </article>
         </div>

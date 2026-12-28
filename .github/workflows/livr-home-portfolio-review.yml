@@ -46,10 +46,13 @@ jobs:
           done
           node tests/home-portfolio-browser.mjs
           node tests/accessibility-browser-audit.mjs
+          node tests/auth-storage-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: accessibility-audit
-          path: accessibility-audit.json
+          path: |
+            accessibility-audit.json
+            auth-storage-audit.json
           if-no-files-found: warn
           retention-days: 7

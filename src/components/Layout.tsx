@@ -101,7 +101,7 @@ function VoltarAoMenu() {
   )
 }
 
-/* Preferência de movimento independente de login; respeita também a configuração do sistema. */
+/* Preferência de movimento independente de login; o sistema tem precedência. */
 function ControleMovimento() {
   const [reduzir, setReduzir] = useState(() => {
     try {
@@ -110,6 +110,18 @@ function ControleMovimento() {
       return false
     }
   })
+  const [sistemaReduz, setSistemaReduz] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const ativas = !reduzir && !sistemaReduz
+
+  useEffect(() => {
+    const consulta = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sincronizar = () => setSistemaReduz(consulta.matches)
+    sincronizar()
+    consulta.addEventListener('change', sincronizar)
+    return () => consulta.removeEventListener('change', sincronizar)
+  }, [])
 
   useEffect(() => {
     document.documentElement.toggleAttribute('data-apo-reduzir-movimento', reduzir)
@@ -121,15 +133,38 @@ function ControleMovimento() {
   }, [reduzir])
 
   return (
-    <div className="mx-auto flex max-w-6xl justify-end px-4 pt-2 sm:px-6">
+    <div className="mx-auto flex max-w-6xl items-center justify-end px-4 pt-1 sm:px-6">
       <button
         type="button"
-        aria-pressed={reduzir}
-        onClick={() => setReduzir((atual) => !atual)}
-        className="min-h-[44px] rounded-md border-2 border-[#141414] bg-[#FFF6E5] px-3 py-2 text-sm font-bold text-[#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414] aria-pressed:bg-[#FFC727]"
+        role="switch"
+        aria-checked={ativas}
+        aria-disabled={sistemaReduz || undefined}
+        aria-describedby={sistemaReduz ? 'movimento-sistema' : undefined}
+        onClick={() => {
+          if (!sistemaReduz) setReduzir((atual) => !atual)
+        }}
+        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-md px-2 text-sm font-bold text-[#141414] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
       >
-        Reduzir animações
+        Animações
+        <span
+          aria-hidden="true"
+          className={`relative h-[24px] w-[44px] shrink-0 rounded-full border-2 border-[#141414] ${
+            ativas ? 'bg-[#08783E]' : 'bg-[#62676D]'
+          }`}
+        >
+          <span
+            className={`absolute top-[2px] h-4 w-4 rounded-full border border-[#141414] bg-white ${
+              ativas ? 'right-[2px]' : 'left-[2px]'
+            }`}
+          />
+        </span>
       </button>
+      {sistemaReduz && (
+        <p id="movimento-sistema" className="text-xs text-[#141414]">
+          Pelo sistema
+          <span className="sr-only">: movimento reduzido nas configurações do dispositivo.</span>
+        </p>
+      )}
     </div>
   )
 }
@@ -156,12 +191,12 @@ export default function Layout() {
                 src={MARCA.logo}
                 alt=""
                 aria-hidden="true"
-                className="h-auto w-[184px] sm:w-[230px]"
+                className="h-auto w-[220px] max-w-full sm:w-[285px] lg:w-[340px] xl:w-[360px]"
               />
             </Link>
-            <p className="text-sm font-bold leading-snug text-[#141414]">{MARCA.slogan}</p>
+            <p className="text-sm font-bold leading-snug text-[#141414] lg:text-base">{MARCA.slogan}</p>
           </div>
-          <nav aria-label="Principal" className="w-full sm:w-auto">
+          <nav aria-label="Principal" className="w-full sm:mr-5 sm:w-auto">
             <div className="grid grid-cols-2 gap-2 px-1 sm:flex sm:items-end sm:justify-center sm:gap-[7px] sm:px-0">
               {lombadas.map((l, i) => {
                 const estilo = { background: l.fundo, animationDelay: `${i * 0.18}s` }

@@ -535,3 +535,33 @@ html[data-apo-reduzir-movimento] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Movimento reduzido: a estante permanece estática, inclusive ao passar o mouse.
+   Contornos de foco e outras indicações visuais permanecem disponíveis. */
+html[data-apo-reduzir-movimento] :is(.lombada:hover, .lombada:focus-visible),
+html[data-apo-reduzir-movimento] .botao-pop:hover {
+  translate: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lombada:hover,
+  .lombada:focus-visible,
+  .botao-pop:hover {
+    translate: none;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  [role='switch']:focus-visible {
+    outline-color: Highlight;
+  }
+  [role='switch'] > span {
+    border-color: ButtonText;
+    background: Canvas;
+  }
+  [role='switch'] > span > span {
+    border-color: ButtonText;
+    background: ButtonText;
+  }
+}
