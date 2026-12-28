@@ -46,13 +46,19 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
     const papel = papelRef.current
     const pular = pularRef.current
     const logo = logoRef.current
-    if (!habilitada || !iniciar || !camada || !campo || !marca || !papel || !pular || !logo) return
-    if (typeof Element.prototype.animate !== 'function' || document.hidden) return
+    if (!camada || !campo || !marca || !papel || !pular || !logo) return
+    camada.dataset.estado = 'inativa'
+    if (!habilitada || !iniciar) return
+    if (typeof Element.prototype.animate !== 'function' || document.hidden) {
+      camada.dataset.estado = document.hidden ? 'documento-oculto' : 'sem-suporte'
+      return
+    }
 
     // A dimensão é fixada pelo HTML/CSS, portanto não depende de download da imagem.
     window.scrollTo({ top: 0, behavior: 'instant' })
     const destino = logo.getBoundingClientRect()
-    if (!destino.width || !destino.height) return
+    if (!destino.width || !destino.height) { camada.dataset.estado = 'sem-dimensao'; return }
+    const janela = { largura: innerWidth, altura: innerHeight }
     const largura = Math.min(innerWidth * .65, 690)
     const altura = largura * 126 / 336
     const x = (innerWidth - largura) / 2
@@ -87,9 +93,10 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
       const animacao = el.animate(frames, { fill: 'both', ...opts })
       animacoes.push(animacao)
     }
-    const encerrar = () => {
+    const encerrar = (motivo = 'fim') => {
       if (!ativo) return
       ativo = false
+      camada.dataset.estado = motivo
       clearTimeout(timer)
       animacoes.forEach(a => a.cancel())
       camada.hidden = true
@@ -102,18 +109,21 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
       document.removeEventListener('keydown', teclado, true)
       document.removeEventListener('pointerdown', ponteiro, true)
       document.removeEventListener('focusin', foco, true)
-      document.removeEventListener('visibilitychange', encerrar)
-      window.removeEventListener('resize', encerrar)
+      document.removeEventListener('visibilitychange', visibilidade)
+      window.removeEventListener('resize', redimensionar)
       window.removeEventListener('scroll', rolar)
     }
-    const pularAbertura = () => { encerrar(); reverRef.current?.focus() }
+    const pularAbertura = () => { encerrar('pulada'); reverRef.current?.focus() }
     const teclado = (e: KeyboardEvent) => {
       if (e.target === pular && ['Enter', ' '].includes(e.key)) return
-      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) encerrar()
+      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) encerrar('teclado')
     }
-    const ponteiro = (e: PointerEvent) => { if (e.target !== pular) encerrar() }
-    const foco = (e: FocusEvent) => { if (e.target !== pular) encerrar() }
-    const rolar = () => { if (scrollY > 5) encerrar() }
+    const ponteiro = (e: PointerEvent) => { if (e.target !== pular) encerrar('ponteiro') }
+    const foco = (e: FocusEvent) => { if (e.target !== pular && e.target !== document.body && e.target !== document.documentElement) encerrar('foco') }
+    const rolar = () => { if (scrollY > 5) encerrar('rolagem') }
+    const visibilidade = () => { if (document.hidden) encerrar('oculta') }
+    const redimensionar = () => { if (innerWidth !== janela.largura || innerHeight !== janela.altura) encerrar('redimensionada') }
+    camada.dataset.estado = 'em-execucao'
     camada.hidden = false
     pular.hidden = false
     logo.setAttribute('data-livr-marca-em-movimento', '')
@@ -122,8 +132,8 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
     document.addEventListener('keydown', teclado, true)
     document.addEventListener('pointerdown', ponteiro, true)
     document.addEventListener('focusin', foco, true)
-    document.addEventListener('visibilitychange', encerrar)
-    window.addEventListener('resize', encerrar)
+    document.addEventListener('visibilitychange', visibilidade)
+    window.addEventListener('resize', redimensionar)
     window.addEventListener('scroll', rolar, { passive: true })
 
     try {
@@ -166,9 +176,9 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
       ], { duration: 4650, easing: 'linear' })
       timer = setTimeout(encerrar, DURACAO_ABERTURA)
     } catch {
-      encerrar()
+      encerrar('erro')
     }
-    return encerrar
+    return () => encerrar('rota-ou-preferencia')
   }, [habilitada, automatica, pedido, logoRef, reverRef])
 
   return (
