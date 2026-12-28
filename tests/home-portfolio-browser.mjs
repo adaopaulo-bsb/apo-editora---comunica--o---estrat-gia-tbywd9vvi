@@ -120,7 +120,7 @@ try {
     const status=page.locator('#obras [role="status"]')
     assert.equal(await status.isVisible(),true)
     assert.match(await status.innerText(),/0 obras encontradas.*Nenhuma obra desta área/)
-    for (const [name,count] of [['Todas',5],['Contos e crônicas',3],['Poesia',1],['Jurídico',2],['Todas',5]]) {
+    for (const [name,count] of [['Todas',5],['Contos',1],['Crônicas',2],['Poesia',1],['Jurídico',2],['Todas',5]]) {
       const button=filter.getByRole('button',{name,exact:true})
       await button.focus()
       await page.keyboard.press('Space')

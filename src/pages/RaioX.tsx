@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import LeituraNota from '@/components/LeituraNota'
 import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
 import pb from '@/lib/pocketbase/client'
+import { ClientResponseError } from 'pocketbase'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
 import { CORES, Destaque, Fita, Seta } from '@/components/pop'
@@ -50,10 +51,10 @@ function Campo({
   )
 }
 
-// Limite do Raio-X gratuito: só o início do manuscrito é analisado.
-// O mesmo valor é aplicado no backend (config), que é quem de fato corta o texto.
-const LIMITE_CARACTERES = 60000
-const LIMITE_TEXTO = LIMITE_CARACTERES.toLocaleString('pt-BR')
+// Referência informativa; o limite efetivo é definido pela configuração do backend.
+const LIMITE_CARACTERES_PADRAO = 60000
+const LIMITE_TEXTO_PADRAO = LIMITE_CARACTERES_PADRAO.toLocaleString('pt-BR')
+const LAUDAS_PADRAO = Math.round(LIMITE_CARACTERES_PADRAO / 1800)
 
 interface AntesDepois {
   antes?: string
@@ -71,6 +72,51 @@ interface ResultadoRaioX {
   [k: string]: unknown
 }
 
+function lerResultado(valor: unknown): ResultadoRaioX | null {
+  let resultado = valor
+  if (typeof resultado === 'string') {
+    try {
+      resultado = JSON.parse(resultado)
+    } catch {
+      return null
+    }
+  }
+  if (!resultado || typeof resultado !== 'object' || Array.isArray(resultado)) return null
+  const r = resultado as ResultadoRaioX
+  if (r.nota !== undefined && typeof r.nota !== 'number' && typeof r.nota !== 'string') {
+    return null
+  }
+  if ([r.resumo, r.proximo_passo].some((v) => v !== undefined && typeof v !== 'string')) {
+    return null
+  }
+  if (
+    [r.pontos_fortes, r.ajustes].some(
+      (v) => v !== undefined && (!Array.isArray(v) || v.some((item) => typeof item !== 'string')),
+    )
+  ) {
+    return null
+  }
+  if (
+    r.antes_depois !== undefined &&
+    (!r.antes_depois ||
+      typeof r.antes_depois !== 'object' ||
+      Array.isArray(r.antes_depois) ||
+      [r.antes_depois.antes, r.antes_depois.depois, r.antes_depois.motivo].some(
+        (v) => v !== undefined && typeof v !== 'string',
+      ))
+  ) {
+    return null
+  }
+  return r.nota !== undefined ||
+    r.resumo ||
+    r.pontos_fortes?.length ||
+    r.ajustes?.length ||
+    (r.antes_depois?.antes && r.antes_depois?.depois) ||
+    r.proximo_passo
+    ? r
+    : null
+}
+
 export default function RaioX() {
   const [passo, setPasso] = useState<Passo>(
     pb.authStore.isValid && pb.authStore.record?.verified ? 2 : 1,
@@ -84,6 +130,10 @@ export default function RaioX() {
   const [enviando, setEnviando] = useState(false)
   // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
   const [aguardandoEmail, setAguardandoEmail] = useState(false)
+  const [envioEmail, setEnvioEmail] = useState<'nao-solicitado' | 'solicitado' | 'falhou'>(
+    'nao-solicitado',
+  )
+  const [reenviando, setReenviando] = useState(false)
 
   // passo 1
   const [nome, setNome] = useState('')
@@ -104,6 +154,8 @@ export default function RaioX() {
   const [obraId, setObraId] = useState('')
   const [resultado, setResultado] = useState<ResultadoRaioX | null>(null)
   const timer = useRef<number | undefined>(undefined)
+  const consultaAtual = useRef(0)
+  const [erroConsulta, setErroConsulta] = useState('')
 
   // Limite de Raio-X gratuitos por conta (a regra de verdade está no backend;
   // aqui só avisamos antes, para ninguém enviar e ficar sem resposta).
@@ -147,6 +199,7 @@ export default function RaioX() {
 
   useEffect(
     () => () => {
+      consultaAtual.current += 1
       window.clearInterval(timer.current)
       window.clearTimeout(espera.current)
     },
@@ -158,7 +211,9 @@ export default function RaioX() {
     try {
       const a = await pb.collection('autores').getFirstListItem(`usuario = "${uid}"`)
       return a.id
-    } catch {
+    } catch (err) {
+      // Só a ausência do registro justifica criar o autor; falha de rede/consulta é um erro.
+      if (!(err instanceof ClientResponseError) || err.status !== 404) throw err
       const a = await pb.collection('autores').create({ usuario: uid, nome_completo: nomeCompleto })
       return a.id
     }
@@ -167,6 +222,7 @@ export default function RaioX() {
   async function conta(e: FormEvent) {
     e.preventDefault()
     setErro('')
+    setEnvioEmail('nao-solicitado')
     setEnviando(true)
     try {
       if (modoEntrar) {
@@ -181,11 +237,14 @@ export default function RaioX() {
         })
         await pb.collection('users').authWithPassword(email, senha)
         await garantirAutor(nome)
-        // O e-mail de confirmação não pode travar o cadastro: se falhar, o autor reenvia na tela seguinte
-        await pb
-          .collection('users')
-          .requestVerification(email)
-          .catch(() => undefined)
+        // O cadastro permanece criado se a solicitação de confirmação falhar.
+        try {
+          await pb.collection('users').requestVerification(email)
+          setEnvioEmail('solicitado')
+        } catch {
+          setEnvioEmail('falhou')
+          setErro('Não foi possível solicitar o e-mail de confirmação agora. Peça o reenvio.')
+        }
       }
       if (!pb.authStore.record?.verified) {
         setAguardandoEmail(true)
@@ -208,7 +267,7 @@ export default function RaioX() {
         setAguardandoEmail(false)
         setPasso(2)
       } else {
-        setErro('Ainda não encontramos a confirmação. Abra o e-mail que enviamos e clique no link.')
+        setErro('Ainda não encontramos a confirmação. Abra o link recebido ou solicite o reenvio.')
       }
     } catch (err) {
       setErro(getErrorMessage(err))
@@ -218,13 +277,20 @@ export default function RaioX() {
   }
 
   async function reenviar() {
+    if (reenviando || enviando) return
     setErro('')
+    setReenviando(true)
+    setEnvioEmail('nao-solicitado')
     try {
       await pb
         .collection('users')
         .requestVerification((pb.authStore.record?.email as string) || email)
+      setEnvioEmail('solicitado')
     } catch (err) {
-      setErro(getErrorMessage(err))
+      setEnvioEmail('falhou')
+      setErro('Não foi possível solicitar o reenvio. ' + getErrorMessage(err))
+    } finally {
+      setReenviando(false)
     }
   }
 
@@ -235,21 +301,50 @@ export default function RaioX() {
   }
 
   function acompanhar(id: string) {
+    const consulta = ++consultaAtual.current
+    let consultando = false
+    setErroConsulta('')
+    setDemorou(false)
+    window.clearInterval(timer.current)
+    window.clearTimeout(espera.current)
     const buscar = async () => {
+      if (consultando || consulta !== consultaAtual.current) return
+      consultando = true
       try {
         const r = await pb
           .collection('raio_x')
           .getFirstListItem(`obra = "${id}"`, { sort: '-created' })
-        setResultado((r.resultado as ResultadoRaioX) ?? {})
+        if (consulta !== consultaAtual.current) return
+        const pronto = lerResultado(r.resultado)
+        if (!pronto) {
+          setErroConsulta(
+            'Encontramos um registro, mas o resultado ainda não está disponível para leitura. Vamos consultar novamente.',
+          )
+          return
+        }
+        setErroConsulta('')
+        setResultado(pronto)
         window.clearInterval(timer.current)
         window.clearTimeout(espera.current)
-      } catch {
-        /* ainda em análise */
+      } catch (err) {
+        if (consulta !== consultaAtual.current) return
+        if (err instanceof ClientResponseError && err.status === 404) {
+          // A ausência de registro ainda não informa se a análise iniciou ou terminou.
+          setErroConsulta('')
+        } else {
+          setErroConsulta(
+            'Não foi possível consultar o resultado agora. A página tentará consultar novamente.',
+          )
+        }
+      } finally {
+        consultando = false
       }
     }
-    void buscar()
     timer.current = window.setInterval(buscar, 6000)
-    espera.current = window.setTimeout(() => setDemorou(true), 5 * 60 * 1000)
+    espera.current = window.setTimeout(() => {
+      if (consulta === consultaAtual.current) setDemorou(true)
+    }, 5 * 60 * 1000)
+    void buscar()
   }
 
   function sinalizarErroCampo(campo: 'arquivo' | 'aceite', mensagem: string) {
@@ -320,8 +415,8 @@ export default function RaioX() {
           </Destaque>
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
-          Em poucos minutos você recebe uma análise prévia, sem custo: nota de prontidão, pontos
-          fortes e ajustes. Depois, um editor da Editora <MarcaLivr /> pode aprofundar.
+          Receba uma análise prévia automatizada, sem custo: nota de prontidão, pontos fortes e
+          ajustes. Depois, um editor da Editora <MarcaLivr /> pode aprofundar.
         </p>
 
         <ol className="mt-8 grid grid-cols-2 gap-2 font-pop text-[12px] sm:grid-cols-4 sm:text-[13px]">
@@ -358,15 +453,21 @@ export default function RaioX() {
             <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
               Confirme o seu e-mail
             </h2>
-            <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
-              Enviamos um link de confirmação para o seu e-mail. Clique nele e volte aqui. O Raio-X
-              gratuito só é liberado com e-mail confirmado.
+            <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground" role="status">
+              {envioEmail === 'solicitado'
+                ? 'A solicitação de confirmação foi aceita. Procure o link na caixa de entrada ou no spam.'
+                : envioEmail === 'falhou'
+                  ? 'Não conseguimos solicitar o e-mail agora. Use a opção de reenvio.'
+                  : 'Se já recebeu um link, confirme o e-mail. Caso contrário, solicite o reenvio.'}
+            </p>
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+              O Raio-X gratuito só é liberado com e-mail confirmado.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={jaConfirmei}
-                disabled={enviando}
+                disabled={enviando || reenviando}
                 className="botao-pop inline-flex min-h-[56px] max-w-full items-center gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-6 font-pop text-lg font-extrabold text-[#141414] shadow-[6px_6px_0_#141414] disabled:opacity-60"
               >
                 {enviando ? 'Verificando…' : 'Já confirmei'}
@@ -375,9 +476,10 @@ export default function RaioX() {
               <button
                 type="button"
                 onClick={reenviar}
+                disabled={enviando || reenviando}
                 className="inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
               >
-                Reenviar o e-mail
+                {reenviando ? 'Solicitando reenvio…' : 'Reenviar o e-mail'}
               </button>
             </div>
           </div>
@@ -528,7 +630,7 @@ export default function RaioX() {
           <form onSubmit={enviar} className="mt-8 space-y-5">
             <Campo
               rotulo="Manuscrito"
-              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa os primeiros ${LIMITE_TEXTO} caracteres do texto (cerca de 30 laudas), mesmo que o arquivo seja maior. O parecer editorial lê a obra inteira.`}
+              ajuda={`PDF, Word (.doc, .docx), RTF, TXT ou EPUB, até 25 MB. O Raio-X gratuito analisa um trecho inicial do texto, mesmo que o arquivo seja maior. O limite padrão é de ${LIMITE_TEXTO_PADRAO} caracteres, equivalente a cerca de ${LAUDAS_PADRAO} laudas de 1.800 caracteres com espaços. O parecer editorial lê a obra inteira.`}
             >
               <input
                 className={campo}
@@ -592,14 +694,18 @@ export default function RaioX() {
                   Recebemos a sua obra
                 </h2>
                 <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
-                  O Raio-X está sendo preparado. Esta página se atualiza sozinha quando ele ficar
-                  pronto.
+                  Ainda não encontramos o resultado do Raio-X. Esta página continuará consultando
+                  automaticamente.
                 </p>
+                {erroConsulta && (
+                  <p role="alert" className="mt-3 text-base font-semibold text-[#141414]">
+                    {erroConsulta}
+                  </p>
+                )}
                 {demorou && (
                   <div className="mt-4">
                     <p className="text-base leading-relaxed text-muted-foreground">
-                      A análise está demorando mais que o normal. Se não aparecer em alguns minutos,
-                      fale com um editor.
+                      O resultado ainda não apareceu. Se precisar, fale com um editor.
                     </p>
                     <FalarComEditor>
                       <button
@@ -615,7 +721,7 @@ export default function RaioX() {
             ) : (
               <div className="space-y-5 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
                 <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
-                  Análise prévia
+                  Análise prévia automatizada
                 </p>
                 <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
                   Raio-X de “{titulo}”
@@ -700,8 +806,8 @@ export default function RaioX() {
                 )}
                 <BotaoBaixarRaioX titulo={titulo} resultado={resultado} />
                 <p className="font-pop text-xs text-muted-foreground">
-                  Este diagnóstico é prévio, feito sobre os primeiros {LIMITE_TEXTO} caracteres do
-                  manuscrito (cerca de 30 laudas). O parecer de um editor da Editora <MarcaLivr />{' '}
+                  Este diagnóstico é prévio e automatizado, feito sobre um trecho inicial do
+                  manuscrito. O parecer de um editor da Editora <MarcaLivr />{' '}
                   lê a obra inteira e é a etapa seguinte.
                 </p>
               </div>

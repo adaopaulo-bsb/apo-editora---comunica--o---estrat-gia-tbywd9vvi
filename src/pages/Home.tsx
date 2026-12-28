@@ -41,11 +41,12 @@ const etapas = [
   ],
 ]
 
-type Filtro = 'todas' | 'contos' | 'poesia' | 'juridico' | 'jornalismo'
+type Filtro = 'todas' | 'contos' | 'cronicas' | 'poesia' | 'juridico' | 'jornalismo'
 
 const filtros: [Filtro, string][] = [
   ['todas', 'Todas'],
-  ['contos', 'Contos e crônicas'],
+  ['contos', 'Contos'],
+  ['cronicas', 'Crônicas'],
   ['poesia', 'Poesia'],
   ['juridico', 'Jurídico'],
   ['jornalismo', 'Jornalismo'],
@@ -65,7 +66,7 @@ const obras: {
     alt: 'Capa de Fígado e Coração, 2ª edição',
     titulo: 'Fígado e Coração: Amor & Superação',
     ano: '2ª edição · 2026',
-    tags: ['contos'],
+    tags: ['cronicas'],
     desc: 'Crônicas reais de amor, coragem e superação, a partir de uma doação de fígado de mãe para filha. Primeiro livro de Tati Rocha, em edição ampliada.',
     creditos: [
       ['Gênero', 'Crônicas e relato'],
@@ -79,7 +80,7 @@ const obras: {
     alt: 'Capa de Fígado e Coração, 1ª edição',
     titulo: 'Fígado e Coração: Amor & Superação',
     ano: '1ª edição',
-    tags: ['contos'],
+    tags: ['cronicas'],
     desc: 'A primeira edição do livro de Tati Rocha, com prefácio da Dra. Elisa de Carvalho.',
     creditos: [
       ['Gênero', 'Crônicas e relato'],
@@ -517,7 +518,7 @@ export default function Home() {
         aoEscolher={(g) => {
           const mapa: Record<string, Filtro> = {
             Contos: 'contos',
-            Crônicas: 'contos',
+            Crônicas: 'cronicas',
             Poesia: 'poesia',
             Jurídico: 'juridico',
             Jornalismo: 'jornalismo',

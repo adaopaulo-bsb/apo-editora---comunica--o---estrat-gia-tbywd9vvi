@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
@@ -77,7 +77,7 @@ function RaioXBloco({ rx, titulo }: { rx: RaioXRegistro; titulo: string }) {
       {r.resumo && <p className="text-lg leading-relaxed">{r.resumo}</p>}
       {!!r.pontos_fortes?.length && (
         <div>
-          <h4 className="font-pop text-lg font-extrabold">Pontos fortes</h4>
+          <h3 className="font-pop text-lg font-extrabold">Pontos fortes</h3>
           <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
             {r.pontos_fortes.map((p) => (
               <li key={p}>{p}</li>
@@ -87,7 +87,7 @@ function RaioXBloco({ rx, titulo }: { rx: RaioXRegistro; titulo: string }) {
       )}
       {!!r.ajustes?.length && (
         <div>
-          <h4 className="font-pop text-lg font-extrabold">Ajustes sugeridos</h4>
+          <h3 className="font-pop text-lg font-extrabold">Ajustes sugeridos</h3>
           <ul className="mt-1 list-disc pl-5 text-[17px] leading-relaxed">
             {r.ajustes.map((p) => (
               <li key={p}>{p}</li>
@@ -141,8 +141,8 @@ export default function MinhaArea() {
       await pb.collection('users').authWithPassword(email.trim(), senha)
       setCarregando(true)
       setLogado(true)
-    } catch {
-      setErro('E-mail ou senha incorretos. Confira e tente de novo.')
+    } catch (err) {
+      setErro(getErrorMessage(err))
     } finally {
       setEntrando(false)
     }
@@ -153,9 +153,14 @@ export default function MinhaArea() {
   const [aberto, setAberto] = useState<string>('')
   const [carregando, setCarregando] = useState(logado)
   const [erro, setErro] = useState('')
+  const [tentativaConsulta, setTentativaConsulta] = useState(0)
+  const painelTituloRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     if (!logado) return
+    let ativo = true
+    setErro('')
+    setCarregando(true)
     void (async () => {
       try {
         const [o, r, p] = await Promise.all([
@@ -163,16 +168,21 @@ export default function MinhaArea() {
           pb.collection('raio_x').getFullList<RaioXRegistro>({ sort: '-created' }),
           pb.collection('pedidos').getFullList<Pedido>({ sort: '-created' }),
         ])
-        setObras(o)
-        setRaios(r)
-        setPedidos(p)
+        if (ativo) {
+          setObras(o)
+          setRaios(r)
+          setPedidos(p)
+        }
       } catch (err) {
-        setErro(getErrorMessage(err))
+        if (ativo) setErro('Não foi possível consultar suas obras agora. ' + getErrorMessage(err))
       } finally {
-        setCarregando(false)
+        if (ativo) setCarregando(false)
       }
     })()
-  }, [logado])
+    return () => {
+      ativo = false
+    }
+  }, [logado, tentativaConsulta])
 
   function sair() {
     pb.authStore.clear()
@@ -197,7 +207,7 @@ export default function MinhaArea() {
             <p
               id="minha-area-erro-login"
               role="alert"
-              className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold shadow-[4px_4px_0_#E2491F]"
+              className="mt-6 [overflow-wrap:anywhere] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold shadow-[4px_4px_0_#E2491F]"
             >
               {erro}
             </p>
@@ -269,11 +279,15 @@ export default function MinhaArea() {
     <section className="bg-background py-12 font-pop text-[#141414]">
       <div className="mx-auto max-w-3xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+          <div className="min-w-0 max-w-full">
             <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
               Minha Área
             </p>
-            <h1 className="mt-2 font-pop text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] md:text-5xl">
+            <h1
+              ref={painelTituloRef}
+              tabIndex={-1}
+              className="mt-2 font-pop text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] [overflow-wrap:anywhere] md:text-5xl"
+            >
               {nome ? `Olá, ${nome}` : 'Minhas obras'}
             </h1>
           </div>
@@ -298,12 +312,28 @@ export default function MinhaArea() {
         {erro && (
           <p
             role="alert"
-            className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold text-[#141414] shadow-[4px_4px_0_#E2491F]"
+            className="mt-6 [overflow-wrap:anywhere] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold text-[#141414] shadow-[4px_4px_0_#E2491F]"
           >
             {erro}
           </p>
         )}
-        {carregando && <p className="mt-8 text-lg leading-relaxed">Carregando…</p>}
+        {erro && !carregando && (
+          <button
+            type="button"
+            onClick={() => {
+              painelTituloRef.current?.focus()
+              setTentativaConsulta((atual) => atual + 1)
+            }}
+            className="mt-3 inline-flex min-h-[44px] max-w-full items-center whitespace-normal text-left [overflow-wrap:anywhere] font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
+          >
+            Tentar consultar novamente
+          </button>
+        )}
+        {carregando && (
+          <p role="status" className="mt-8 text-lg leading-relaxed">
+            Carregando…
+          </p>
+        )}
 
         {!carregando && obras.length === 0 && !erro && (
           <div className="mt-8 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
@@ -319,7 +349,7 @@ export default function MinhaArea() {
         )}
 
         <ul className="mt-8 space-y-5">
-          {obras.map((o) => {
+          {!carregando && !erro && obras.map((o) => {
             const rxObra = raios.filter((r) => r.obra === o.id)
             const pedidosObra = pedidos.filter((p) => p.obra === o.id)
             const ultimo = rxObra[0]
@@ -346,12 +376,16 @@ export default function MinhaArea() {
                   <>
                     <button
                       type="button"
+                      aria-expanded={aberto === o.id}
+                      aria-controls={`minha-area-raiox-${o.id}`}
                       onClick={() => setAberto(aberto === o.id ? '' : o.id)}
-                      className="mt-3 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
+                      className="mt-3 inline-flex min-h-[44px] max-w-full items-center whitespace-normal text-left [overflow-wrap:anywhere] font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
                     >
                       {aberto === o.id ? 'Ocultar o Raio-X' : 'Ver o Raio-X'}
                     </button>
-                    {aberto === o.id && <RaioXBloco rx={ultimo} titulo={o.titulo} />}
+                    <div id={`minha-area-raiox-${o.id}`} hidden={aberto !== o.id}>
+                      {aberto === o.id && <RaioXBloco rx={ultimo} titulo={o.titulo} />}
+                    </div>
                   </>
                 ) : (
                   <p className="mt-3 text-base text-muted-foreground">
