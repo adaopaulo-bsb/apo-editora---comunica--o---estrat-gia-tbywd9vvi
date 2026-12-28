@@ -326,8 +326,9 @@ try {
       await filtroGenero.click()
       const filtroObras = page.getByRole('group',{name:'Filtrar obras por área'})
       assert.equal(await filtroObras.getByRole('button',{name:'Jornalismo',exact:true}).getAttribute('aria-pressed'),'true')
-      assert.equal(await page.locator('#obras article').count(),1,'Jornalismo não deve exibir obras de outros gêneros')
-      assert.match(await page.locator('#obras article').innerText(),/Anuário da Advocacia Pública do Brasil/)
+      assert.equal(await page.locator('#obras article').count(),0,'Jornalismo não deve exibir obras de outros gêneros')
+      assert.match(await page.locator('#obras [role=status]').innerText(),/0 obras encontradas\. Nenhuma obra desta área no portfólio\./)
+      assert.equal(await page.locator('#obras [role=status]').isVisible(),true)
       await audit('/','filtro Jornalismo')
       await filtroObras.getByRole('button',{name:'Todas',exact:true}).click()
       const botoesTrajetoria = page.getByRole('button',{name:/Ver trajetória completa de/})
@@ -359,7 +360,7 @@ try {
       await trajetoria.waitFor()
       assert.equal(await painel.evaluate(el=>el.hidden),true)
       assert.equal(await trajetoria.getAttribute('aria-expanded'),'false')
-      assert.equal(await page.locator('#obras article').count(),6,'restaurar todos os títulos')
+      assert.equal(await page.locator('#obras article').count(),5,'restaurar todos os títulos')
 
     } catch (error) {
       errors.push({ route:'/',width:viewport.width,state:'teclado/modal',error:String(error) })
