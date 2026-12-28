@@ -190,6 +190,8 @@ async function minhaArea(width) {
    return login===2?fail(route,400,'Failed to authenticate.'):fulfill(route,200,auth(true))
   }
   if(m==='GET'&&p.endsWith('/obras/records'))return list(route,[obra])
+  if(m==='GET'&&p.endsWith('/obras/records/'+obra.id))return fulfill(route,200,obra)
+  if(m==='GET'&&/\/(entregas|recados|apo_audio_entregas|apo_audio_roteiros)\/records$/.test(p))return list(route,[])
   if(m==='GET'&&p.endsWith('/pedidos/records'))return list(route,[])
   if(m==='GET'&&p.endsWith('/raio_x/records')){consultas++;return consultas===1?fail(route,503,'Indisponível'):list(route,[rx])}
   return route.abort()
@@ -232,6 +234,11 @@ async function minhaArea(width) {
   await fechar.focus();await page.keyboard.press('Enter')
   assert.equal(await abrir.getAttribute('aria-expanded'),'false')
   assert.ok(await painel.evaluate(el=>el.hidden))
+  const acompanhar=page.getByRole('link',{name:'Acompanhar a obra'})
+  await acompanhar.focus();await page.keyboard.press('Enter')
+  await page.waitForURL('**/minha-area/obra/'+obra.id)
+  await page.getByRole('heading',{name:obra.titulo,exact:true}).waitFor()
+  await audit(page,width,'Título da obra na página de acompanhamento')
  }finally{await context.close()}
 }
 try{

@@ -217,7 +217,7 @@ export default function ObraAutor() {
           </span>
           Voltar às minhas obras
         </Link>
-        <h1 className="mt-2 text-[38px] font-extrabold leading-[1.1] [font-stretch:82%]">
+        <h1 className="mt-2 max-w-full text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] [&>span]:max-w-full [&>span]:[overflow-wrap:anywhere]">
           <Destaque cor={CORES.amarelo} giro={-2}>
             {obra.titulo}
           </Destaque>
