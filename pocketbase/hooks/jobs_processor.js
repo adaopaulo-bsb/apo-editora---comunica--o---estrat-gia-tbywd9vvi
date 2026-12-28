@@ -245,6 +245,11 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         arquivoRec = app.findRecordById('arquivos', arquivoId)
       } catch (_) {}
     }
+    if (
+      arquivoRec &&
+      (arquivoRec.getString('obra') !== obraId || arquivoRec.getString('tipo') !== 'manuscrito')
+    )
+      arquivoRec = null
     if (!arquivoRec) {
       try {
         var lista = app.findRecordsByFilter(
@@ -262,8 +267,29 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
       return info
     }
     try {
-      var conv = $documents.toMarkdown({ record: arquivoRec, field: 'arquivo' })
-      var md = String(conv && conv.markdown ? conv.markdown : '')
+      info.arquivoId = arquivoRec.id
+      var nome = arquivoRec.getString('arquivo')
+      var md = ''
+      if (/\.txt$/i.test(nome)) {
+        var fsys, reader
+        try {
+          fsys = app.newFilesystem()
+          var chave = arquivoRec.baseFilesPath() + '/' + nome
+          reader =
+            typeof fsys.getReader === 'function' ? fsys.getReader(chave) : fsys.getFile(chave)
+          md = toString(reader)
+        } finally {
+          try {
+            if (reader) reader.close()
+          } finally {
+            if (fsys) fsys.close()
+          }
+        }
+      } else if (nome) {
+        var conv = $documents.toMarkdown({ record: arquivoRec, field: 'arquivo' })
+        md = typeof conv === 'string' ? conv : String(conv && conv.markdown ? conv.markdown : '')
+      }
+      md = String(md).replace(/^\uFEFF/, '')
       // TEXTO COMPLETO: obras.palavras é contado sobre o manuscrito INTEIRO
       // (textoCompleto), nunca sobre o trecho truncado que vai ao modelo
       // (limite raio_x_limite_caracteres, ~60 mil). O trecho segue usado
@@ -286,27 +312,8 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   // separadores, numeração solta). Sem regex \p{L} no JSVM — checa caractere
   // a caractere (código >= 128 conta como letra: acentos, ç, CJK).
   function contarPalavras(texto) {
-    var bruto = String(texto || '').split(/\s+/)
-    var total = 0
-    for (var i = 0; i < bruto.length; i++) {
-      var p = bruto[i]
-      if (!p) continue
-      var temLetra = false
-      for (var c = 0; c < p.length; c++) {
-        var cod = p.charCodeAt(c)
-        if (
-          (cod >= 48 && cod <= 57) ||
-          cod >= 128 ||
-          (cod >= 65 && cod <= 90) ||
-          (cod >= 97 && cod <= 122)
-        ) {
-          temLetra = true
-          break
-        }
-      }
-      if (temLetra) total++
-    }
-    return total
+    return String(texto || '').replace(/^\uFEFF/, '').split(/\s+/)
+      .filter(w => /[0-9A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02AF\u0370-\u052F\u05D0-\u05EA\u0620-\u064A\u0660-\u0669\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(w)).length
   }
 
   // Atualiza obras.palavras com a contagem do TEXTO COMPLETO do manuscrito
@@ -732,15 +739,15 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
   }
 
   function linhaVigente(app, colecao, codigo) {
-    var hoje = hojeISO()
+    var hoje = new Date().toISOString().replace('T',' ')
     var filtro =
       "servico_codigo = '" +
       codigo +
       "' && ativo = true && vigente_de <= '" +
       hoje +
-      " 00:00:00.000Z' && (vigente_ate = '' || vigente_ate >= '" +
+      "' && (vigente_ate = '' || vigente_ate >= '" +
       hoje +
-      " 00:00:00.000Z')"
+      "')"
     var linhas = app.findRecordsByFilter(colecao, filtro, '-vigente_de', 1, 0)
     return linhas.length > 0 ? linhas[0] : null
   }
@@ -754,7 +761,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     return Math.round(n)
   }
 
-  function faixasDaObra(app, obra, nota) {
+  function faixasDaObra(app, obra, nota, palavrasMedidas) {
     var saida = {
       nota_prontidao: 0,
       faixa_prontidao: '',
@@ -782,11 +789,12 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     // para uma tabela vazia não zerar a outra (a causa do bug: um único
     // try/catch silencioso em volta de tudo).
     try {
-      var palavras = obra.getInt('palavras') || 0
+      var palavras = palavrasMedidas || 0
+      if (!palavras) return saida
       var codigo =
-        palavras >= 120000
+        palavras > 120000
           ? 'parecer_acima_120k'
-          : palavras >= 60000
+          : palavras > 60000
             ? 'parecer_60k_120k'
             : 'parecer_ate_60k'
       try {
@@ -806,11 +814,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         )
       }
       try {
-        var z = linhaVigente(app, 'tabela_prazos', codigo)
-        if (z) {
-          saida.faixa_prazo_min_dias = z.getInt('prazo_min_dias_uteis')
-          saida.faixa_prazo_max_dias = z.getInt('prazo_max_dias_uteis')
-        }
+        // Prazo só na proposta formal personalizada.
       } catch (errZ) {
         console.log(
           'APO_RAIOX faixa_prazo_indisponivel obra=' +
@@ -869,7 +873,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     // espelhamento NUNCA derruba a gravação da análise: se falhar, a linha de
     // log abaixo registra o motivo (só ids/valores, nunca conteúdo) e o
     // registro raio_x ainda é salvo com resultado/status/telemetria.
-    var fx = faixasDaObra(app, obra, resultado.nota)
+    var fx = faixasDaObra(app, obra, resultado.nota, t.palavrasMedidas)
     rx.set('nota_prontidao', fx.nota_prontidao)
     rx.set('faixa_prontidao', fx.faixa_prontidao)
     rx.set('faixa_preco_min', fx.faixa_preco_min)
@@ -934,10 +938,50 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
     if (etapa === 'analisar') {
       var alvo2 = app.findRecordById('obras', obraId)
 
+      // Cadeia: Anthropic direto → gateway nativo → simulado.
+      var textoInfo = carregarTexto(app, job, obraId)
+      var palavrasMedidas = textoInfo.erro ? 0 : contarPalavras(textoInfo.textoCompleto)
+      // obras.palavras: contado sobre o TEXTO COMPLETO do manuscrito (nunca
+      // sobre o trecho truncado que vai ao modelo). Idempotente: grava só
+      // quando difere, com auditoria antigo→novo.
+      atualizarPalavras(app, obraId, textoInfo.textoCompleto || '', job.id)
+      // Métricas aproximadas da EXTRAÇÃO INTEGRAL; nunca do trecho enviado à IA.
+      // Não guardar o conteúdo nem tentar novamente se a extração falhar.
+      if (textoInfo.textoCompleto && textoInfo.textoCompleto.trim() && !textoInfo.erro) {
+        try {
+          var metricas = app.findRecordsByFilter(
+            'metricas_obra',
+            'obra_id = {:id} && arquivo_id = {:arquivo}',
+            '-updated',
+            1,
+            0,
+            { id: obraId, arquivo: textoInfo.arquivoId },
+          )
+          var metrica = metricas.length
+            ? metricas[0]
+            : new Record(app.findCollectionByNameOrId('metricas_obra'))
+          var chars = textoInfo.textoCompleto.length
+          var palavras = contarPalavras(textoInfo.textoCompleto)
+          if (!palavras) throw new Error('texto sem palavras')
+          metrica.set('obra_id', obraId)
+          metrica.set('arquivo_id', textoInfo.arquivoId)
+          metrica.set('palavras', palavras)
+          if (metrica.collection().fields.getByName('versao_contagem')) metrica.set('versao_contagem','palavras_v2')
+          metrica.set('caracteres_com_espacos', chars)
+          metrica.set('laudas', Math.ceil(chars / 1800))
+          // Páginas do livro dependem de projeto gráfico; o autor/editor as informa.
+          app.save(metrica)
+        } catch (_) {
+          console.log(
+            'APO_ORCAMENTOS métricas integrais indisponíveis; usar informação conferida pelo autor.',
+          )
+        }
+      }
+
       // Atalho: modo simulado ligado na config ⇒ direto ao simulado.
       if (modoSimulado(app)) {
         var resSim = resultadoSimulado(app, alvo2)
-        gravarRaioX(app, job, alvo2, resSim, 'simulado', { modelo: 'simulado', caracteres: 0 })
+        gravarRaioX(app, job, alvo2, resSim, 'simulado', { modelo: 'simulado', caracteres: 0, palavrasMedidas })
         logAcao(
           app,
           null,
@@ -948,12 +992,6 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         return true
       }
 
-      // Cadeia: Anthropic direto → gateway nativo → simulado.
-      var textoInfo = carregarTexto(app, job, obraId)
-      // obras.palavras: contado sobre o TEXTO COMPLETO do manuscrito (nunca
-      // sobre o trecho truncado que vai ao modelo). Idempotente: grava só
-      // quando difere, com auditoria antigo→novo.
-      atualizarPalavras(app, obraId, textoInfo.textoCompleto || '', job.id)
       var tentativa = null
 
       if (textoInfo.erro || !textoInfo.texto) {
@@ -1109,6 +1147,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         if (adValido) resultadoFinal.antes_depois = adValido
         gravarRaioX(app, job, alvo2, resultadoFinal, 'ia', {
           modelo: MODELO_ANTHROPIC,
+          palavrasMedidas,
           tokensIn: tentativa.tokensIn,
           tokensOut: tentativa.tokensOut,
           caracteres: textoInfo.texto.length,
@@ -1137,6 +1176,7 @@ cronAdd('apoJobsProcessar', '*/1 * * * *', function () {
         var resSim2 = resultadoSimulado(app, alvo2)
         gravarRaioX(app, job, alvo2, resSim2, 'simulado', {
           modelo: 'simulado',
+          palavrasMedidas,
           caracteres: textoInfo.texto ? textoInfo.texto.length : 0,
         })
         logAcao(

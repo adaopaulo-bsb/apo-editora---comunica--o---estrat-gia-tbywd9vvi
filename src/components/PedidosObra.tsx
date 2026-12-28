@@ -15,6 +15,7 @@ export interface PedidoLinha {
 interface Servico {
   id: string
   camada: number
+  unidade?: string
   nome: string
   preco_centavos?: number
   prazo_dias_uteis?: number
@@ -57,9 +58,6 @@ function centavosDe(texto: string): number | null {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null
 }
 
-const emReais = (c?: number) =>
-  typeof c === 'number' ? (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : ''
-
 interface Props {
   obraId: string
   pedidos: PedidoLinha[]
@@ -74,7 +72,7 @@ export default function PedidosObra({ obraId, pedidos, onMudou, onAviso, onErro 
   const [servicoId, setServicoId] = useState('')
   const [preco, setPreco] = useState('')
   const [prazo, setPrazo] = useState('')
-  const [estado, setEstado] = useState('aprovado')
+  const [estado, setEstado] = useState('orcado')
   const [salvando, setSalvando] = useState(false)
 
   async function abrir() {
@@ -93,16 +91,16 @@ export default function PedidosObra({ obraId, pedidos, onMudou, onAviso, onErro 
 
   function escolher(id: string) {
     setServicoId(id)
-    const s = servicos?.find((x) => x.id === id)
-    setPreco(s ? emReais(s.preco_centavos) : '')
-    setPrazo(s?.prazo_dias_uteis ? String(s.prazo_dias_uteis) : '')
+    setPreco('')
+    setPrazo('')
   }
 
   async function registrar(e: FormEvent) {
     e.preventDefault()
     const centavos = centavosDe(preco)
     if (!servicoId) return onErro('Escolha o serviço.')
-    if (centavos === null) return onErro('Informe o valor em reais, por exemplo 350,00.')
+    if (!Number.isSafeInteger(Number(prazo)) || Number(prazo)<1 || Number(prazo)>3650) return onErro('Informe o prazo personalizado em dias úteis.')
+    if (centavos === null || centavos <= 0) return onErro('Informe o valor em reais, por exemplo 350,00.')
     onErro('')
     setSalvando(true)
     try {
@@ -116,7 +114,7 @@ export default function PedidosObra({ obraId, pedidos, onMudou, onAviso, onErro 
       setServicoId('')
       setPreco('')
       setPrazo('')
-      setEstado('aprovado')
+      setEstado('orcado')
       setAberto(false)
       onAviso('Serviço registrado no orçamento.')
       await onMudou()
@@ -210,7 +208,7 @@ export default function PedidosObra({ obraId, pedidos, onMudou, onAviso, onErro 
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-bold">
-              Valor combinado (R$)
+              Valor total combinado (R$)
               <input
                 value={preco}
                 onChange={(e) => setPreco(e.target.value)}
@@ -238,12 +236,12 @@ export default function PedidosObra({ obraId, pedidos, onMudou, onAviso, onErro 
               onChange={(e) => setEstado(e.target.value)}
               className={`${campo} mt-1`}
             >
-              <option value="aprovado">Aprovado pelo autor</option>
               <option value="orcado">Apenas orçado</option>
+              <option value="aprovado">Aprovado pelo autor (aceite externo comprovado)</option>
             </select>
           </label>
           <p className="text-xs">
-            O valor sugerido vem do cadastro de serviços e pode ser ajustado ao que foi combinado.
+            Registro manual: informe o valor TOTAL, não o valor unitário. Marque aprovado somente com aceite comprovado do autor.
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={salvando} className={botao}>
