@@ -194,3 +194,13 @@ catálogo, cobranças, automações nem banco por esta entrega.
 - A interface pública V9 é preparada separadamente, não faz parte desta
   branch; sua integração com o catálogo deve ser testada depois, mantendo
   fluxo existente e acessibilidade. Não mesclar rascunhos isoladamente.
+- A comparação com a interface pública V9 revelou divergência lexical em
+  pontuação sem espaços. A versão nova usa exatamente a mesma gramática
+  do contador público (NFC, hífen discreto removido, números decimais,
+  apóstrofos/hífens compostos e sinais isolados). Goja não interpreta
+  corretamente escapes Unicode \p; classes explícitas Unicode 17.0
+  comprovadas no JSVM evitam a diferença. V1 mantém o contador de tokens
+  original e prazos históricos quando a metodologia nova ainda não está
+  ativada. Navegadores com bases Unicode diferentes devem ser alinhados
+  às mesmas classes na integração final, especialmente textos não latinos
+  recentes; não equiparar extratores de PDF/DOCX sem teste.

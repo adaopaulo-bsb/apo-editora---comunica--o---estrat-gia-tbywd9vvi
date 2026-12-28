@@ -39,5 +39,12 @@ test('contadores v2 idênticos: símbolos e travessões isolados não são palav
  const y=jobs.match(/  function contarPalavras\(texto\) \{[\s\S]*?\n  \}/)[0]
  assert.equal(x.replace('contarPalavrasV2','contarPalavras'),y)
  const count=vm.runInNewContext(x+';contarPalavrasV2')
- assert.equal(count('Olá — mãe-d’água # 😀 12 coração'),4)
+ const expected=t=>Array.from(t.normalize('NFC').replace(/\u00ad/g,'').matchAll(/\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:[-‐‑'’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)).length
+ for(const t of ['Olá — mãe-d’água # 😀 12 coração','a—b','abc/def','é e\u0301','𠮷 東京','123.45abc','— ♥','soft\u00adhyphen','12.500 e 7,5','palavra '.repeat(35000)])
+   assert.equal(count(t),expected(t),t.slice(0,30))
+ const leg=jobs.match(/  function contarPalavrasLegado\(texto\) \{[\s\S]*?\n  \}/)[0]
+ const old=vm.runInNewContext(leg+';contarPalavrasLegado')
+ assert.equal(old('a—b — ♥'),3);assert.equal(count('a—b — ♥'),2)
+ assert.match(source,/exigirV2 \? contarPalavrasV2\(texto\) : texto.split/)
+ assert.match(jobs,/metodologiaV2\(app\) \? contarPalavras\(texto\) : contarPalavrasLegado\(texto\)/)
 })

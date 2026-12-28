@@ -1,5 +1,5 @@
 """PocketBase 0.26.6, banco e arquivos inteiramente fictícios. API somente loopback."""
-import json,os,shutil,socket,sqlite3,subprocess,tempfile,time,urllib.request,urllib.error
+import re,json,os,shutil,socket,sqlite3,subprocess,tempfile,time,urllib.request,urllib.error
 from pathlib import Path
 from contextlib import contextmanager
 ROOT=Path(__file__).resolve().parents[1];PB=Path(os.environ["APO_POCKETBASE_BIN"]).resolve();ENV={"PATH":os.environ.get("PATH",""),"HOME":""};PW="ApoFixtureV2Only123!"
@@ -144,5 +144,16 @@ def run(tmp):
     assert "Vigência ambígua/futura" in r.stdout+r.stderr and snap(bad_db)==before
     print("PASS V9: sobreposição de vigência sintética recusa migração sem alteração parcial.")
     print("PASS V9: catálogo público/privado concordante; histórico de preços, proposta v1/abatimento, taxa proporcional v2, CBL só referência, pacote pendente bloqueado e rollback destrutivo recusado.")
+def lexical(tmp):
+    # Separate synthetic migration exercises the literal production JSVM function.
+    d=Path(tmp);m=d/"migrations";m.mkdir()
+    src=(ROOT/"pocketbase/hooks/apo_orcamentos.js").read_text()
+    f=re.search(r"  function contarPalavrasV2\(texto\) \{[\s\S]*?\n  \}",src).group()
+    samples=[["a—b",2],["guarda-chuva d’água 12.500 e 7,5",5],["abc/def",2],["é e\u0301",2],["𠮷 東京",2],["123.45abc",2],["— ♥",0],["soft\u00adhyphen",1]]
+    (m/"0001_lexical.js").write_text("migrate((app)=>{\n"+f+"\nfor(const [t,n] of "+json.dumps(samples,ensure_ascii=False)+"){if(contarPalavrasV2(t)!==n)throw new Error('lexical '+t)}if(contarPalavrasV2('palavra '.repeat(35000))!==35000)throw new Error('35k');console.log('LEXICAL_V9_OK');\n})")
+    r=subprocess.run([str(PB),"--dir="+str(d/"data"),"--migrationsDir="+str(m),"migrate","up"],env=ENV,capture_output=True,text=True)
+    assert "LEXICAL_V9_OK" in r.stdout+r.stderr,(r.stdout,r.stderr)
+    print("PASS V9: contador JSVM Unicode, compostos, diacríticos, travessão, decimal e 35 mil palavras.")
 if __name__=="__main__":
+    with tempfile.TemporaryDirectory(prefix="livr-v9-lexical-") as d:lexical(d)
     with tempfile.TemporaryDirectory(prefix="livr-v9-fixture-") as d:run(d)
