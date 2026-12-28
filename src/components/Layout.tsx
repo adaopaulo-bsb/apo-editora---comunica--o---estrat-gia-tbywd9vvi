@@ -191,6 +191,7 @@ export default function Layout() {
   const inicio = pathname === '/'
   const preferencia = usePreferenciaMovimento()
   const logoRef = useRef<HTMLImageElement>(null)
+  const [logoPronta, setLogoPronta] = useState(false)
   const reverRef = useRef<HTMLButtonElement>(null)
   const [pedido, setPedido] = useState(0)
   return (
@@ -207,7 +208,7 @@ export default function Layout() {
           <div className="livr-cabecalho-marca flex max-w-full flex-col items-start gap-1 sm:pb-8">
             <Link
               to="/"
-              className="rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
+              className="livr-cabecalho-link rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
               aria-label={MARCA.nome + ', página inicial'}
             >
               <img
@@ -215,6 +216,7 @@ export default function Layout() {
                 alt=""
                 aria-hidden="true"
                 ref={logoRef}
+                onLoad={() => setLogoPronta(true)}
                 width={336}
                 height={126}
                 className="livr-cabecalho-logo h-auto w-[220px] max-w-full sm:w-[285px] lg:w-[340px] xl:w-[360px]"
@@ -323,7 +325,7 @@ export default function Layout() {
         </div>
       </footer>
       <VoltarAoMenu />
-      {inicio && <AberturaLivr habilitada={preferencia.ativas} automatica={!hash} pedido={pedido} logoRef={logoRef} reverRef={reverRef} />}
+      {inicio && <AberturaLivr habilitada={preferencia.ativas} automatica={!hash} logoPronta={logoPronta} pedido={pedido} logoRef={logoRef} reverRef={reverRef} />}
     </div>
   )
 }

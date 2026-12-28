@@ -14,6 +14,7 @@ const aleatorio = (i: number) => {
 type Props = {
   habilitada: boolean
   automatica: boolean
+  logoPronta: boolean
   pedido: number
   logoRef: RefObject<HTMLImageElement | null>
   reverRef: RefObject<HTMLButtonElement | null>
@@ -27,7 +28,7 @@ function MarcaEmMovimento() {
   )
 }
 
-export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, reverRef }: Props) {
+export default function AberturaLivr({ habilitada, automatica, logoPronta, pedido, logoRef, reverRef }: Props) {
   const camadaRef = useRef<HTMLDivElement>(null)
   const campoRef = useRef<HTMLDivElement>(null)
   const marcaRef = useRef<HTMLDivElement>(null)
@@ -37,7 +38,10 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
   const ultimoPedido = useRef(pedido)
 
   useEffect(() => {
-    const iniciar = (primeiro.current && automatica) || ultimoPedido.current !== pedido
+    // A hospedagem pode entregar o HTML antes do SVG; não perder a abertura
+    // por medir a imagem ainda sem altura. O link tem geometria reservada em CSS.
+    if (!logoPronta) return
+    const iniciar = (primeiro.current && automatica && scrollY <= 5) || ultimoPedido.current !== pedido
     primeiro.current = false
     ultimoPedido.current = pedido
     const camada = camadaRef.current
@@ -56,7 +60,7 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
 
     // A dimensão é fixada pelo HTML/CSS, portanto não depende de download da imagem.
     window.scrollTo({ top: 0, behavior: 'instant' })
-    const destino = logo.getBoundingClientRect()
+    const destino = (logo.parentElement ?? logo).getBoundingClientRect()
     if (!destino.width || !destino.height) { camada.dataset.estado = 'sem-dimensao'; return }
     const janela = { largura: innerWidth, altura: innerHeight }
     const largura = Math.min(innerWidth * .65, 690)
@@ -179,7 +183,7 @@ export default function AberturaLivr({ habilitada, automatica, pedido, logoRef, 
       encerrar('erro')
     }
     return () => encerrar('rota-ou-preferencia')
-  }, [habilitada, automatica, pedido, logoRef, reverRef])
+  }, [habilitada, automatica, logoPronta, pedido, logoRef, reverRef])
 
   return (
     <>
