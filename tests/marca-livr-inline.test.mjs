@@ -14,7 +14,7 @@ test('marca tipográfica usa texto Livr e símbolo decorativo inseparável, sem 
  assert.match(component,/circle[^>]*fill="#FFC727"/)
  assert.match(component,/stroke="#141414"/)
  assert.doesNotMatch(component,/onClick|tabIndex|role="button"|<button|<title|aria-label=/)
- assert.match(component,/texto\.split\(/)
+ assert.match(component,/texto\s*\.split\(/)
 })
 test('ocorrências editoriais estáticas e privadas conhecidas usam o componente',()=>{
  for(const [file,count] of [
