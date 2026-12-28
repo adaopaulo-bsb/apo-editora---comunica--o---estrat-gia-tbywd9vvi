@@ -731,7 +731,7 @@ html[data-apo-reduzir-movimento] .livr-header-v4 :is(.lombada:hover,.lombada:foc
 }
 
 /* Chuva tipográfica decorativa e brilho único no quinto pouso. */
-.livr-abertura { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; isolation: isolate; }
+.livr-abertura { position: fixed; inset: 0; z-index: 90; pointer-events: auto; overflow: hidden; isolation: isolate; }
 .livr-abertura[hidden], .livr-abertura-pular[hidden] { display: none !important; }
 .livr-abertura-papel { position: absolute; inset: 0; background: #FFF6E5; }
 .livr-abertura-campo { position: absolute; inset: 0; overflow: hidden; }

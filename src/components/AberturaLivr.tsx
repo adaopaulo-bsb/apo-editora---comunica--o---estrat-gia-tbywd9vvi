@@ -36,12 +36,29 @@ export default function AberturaLivr({ habilitada, automatica, logoPronta, pedid
   const pularRef = useRef<HTMLButtonElement>(null)
   const primeiro = useRef(true)
   const ultimoPedido = useRef(pedido)
+  const interacaoAntesDoLogo = useRef(false)
 
   useEffect(() => {
     // A hospedagem pode entregar o HTML antes do SVG; não perder a abertura
     // por medir a imagem ainda sem altura. O link tem geometria reservada em CSS.
-    if (!logoPronta) return
-    const iniciar = (primeiro.current && automatica && scrollY <= 5) || ultimoPedido.current !== pedido
+    if (!logoPronta) {
+      // Nunca encobrir um controle já usado enquanto o SVG estava carregando.
+      const usado = () => { interacaoAntesDoLogo.current = true }
+      document.addEventListener('keydown', usado, true)
+      document.addEventListener('pointerdown', usado, true)
+      document.addEventListener('focusin', usado, true)
+      window.addEventListener('scroll', usado, { passive: true })
+      return () => {
+        document.removeEventListener('keydown', usado, true)
+        document.removeEventListener('pointerdown', usado, true)
+        document.removeEventListener('focusin', usado, true)
+        window.removeEventListener('scroll', usado)
+      }
+    }
+    const focoInicial = document.activeElement
+    const focoLivre = !focoInicial || focoInicial === document.body || focoInicial === document.documentElement
+    const solicitado = ultimoPedido.current !== pedido
+    const iniciar = (primeiro.current && automatica && scrollY <= 5 && focoLivre && !interacaoAntesDoLogo.current) || solicitado
     primeiro.current = false
     ultimoPedido.current = pedido
     const camada = camadaRef.current
@@ -110,6 +127,7 @@ export default function AberturaLivr({ habilitada, automatica, logoPronta, pedid
       logo.removeAttribute('data-livr-marca-em-movimento')
       campo.replaceChildren()
       pular.removeEventListener('click', pularAbertura)
+      camada.removeEventListener('click', tocarCamada)
       document.removeEventListener('keydown', teclado, true)
       document.removeEventListener('pointerdown', ponteiro, true)
       document.removeEventListener('focusin', foco, true)
@@ -122,7 +140,14 @@ export default function AberturaLivr({ habilitada, automatica, logoPronta, pedid
       if (e.target === pular && ['Enter', ' '].includes(e.key)) return
       if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) encerrar('teclado')
     }
-    const ponteiro = (e: PointerEvent) => { if (e.target !== pular) encerrar('ponteiro') }
+    // A camada intercepta o gesto: um toque encerra a abertura, mas nunca
+    // ativa, no mesmo gesto, um link ou botão que ainda não estava visível.
+    const tocarCamada = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); encerrar('ponteiro') }
+    const ponteiro = (e: PointerEvent) => {
+      if (e.target === pular) return
+      if (e.target instanceof Node && camada.contains(e.target)) return
+      encerrar('ponteiro')
+    }
     const foco = (e: FocusEvent) => { if (e.target !== pular && e.target !== document.body && e.target !== document.documentElement) encerrar('foco') }
     const rolar = () => { if (scrollY > 5) encerrar('rolagem') }
     const visibilidade = () => { if (document.hidden) encerrar('oculta') }
@@ -133,12 +158,14 @@ export default function AberturaLivr({ habilitada, automatica, logoPronta, pedid
     logo.setAttribute('data-livr-marca-em-movimento', '')
     // O botão continua fora da camada decorativa, com foco e acionamento naturais.
     pular.addEventListener('click', pularAbertura)
+    camada.addEventListener('click', tocarCamada)
     document.addEventListener('keydown', teclado, true)
     document.addEventListener('pointerdown', ponteiro, true)
     document.addEventListener('focusin', foco, true)
     document.addEventListener('visibilitychange', visibilidade)
     window.addEventListener('resize', redimensionar)
     window.addEventListener('scroll', rolar, { passive: true })
+    if (solicitado && document.activeElement === reverRef.current) pular.focus({ preventScroll: true })
 
     try {
       const glifos = Array.from(marca.querySelectorAll('.letter'))
