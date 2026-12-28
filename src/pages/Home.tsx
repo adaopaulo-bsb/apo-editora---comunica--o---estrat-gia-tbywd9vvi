@@ -764,7 +764,7 @@ export default function Home() {
               </div>
             </CartaoEquipe>
           </div>
-          <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5]">
+          <p className="mt-10 max-w-3xl text-base font-semibold leading-relaxed text-[#FFF6E5] [--livr-ondas:#FFC727]">
             Cada obra é conduzida por um editor da Editora <MarcaLivr />, com apoio de inteligência
             artificial em etapas do trabalho.
           </p>

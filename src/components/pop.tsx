@@ -80,7 +80,9 @@ export const classeBotaoFolha = (sombra = '#EC3D8A') =>
 export const Fita = ({ children, clara = false }: { children: ReactNode; clara?: boolean }) => (
   <p
     className={`m-0 inline-block self-start py-2 pl-3 pr-7 font-pop text-[11px] font-bold uppercase tracking-[1px] [clip-path:polygon(0_0,100%_0,calc(100%_-_14px)_50%,100%_100%,0_100%)] sm:text-xs ${
-      clara ? 'bg-[#FFF6E5] text-[#141414]' : 'bg-[#141414] text-[#FFF6E5]'
+      clara
+        ? 'bg-[#FFF6E5] text-[#141414] [--livr-ondas:#141414]'
+        : 'bg-[#141414] text-[#FFF6E5] [--livr-ondas:#FFC727]'
     }`}
   >
     {children}

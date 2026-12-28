@@ -36,6 +36,21 @@ try {
     assert.ok(logo.x+logo.width<=nav.x || logo.y+logo.height<=nav.y || nav.y+nav.height<=logo.y,'Sem sobreposição logo/menu')
     if(width>=1024)assert.ok(logo.x+logo.width<=nav.x,'Logo e menu lado a lado em notebook/desktop')
     assert.match(await page.locator('header').innerText(), /Para ler\. Para ouvir\. Para todos\./)
+    assert.equal(await brand.locator('img').getAttribute('src'),'/logo/livr.svg')
+    const rodape=page.locator('footer').getByRole('img',{name:'Editora Livr'})
+    assert.equal(await rodape.getAttribute('src'),'/logo/livr-negativo.svg')
+    const fb=await rodape.boundingBox()
+    assert.ok(fb && Math.abs(fb.width/fb.height-336/126)<0.03 && fb.width>=240)
+    for (const [selector,expected] of [
+      ['#inicio [data-livr-inline]','rgb(20, 20, 20)'],
+      ['#audiolivros [data-livr-inline]','rgb(255, 199, 39)'],
+      ['#equipe > div > p [data-livr-inline]','rgb(255, 199, 39)'],
+      ['footer [data-livr-inline]','rgb(255, 199, 39)'],
+    ]) {
+      const mark=page.locator(selector).first()
+      assert.equal(await mark.count(),1,selector)
+      assert.equal(await mark.locator('svg path').last().evaluate(el=>getComputedStyle(el).stroke),expected,selector)
+    }
     await motion.focus()
     await page.keyboard.press('Space')
     assert.equal(await motion.getAttribute('aria-checked'),'false','Sistema tem prioridade')
@@ -79,6 +94,7 @@ try {
     assert.ok(parseFloat(await ondas.evaluate(el=>getComputedStyle(el).animationDuration))<=0.00001)
     const lombada=page.locator('.lombada').first()
     await lombada.hover()
+    await page.waitForFunction(()=>/^(none|0px(?: 0px)?)$/.test(getComputedStyle(document.querySelector('.lombada')).translate))
     assert.match(await lombada.evaluate(el=>getComputedStyle(el).translate),/^(none|0px(?: 0px)?)$/)
     await page.reload()
     await page.getByRole('switch',{name:'Animações',exact:true,checked:false}).waitFor()
@@ -142,6 +158,7 @@ try {
       await page.screenshot({path:join(dir,`Livr_Home_${width}.png`),animations:'disabled'})
       await page.locator('#inicio').screenshot({path:join(dir,`Livr_Mosaico_${width}.png`),animations:'disabled'})
       await page.locator('#obras').screenshot({path:join(dir,`Livr_Portfolio_${width}.png`),animations:'disabled'})
+      await page.locator('footer').screenshot({path:join(dir,`Livr_Rodape_${width}.png`),animations:'disabled'})
     }
     console.log(`Home e filtros verificados: ${width}px.`)
     await context.close()

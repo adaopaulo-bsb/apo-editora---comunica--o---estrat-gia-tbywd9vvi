@@ -58,6 +58,7 @@ async function fixture(mode, viewport){
   const brand=page.locator('header').getByRole('link',{name:'Editora Livr, página inicial'})
   assert.equal(await brand.count(),1)
   assert.equal(await brand.locator('img').getAttribute('src'),'/logo/livr.svg')
+  assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).getAttribute('src'),'/logo/livr-negativo.svg')
   assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
   assert.equal(await page.locator('footer').getByRole('link',{name:'Livr Audiolivros',exact:true}).locator('[data-livr-inline]').count(),1)
   const pathname=new URL(page.url()).pathname

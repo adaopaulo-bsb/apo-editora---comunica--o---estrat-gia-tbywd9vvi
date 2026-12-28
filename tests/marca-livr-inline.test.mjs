@@ -13,8 +13,11 @@ test('marca tipográfica usa texto Livr e símbolo decorativo inseparável, sem 
  assert.match(component,/h-\[1em\]/)
  assert.match(component,/circle[^>]*fill="#FFC727"/)
  assert.match(component,/stroke="#141414"/)
+ assert.match(component,/stroke="var\(--livr-ondas, #141414\)"/)
+ assert.match(read('src/components/pop.tsx'),/--livr-ondas:#FFC727/)
+ assert.match(read('src/components/Layout.tsx'),/--livr-ondas:#FFC727/)
  assert.doesNotMatch(component,/onClick|tabIndex|role="button"|<button|<title|aria-label=/)
- assert.match(component,/texto\.split\(/)
+ assert.match(component,/texto\s*\.split\(/)
 })
 test('ocorrências editoriais estáticas e privadas conhecidas usam o componente',()=>{
  for(const [file,count] of [
@@ -33,7 +36,7 @@ test('opção nativa, documento e nome acessível mantêm texto literal; logo n�
  assert.match(read('src/pages/RaioX.tsx'),/'Publicar com a APO'/)
  assert.match(read('src/pages/RaioX.tsx'),/value=\{g\}.*Publicar com a Editora Livr/s)
  assert.match(read('src/components/ApoAudio.tsx'),/aria-label="Livr Audiolivros"/)
- assert.match(read('src/components/Layout.tsx'),/src=\{MARCA.logo\}\s+alt=\{MARCA.nome\}/)
+ assert.match(read('src/components/Layout.tsx'),/src=\{MARCA.logoNegativo\}\s+alt=\{MARCA.nome\}/)
  assert.match(read('src/lib/htmlRaioX.ts'),/EDITORA LIVR · ANÁLISE PRÉVIA/)
  assert.match(read('src/lib/pdfRaioX.ts'),/EDITORA LIVR · ANÁLISE PRÉVIA/)
  assert.match(read('src/lib/orcamentoAudiolivro.ts'),/EDITORA LIVR — RESUMO/)

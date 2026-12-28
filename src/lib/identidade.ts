@@ -4,4 +4,5 @@ export const MARCA = {
   audiolivros: 'Livr Audiolivros',
   slogan: 'Para ler. Para ouvir. Para todos.',
   logo: '/logo/livr.svg',
+  logoNegativo: '/logo/livr-negativo.svg',
 } as const

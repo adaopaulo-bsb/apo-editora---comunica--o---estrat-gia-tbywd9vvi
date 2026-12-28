@@ -38,6 +38,11 @@ async function assertMarcaInline(page) {
         noFocus:svg?.getAttribute('focusable'), nowrap:getComputedStyle(el).whiteSpace,
         pointer:svg && getComputedStyle(svg).pointerEvents,
         one:el.querySelectorAll('svg').length,
+        onda: svg && getComputedStyle(svg.querySelector('path:last-child')).stroke,
+        contorno: svg && getComputedStyle(svg.querySelector('circle')).stroke,
+        circulo: svg && getComputedStyle(svg.querySelector('circle')).fill,
+        barras: svg && getComputedStyle(svg.querySelector('path')).stroke,
+        escuro: getComputedStyle(el).getPropertyValue('--livr-ondas').trim().toUpperCase()==='#FFC727',
         aligned:!!icon && icon.width>0 && icon.height>0 && icon.left>=text.right-2 && icon.bottom>text.top && icon.top<text.bottom,
       }
     })
@@ -51,6 +56,10 @@ async function assertMarcaInline(page) {
     assert.equal(mark.nowrap,'nowrap')
     assert.equal(mark.pointer,'none')
     assert.equal(mark.one,1)
+    assert.equal(mark.onda, mark.escuro ? 'rgb(255, 199, 39)' : 'rgb(20, 20, 20)')
+    assert.equal(mark.contorno,mark.onda)
+    assert.equal(mark.circulo,'rgb(255, 199, 39)')
+    assert.equal(mark.barras,'rgb(20, 20, 20)')
     assert.equal(mark.aligned,true,'marca e símbolo juntos na mesma linha')
   }
   return data.marks.length
@@ -187,6 +196,7 @@ try {
           assert.equal(await brand.locator('img').getAttribute('aria-hidden'),'true')
           assert.ok(await brand.locator('img').evaluate(img=>img.complete && img.naturalWidth>0),'Logo carregado')
           assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).count(),1)
+          assert.equal(await page.locator('footer').getByRole('img',{name:'Editora Livr'}).getAttribute('src'),'/logo/livr-negativo.svg')
           assert.match(await page.locator('footer').innerText(),/Para ler\. Para ouvir\. Para todos\./)
           assert.equal(await page.locator('footer').getByRole('link',{name:'Livr Audiolivros',exact:true}).count(),1)
         }

@@ -262,11 +262,15 @@ export default function Layout() {
       <main id="conteudo-principal" tabIndex={-1} className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t-4 border-[#141414] bg-[#141414] font-pop text-[#FFF6E5]">
+      <footer className="border-t-4 border-[#141414] bg-[#141414] font-pop text-[#FFF6E5] [--livr-ondas:#FFC727]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex max-w-full flex-col items-center gap-2 rounded-md bg-[#FFF6E5] px-4 py-3 text-[#141414]">
-              <img src={MARCA.logo} alt={MARCA.nome} className="h-auto w-[168px] sm:w-[192px]" />
+            <div className="flex max-w-full flex-col items-center gap-2 rounded-md bg-[#141414] px-4 py-3 text-[#FFF6E5]">
+              <img
+                src={MARCA.logoNegativo}
+                alt={MARCA.nome}
+                className="h-auto w-[240px] max-w-full"
+              />
               <p className="text-center text-sm font-bold leading-snug">{MARCA.slogan}</p>
             </div>
           </div>
