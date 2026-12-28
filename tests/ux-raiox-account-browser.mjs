@@ -46,11 +46,18 @@ async function fixture(width,handler,startVerified=null) {
 async function audit(page,width,state) {
  await page.addScriptTag({path:axePath})
  const r=await page.evaluate(async()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}))
- const layout=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}))
+ const layout=await page.evaluate(()=>{
+  const viewport=document.documentElement.clientWidth
+  const candidates=[...document.querySelectorAll('main *')].flatMap(el=>{
+   const r=el.getBoundingClientRect()
+   return r.width>0&&r.right>viewport+1&&!el.closest('[aria-hidden=true]')?[{tag:el.tagName,id:el.id,right:Math.round(r.right)}]:[]
+  }).slice(0,20)
+  return {document:document.documentElement.scrollWidth,viewport,candidates}
+ })
  const violations=r.violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)}))
  report.push({width,state,violations,incomplete:r.incomplete.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),layout})
  assert.deepEqual(violations,[],state)
- assert.ok(layout.document<=layout.viewport+1,'Sem rolagem horizontal: '+state)
+ assert.ok(layout.document<=layout.viewport+1,'Sem rolagem horizontal: '+state+' '+JSON.stringify(layout))
 }
 async function checkText(page,text) {
  await page.getByText(text,{exact:false}).first().waitFor()

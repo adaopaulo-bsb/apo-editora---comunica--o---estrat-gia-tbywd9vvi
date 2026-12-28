@@ -207,7 +207,7 @@ export default function MinhaArea() {
             <p
               id="minha-area-erro-login"
               role="alert"
-              className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold shadow-[4px_4px_0_#E2491F]"
+              className="mt-6 [overflow-wrap:anywhere] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold shadow-[4px_4px_0_#E2491F]"
             >
               {erro}
             </p>
@@ -279,14 +279,14 @@ export default function MinhaArea() {
     <section className="bg-background py-12 font-pop text-[#141414]">
       <div className="mx-auto max-w-3xl px-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+          <div className="min-w-0 max-w-full">
             <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
               Minha Área
             </p>
             <h1
               ref={painelTituloRef}
               tabIndex={-1}
-              className="mt-2 font-pop text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] md:text-5xl"
+              className="mt-2 font-pop text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] [overflow-wrap:anywhere] md:text-5xl"
             >
               {nome ? `Olá, ${nome}` : 'Minhas obras'}
             </h1>
@@ -312,7 +312,7 @@ export default function MinhaArea() {
         {erro && (
           <p
             role="alert"
-            className="mt-6 rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold text-[#141414] shadow-[4px_4px_0_#E2491F]"
+            className="mt-6 [overflow-wrap:anywhere] rounded-[4px_16px_4px_16px] border-[3px] border-[#141414] bg-[#FFE3D9] px-4 py-3 text-[15px] font-semibold text-[#141414] shadow-[4px_4px_0_#E2491F]"
           >
             {erro}
           </p>
@@ -324,7 +324,7 @@ export default function MinhaArea() {
               painelTituloRef.current?.focus()
               setTentativaConsulta((atual) => atual + 1)
             }}
-            className="mt-3 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
+            className="mt-3 inline-flex min-h-[44px] max-w-full items-center whitespace-normal text-left [overflow-wrap:anywhere] font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
           >
             Tentar consultar novamente
           </button>
@@ -379,7 +379,7 @@ export default function MinhaArea() {
                       aria-expanded={aberto === o.id}
                       aria-controls={`minha-area-raiox-${o.id}`}
                       onClick={() => setAberto(aberto === o.id ? '' : o.id)}
-                      className="mt-3 inline-flex min-h-[44px] items-center font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
+                      className="mt-3 inline-flex min-h-[44px] max-w-full items-center whitespace-normal text-left [overflow-wrap:anywhere] font-pop text-base font-bold text-[#141414] underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]"
                     >
                       {aberto === o.id ? 'Ocultar o Raio-X' : 'Ver o Raio-X'}
                     </button>
