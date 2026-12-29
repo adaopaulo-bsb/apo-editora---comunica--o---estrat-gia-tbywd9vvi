@@ -2,6 +2,7 @@ import { MarcaLivr } from '@/components/MarcaLivr'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import LeituraNota from '@/components/LeituraNota'
 import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
+import OrcamentoComercial from '@/components/OrcamentoComercial'
 import pb from '@/lib/pocketbase/client'
 import { ClientResponseError } from 'pocketbase'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
@@ -130,6 +131,7 @@ export default function RaioX() {
   const [enviando, setEnviando] = useState(false)
   // e-mail ainda não confirmado: o Raio-X só segue com e-mail verificado
   const [aguardandoEmail, setAguardandoEmail] = useState(false)
+  const confirmacaoTituloRef = useRef<HTMLHeadingElement>(null)
   const [envioEmail, setEnvioEmail] = useState<'nao-solicitado' | 'solicitado' | 'falhou'>(
     'nao-solicitado',
   )
@@ -162,6 +164,7 @@ export default function RaioX() {
   const [limite, setLimite] = useState(2)
   const [usados, setUsados] = useState(0)
   const [demorou, setDemorou] = useState(false)
+  const [filaIndisponivel, setFilaIndisponivel] = useState('')
   const espera = useRef<number | undefined>(undefined)
   const limiteAtingido = usados >= limite
 
@@ -172,10 +175,31 @@ export default function RaioX() {
     etapaAtualRef.current?.focus()
   }, [passo])
 
+  // O cadastro substitui o formulário mesmo sem trocar a etapa numérica.
+  // Restaurar a posição somente quando o controle anterior deixou de existir.
+  useEffect(() => {
+    if (aguardandoEmail && passo === 1 && document.activeElement === document.body)
+      confirmacaoTituloRef.current?.focus()
+  }, [aguardandoEmail, passo])
+
   useEffect(() => {
     if (passo !== 2 && passo !== 3) return
     let ativo = true
     void (async () => {
+      try {
+        const cota = await pb.send<{ limite: number; usadas: number }>(
+          '/backend/v1/raio-x/cota',
+          { method: 'GET', requestKey: null },
+        )
+        if (ativo) {
+          setLimite(cota.limite)
+          setUsados(cota.usadas)
+        }
+        return
+      } catch {
+        // Compatibilidade caso a rota ainda não esteja disponível; o gatilho
+        // continua sendo a autoridade e não inicia job quando a cota falha.
+      }
       try {
         const c = await pb
           .collection('config')
@@ -362,6 +386,8 @@ export default function RaioX() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
+    if (limiteAtingido)
+      return setErro('O limite de Raio-X gratuitos foi alcançado. Fale com um editor.')
     if (!arquivo) return sinalizarErroCampo('arquivo', 'Escolha o arquivo do manuscrito.')
     if (arquivo.size === 0)
       return sinalizarErroCampo(
@@ -394,6 +420,23 @@ export default function RaioX() {
       await pb.collection('arquivos').create(fd)
       setObraId(o.id)
       setPasso(4)
+      setFilaIndisponivel('')
+      try {
+        const cota = await pb.send<{ limite: number; usadas: number; situacao: string }>(
+          '/backend/v1/raio-x/cota',
+          { method: 'GET', query: { obra: o.id }, requestKey: null },
+        )
+        if (cota.situacao === 'limite' || cota.situacao === 'sem_job') {
+          setFilaIndisponivel(
+            cota.situacao === 'limite'
+              ? 'Seu manuscrito foi recebido, mas o limite de Raio-X gratuitos foi alcançado.'
+              : 'Seu manuscrito foi recebido, mas não foi possível confirmar a análise.',
+          )
+          return
+        }
+      } catch {
+        /* Versão anterior do backend ou indisponibilidade temporária: acompanhar. */
+      }
       acompanhar(o.id)
     } catch (err) {
       setErro(getErrorMessage(err))
@@ -436,6 +479,7 @@ export default function RaioX() {
         <p className="sr-only" role="status">
           Etapa {passo} de {etapas.length}: {etapas[passo - 1]}
           {aguardandoEmail && passo === 1 ? '. Confirme o seu e-mail.' : ''}
+          {passo === 4 && resultado ? '. Resultado do Raio-X disponível abaixo.' : ''}
         </p>
 
         {erro && (
@@ -450,7 +494,7 @@ export default function RaioX() {
 
         {passo === 1 && aguardandoEmail && (
           <div className="mt-8 rounded-[4px_32px_4px_32px] border-[3px] border-[#141414] bg-white p-6 shadow-[6px_6px_0_#1E9BD7]">
-            <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
+            <h2 ref={confirmacaoTituloRef} tabIndex={-1} className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
               Confirme o seu e-mail
             </h2>
             <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground" role="status">
@@ -694,18 +738,20 @@ export default function RaioX() {
                   Recebemos a sua obra
                 </h2>
                 <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">
-                  Ainda não encontramos o resultado do Raio-X. Esta página continuará consultando
-                  automaticamente.
+                  {filaIndisponivel ||
+                    'Ainda não encontramos o resultado do Raio-X. Esta página continuará consultando automaticamente.'}
                 </p>
                 {erroConsulta && (
                   <p role="alert" className="mt-3 text-base font-semibold text-[#141414]">
                     {erroConsulta}
                   </p>
                 )}
-                {demorou && (
+                {(demorou || filaIndisponivel) && (
                   <div className="mt-4">
                     <p className="text-base leading-relaxed text-muted-foreground">
-                      O resultado ainda não apareceu. Se precisar, fale com um editor.
+                      {filaIndisponivel
+                        ? 'Consulte a obra em “Minha Área” ou fale com um editor. Não é preciso reenviar o manuscrito.'
+                        : 'O resultado ainda não apareceu. Se precisar, fale com um editor.'}
                     </p>
                     <FalarComEditor>
                       <button
@@ -723,7 +769,7 @@ export default function RaioX() {
                 <p className="font-pop text-xs font-semibold uppercase tracking-widest text-terracota">
                   Análise prévia automatizada
                 </p>
-                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%]">
+                <h2 className="font-pop text-[26px] font-extrabold leading-tight text-[#141414] [font-stretch:88%] [overflow-wrap:anywhere]">
                   Raio-X de “{titulo}”
                 </h2>
                 {resultado.nota !== undefined && (
@@ -804,6 +850,7 @@ export default function RaioX() {
                     </FalarComEditor>
                   </div>
                 )}
+                <OrcamentoComercial key={obraId} obraId={obraId} />
                 <BotaoBaixarRaioX titulo={titulo} resultado={resultado} />
                 <p className="font-pop text-xs text-muted-foreground">
                   Este diagnóstico é prévio e automatizado, feito sobre um trecho inicial do

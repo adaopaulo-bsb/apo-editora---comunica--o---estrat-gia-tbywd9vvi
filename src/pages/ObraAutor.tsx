@@ -1,6 +1,7 @@
 /* Minha Área: acompanhamento de uma obra pelo autor (aprovações, etapas, arquivos e recados) */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import OrcamentoComercial from '@/components/OrcamentoComercial'
 import pb from '@/lib/pocketbase/client'
 import ApoAudio from '@/components/ApoAudio'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
@@ -218,12 +219,13 @@ export default function ObraAutor() {
           Voltar às minhas obras
         </Link>
         <h1 className="mt-2 max-w-full text-[38px] font-extrabold leading-[1.1] [font-stretch:82%] [&>span]:max-w-full [&>span]:[overflow-wrap:anywhere]">
-          <Destaque cor={CORES.amarelo} giro={-2}>
+          <Destaque cor={CORES.amarelo} giro={obra.titulo.length > 80 || /\S{35}/.test(obra.titulo) ? 0 : -2}>
             {obra.titulo}
           </Destaque>
         </h1>
       </div>
 
+      <OrcamentoComercial key={id} obraId={id} onMudou={carregar} />
       <ApoAudio key={id} obraId={id} />
 
       {pendentes.map((e) => (

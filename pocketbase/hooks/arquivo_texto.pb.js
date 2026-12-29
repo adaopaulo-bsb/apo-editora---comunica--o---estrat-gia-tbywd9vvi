@@ -54,7 +54,7 @@ routerAdd(
     }
 
     try {
-      var conv = $documents.toMarkdown({ record: registro, field: campo })
+      var conv = { markdown: require(__hooks + '/lib/documentos_nativo.js').extrair(e.app, registro, campo) }
       var texto = String(conv && conv.markdown ? conv.markdown : '')
       var truncado = texto.length > LIMITE
       return e.json(200, { texto: truncado ? texto.slice(0, LIMITE) : texto, truncado: truncado })

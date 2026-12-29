@@ -335,5 +335,5 @@ routerAdd(
       respondida_em: entrega.getString('respondida_em') || '',
     })
   },
-  $requireAuth(),
+  $apis.requireAuth(),
 )

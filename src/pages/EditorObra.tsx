@@ -1,6 +1,7 @@
 /* Área do Editor: ficha de uma obra (etapas, entregas, recados, orçamento, Raio-X e manuscrito) */
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import OrcamentoComercial from '@/components/OrcamentoComercial'
 import pb from '@/lib/pocketbase/client'
 import ApoAudio from '@/components/ApoAudio'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
@@ -227,7 +228,7 @@ export default function EditorObra() {
       </Link>
       <div className="mt-3">
         <Fita>{`${obra.genero || 'Obra'} · enviada em ${dataBR(obra.created)}`}</Fita>
-        <h1 className="mt-3 text-[38px] font-extrabold leading-[1.05] [font-stretch:82%] sm:text-5xl">
+        <h1 className="mt-3 max-w-full [overflow-wrap:anywhere] text-[38px] font-extrabold leading-[1.05] [font-stretch:82%] sm:text-5xl">
           {obra.titulo}
         </h1>
         <p className="mt-2 text-[17px] text-muted-foreground">
@@ -525,6 +526,7 @@ export default function EditorObra() {
             <h2 id="t-orc" className="text-[26px] font-extrabold">
               Orçamento
             </h2>
+            <OrcamentoComercial key={id} obraId={id} editorial onMudou={carregar} />
             <PedidosObra
               obraId={id}
               pedidos={pedidos}
@@ -569,14 +571,14 @@ export default function EditorObra() {
                           : ''}
                       </p>
                     )}
-                    {raioX && !!(raioX.faixa_preco_max || raioX.faixa_prazo_max_dias) && (
+                    {raioX && !!(raioX.faixa_preco_min || raioX.faixa_preco_max || raioX.faixa_prazo_max_dias) && (
                       <p className="mt-2 text-[14px] leading-snug">
                         <strong>Estimativa do parecer editorial:</strong>
                         {raioX.faixa_preco_max
                           ? ` ${reais(raioX.faixa_preco_min)} a ${reais(raioX.faixa_preco_max)}`
-                          : ''}
+                          : raioX.faixa_preco_min ? ' a partir de ' + reais(raioX.faixa_preco_min) : ''}
                         {raioX.faixa_prazo_max_dias
-                          ? ` · prazo de ${raioX.faixa_prazo_min_dias} a ${raioX.faixa_prazo_max_dias} dias úteis`
+                          ? ` · prazo histórico indicativo de ${raioX.faixa_prazo_min_dias} a ${raioX.faixa_prazo_max_dias} dias úteis`
                           : ''}
                       </p>
                     )}

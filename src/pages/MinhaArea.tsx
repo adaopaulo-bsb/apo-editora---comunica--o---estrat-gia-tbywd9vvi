@@ -132,6 +132,7 @@ export default function MinhaArea() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [entrando, setEntrando] = useState(false)
+  const loginConcluidoRef = useRef(false)
 
   async function entrar(e: FormEvent) {
     e.preventDefault()
@@ -139,6 +140,7 @@ export default function MinhaArea() {
     setEntrando(true)
     try {
       await pb.collection('users').authWithPassword(email.trim(), senha)
+      loginConcluidoRef.current = true
       setCarregando(true)
       setLogado(true)
     } catch (err) {
@@ -155,6 +157,14 @@ export default function MinhaArea() {
   const [erro, setErro] = useState('')
   const [tentativaConsulta, setTentativaConsulta] = useState(0)
   const painelTituloRef = useRef<HTMLHeadingElement>(null)
+
+  // A submissão desabilita e substitui o formulário. Se o foco caiu no body,
+  // encaminhá-lo ao novo título, sem roubar o foco de quem saiu do formulário.
+  useEffect(() => {
+    if (!logado || !loginConcluidoRef.current) return
+    loginConcluidoRef.current = false
+    if (document.activeElement === document.body) painelTituloRef.current?.focus()
+  }, [logado])
 
   useEffect(() => {
     if (!logado) return
@@ -359,7 +369,7 @@ export default function MinhaArea() {
                 className="rounded-[4px_4px_36px_4px] border-[3px] border-[#141414] bg-white p-5 shadow-[6px_6px_0_#1E9BD7]"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
                     <h2 className="font-pop text-[22px] font-extrabold leading-tight">
                       {o.titulo}
                     </h2>
@@ -408,7 +418,7 @@ export default function MinhaArea() {
                   to={`/minha-area/obra/${o.id}`}
                   className="botao-pop mt-5 flex min-h-[54px] items-center justify-between gap-3 rounded-[6px_28px_6px_28px] border-[3px] border-[#141414] bg-[#FFC727] px-5 font-pop text-lg font-extrabold text-[#141414] shadow-[5px_5px_0_#141414]"
                 >
-                  Acompanhar a obra
+                  Acompanhar obra e propostas
                   <Seta />
                 </Link>
                 <FalarComEditor>
@@ -416,7 +426,7 @@ export default function MinhaArea() {
                     type="button"
                     className="botao-pop mt-5 inline-flex min-h-[52px] items-center gap-3 rounded-[28px_6px_28px_6px] border-[3px] border-[#141414] bg-[#FFF6E5] px-5 font-pop text-base font-bold text-[#141414] shadow-[5px_5px_0_#EC3D8A]"
                   >
-                    Pedir um parecer editorial
+                    Falar com um editor
                     <Seta />
                   </button>
                 </FalarComEditor>

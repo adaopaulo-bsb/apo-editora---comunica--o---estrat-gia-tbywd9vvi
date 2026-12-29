@@ -1,0 +1,1133 @@
+.orcamento-v9 {
+  color-scheme: light;
+  --ink: #141414;
+  --cream: #fff6e5;
+  --yellow: #ffc727;
+  --blue: #1e9bd7;
+  --pink: #ec3d8a;
+  --paper: #fffdf7;
+  --muted: #47433f;
+  --edge: 3px solid var(--ink);
+}
+.orcamento-v9 * {
+  box-sizing: border-box;
+}
+.orcamento-v9 {
+  background: var(--cream);
+  color: var(--ink);
+  font:
+    100%/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+}
+.orcamento-v9 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.orcamento-v9 a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.orcamento-v9 a:hover {
+  text-decoration-color: #9b0e48;
+}
+.orcamento-v9 button,
+.orcamento-v9 input {
+  font: inherit;
+}
+.orcamento-v9 button {
+  cursor: pointer;
+}
+.orcamento-v9 button:focus-visible,
+.orcamento-v9 input:focus-visible,
+.orcamento-v9 a:focus-visible,
+.orcamento-v9 summary:focus-visible {
+  outline: 3px solid #141414;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px #fff6e5;
+}
+.orcamento-v9 header {
+  background: var(--cream);
+  border-bottom: 4px solid var(--ink);
+}
+.orcamento-v9 .wrap {
+  width: min(1200px, 100%);
+  margin: auto;
+  padding: 0 24px;
+}
+.orcamento-v9 .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 18px;
+}
+.orcamento-v9 .brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.orcamento-v9 .logo {
+  width: 168px;
+  height: auto;
+  flex-shrink: 0;
+}
+.orcamento-v9 .slogan {
+  font-size: 0.86rem;
+  font-weight: 750;
+  max-width: 130px;
+  line-height: 1.35;
+}
+.orcamento-v9 .badge {
+  padding: 8px 13px;
+  background: #ffe08a;
+  border: 2px solid var(--ink);
+  border-radius: 4px 15px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.orcamento-v9 .hero {
+  background: var(--blue);
+  border-bottom: 4px solid var(--ink);
+  position: relative;
+}
+.orcamento-v9 .hero .wrap {
+  padding-block: 29px 32px;
+}
+.orcamento-v9 .kicker {
+  font-size: 0.77rem;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  font-weight: 850;
+  margin: 0 0 7px;
+}
+.orcamento-v9 .tape {
+  display: inline-block;
+  background: #fff6e5;
+  border: 2px solid var(--ink);
+  padding: 3px 8px;
+  transform: rotate(-1deg);
+  font-weight: 850;
+}
+.orcamento-v9 .hero h1 {
+  font-size: clamp(2.1rem, 4vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  margin: 8px 0 14px;
+  font-weight: 900;
+}
+.orcamento-v9 .highlight {
+  display: inline-block;
+  background: var(--yellow);
+  border: 2.5px solid var(--ink);
+  padding: 1px 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-1deg);
+}
+.orcamento-v9 .hero p {
+  max-width: 780px;
+  font-size: 1.06rem;
+  font-weight: 650;
+  line-height: 1.45;
+  margin: 0;
+}
+.orcamento-v9 .intro-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+  align-items: start;
+}
+.orcamento-v9 .panel {
+  background: white;
+  border: var(--edge);
+  border-radius: 5px 26px 5px 26px;
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 20px;
+  min-width: 0;
+}
+.orcamento-v9 .calc {
+  margin-top: 24px;
+  margin-bottom: 28px;
+}
+.orcamento-v9 .field {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.orcamento-v9 .field label {
+  display: block;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+.orcamento-v9 .input-stack {
+  flex: 1;
+  min-width: 130px;
+}
+.orcamento-v9 input {
+  border: 2.5px solid var(--ink);
+  border-radius: 4px 12px;
+  background: #fff;
+  max-width: 100%;
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 12px;
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.orcamento-v9 button {
+  background: var(--yellow);
+  color: var(--ink);
+  border: var(--edge);
+  border-radius: 5px 18px;
+  min-height: 52px;
+  padding: 8px 15px;
+  font-weight: 850;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.orcamento-v9 .form-help,
+.orcamento-v9 .small {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.orcamento-v9 .summary {
+  background: #ffe08a;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 13px;
+  align-self: stretch;
+}
+.orcamento-v9 .summary p {
+  margin: 0;
+}
+.orcamento-v9 .summary strong {
+  font-size: 1.38rem;
+  display: block;
+  font-weight: 900;
+  margin-top: 3px;
+}
+.orcamento-v9 .summary span {
+  font-size: 0.9rem;
+  display: block;
+  margin-top: 3px;
+}
+.orcamento-v9 .error {
+  color: #922c13;
+  font-weight: 750;
+}
+.orcamento-v9 .section {
+  margin-block: 32px;
+}
+.orcamento-v9 .section h2 {
+  font-weight: 900;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 4px 0 10px;
+}
+.orcamento-v9 .section > p {
+  margin: 0 0 15px;
+  max-width: 850px;
+  color: var(--muted);
+}
+.orcamento-v9 .books {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.orcamento-v9 .book-card {
+  background: white;
+  min-width: 0;
+  border: var(--edge);
+  border-radius: 4px 24px 4px 24px;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(80px, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 5px;
+}
+.orcamento-v9 .book-visual {
+  min-width: 0;
+}
+.orcamento-v9 .book {
+  display: block;
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+  margin: auto;
+}
+.orcamento-v9 .book-copy {
+  min-width: 0;
+}
+.orcamento-v9 .book-copy h3 {
+  font-size: 1.13rem;
+  font-weight: 900;
+  line-height: 1.22;
+  margin: 0 0 4px;
+}
+.orcamento-v9 .density {
+  font-size: 0.84rem;
+  font-weight: 650;
+  margin: 4px 0 12px;
+}
+.orcamento-v9 .pages {
+  font-weight: 900;
+  font-size: clamp(1.65rem, 2.6vw, 2.08rem);
+  line-height: 1.05;
+  margin: 0;
+  letter-spacing: -0.06em;
+}
+.orcamento-v9 .pages .unit {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.orcamento-v9 .alternates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 17px;
+}
+.orcamento-v9 .alternates div {
+  flex: 1 1 240px;
+  padding: 10px 13px;
+  border: 2px dashed var(--ink);
+  border-radius: 9px;
+  background: #fffaf0;
+}
+.orcamento-v9 .alternates b {
+  font-weight: 850;
+}
+.orcamento-v9 .alternates p {
+  margin: 4px 0 0;
+  font-size: 0.91rem;
+}
+.orcamento-v9 .stripe {
+  height: 12px;
+  margin: 28px 0 0;
+  border: 2.5px solid var(--ink);
+  background: repeating-linear-gradient(90deg, #141414 0 3px, #ffc727 3px 18px);
+  border-radius: 8px;
+}
+.orcamento-v9 .pricing {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.orcamento-v9 .price-card {
+  border: var(--edge);
+  border-radius: 5px 24px 5px 24px;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 16px;
+  background: linear-gradient(var(--accent) 0 58px, #fff 58px);
+  min-width: 0;
+}
+.orcamento-v9 .price-card h3 {
+  font-size: 1.05rem;
+  font-weight: 900;
+  margin: 0 0 20px;
+  line-height: 1.25;
+  min-height: 2.1em;
+}
+.orcamento-v9 .rate {
+  font-size: 1.7rem;
+  line-height: 1.1;
+  font-weight: 900;
+  margin: 0 0 12px;
+  letter-spacing: -0.04em;
+}
+.orcamento-v9 .rate span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.orcamento-v9 .price-result {
+  border: 2px solid var(--ink);
+  background: #fff6e5;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 8px 0;
+  font-weight: 850;
+  font-size: 1.14rem;
+}
+.orcamento-v9 .ref {
+  font-size: 0.85rem;
+}
+.orcamento-v9 .price-card > p:last-child {
+  font-size: 0.92rem;
+  margin-bottom: 0;
+}
+.orcamento-v9 .terms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.orcamento-v9 .terms h3 {
+  margin: 0 0 10px;
+  font-size: 1.16rem;
+}
+.orcamento-v9 .rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orcamento-v9 .rows li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #8d8476;
+  font-size: 0.92rem;
+  align-items: center;
+}
+.orcamento-v9 .rows li:last-child {
+  border-bottom: none;
+}
+.orcamento-v9 .rows strong {
+  text-align: right;
+}
+.orcamento-v9 .rows li.current {
+  background: #ffe08a;
+  margin-inline: -6px;
+  padding-inline: 6px;
+  outline: 2px solid var(--ink);
+  border-radius: 5px;
+}
+.orcamento-v9 .note {
+  padding: 14px;
+  background: #ffe08a;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 700;
+  margin: 20px 0;
+}
+.orcamento-v9 .fine {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-block: 8px;
+}
+.orcamento-v9 details {
+  border: 2px solid var(--ink);
+  padding: 12px;
+  border-radius: 8px;
+  background: #fffaf0;
+}
+.orcamento-v9 summary {
+  font-weight: 850;
+  cursor: pointer;
+  min-height: 32px;
+}
+.orcamento-v9 details li {
+  margin-block: 8px;
+}
+.orcamento-v9 .foot {
+  border-top: 3px solid var(--ink);
+  background: #141414;
+  color: #fff6e5;
+  padding-block: 18px;
+  margin-top: 32px;
+}
+.orcamento-v9 .foot p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.orcamento-v9 .skip {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: white;
+  padding: 12px;
+  z-index: 5;
+  transform: translateY(-200%);
+}
+.orcamento-v9 .skip:focus {
+  transform: none;
+}
+.orcamento-v9 .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.orcamento-v9 .small-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media (max-width: 1020px) {
+  .orcamento-v9 .book-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .orcamento-v9 .book {
+    max-width: 140px;
+  }
+  .orcamento-v9 .book-copy {
+    padding-bottom: 8px;
+  }
+  .orcamento-v9 .price-card h3 {
+    min-height: 2.5em;
+  }
+}
+@media (max-width: 700px) {
+  .orcamento-v9 .wrap {
+    padding-inline: 15px;
+  }
+  .orcamento-v9 .head {
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .orcamento-v9 .logo {
+    width: 128px;
+  }
+  .orcamento-v9 .slogan {
+    display: none;
+  }
+  .orcamento-v9 .badge {
+    font-size: 0.68rem;
+    padding: 5px 7px;
+  }
+  .orcamento-v9 .hero .wrap {
+    padding-block: 22px 25px;
+  }
+  .orcamento-v9 .intro-grid,
+  .orcamento-v9 .books,
+  .orcamento-v9 .pricing,
+  .orcamento-v9 .terms {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .orcamento-v9 .panel {
+    padding: 14px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .orcamento-v9 .book-card {
+    grid-template-columns: minmax(90px, 0.9fr) minmax(0, 1.1fr);
+    text-align: left;
+    padding: 11px;
+    gap: 10px;
+  }
+  .orcamento-v9 .book {
+    max-width: 146px;
+  }
+  .orcamento-v9 .price-card h3 {
+    min-height: 0;
+    margin-bottom: 22px;
+  }
+  .orcamento-v9 .price-card {
+    background: linear-gradient(var(--accent) 0 56px, #fff 56px);
+  }
+  .orcamento-v9 .section {
+    margin-block: 25px;
+  }
+  .orcamento-v9 .field {
+    align-items: stretch;
+  }
+  .orcamento-v9 .field button {
+    width: 100%;
+  }
+  .orcamento-v9 .rows li {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .orcamento-v9 .rows strong {
+    text-align: left;
+  }
+  .orcamento-v9 .summary strong {
+    font-size: 1.2rem;
+  }
+  .orcamento-v9 .pages {
+    font-size: 1.9rem;
+  }
+}
+@media (max-width: 350px) {
+  .orcamento-v9 .book-card {
+    grid-template-columns: minmax(90px, 0.85fr) minmax(0, 1.15fr);
+    gap: 7px;
+  }
+  .orcamento-v9 .book-copy h3 {
+    font-size: 1rem;
+  }
+  .orcamento-v9 .rate {
+    font-size: 1.55rem;
+  }
+  .orcamento-v9 .head {
+    align-items: center;
+  }
+  .orcamento-v9 .logo {
+    width: 112px;
+  }
+}
+@media (forced-colors: active) {
+  .orcamento-v9 button,
+  .orcamento-v9 input,
+  .orcamento-v9 a,
+  .orcamento-v9 summary {
+    forced-color-adjust: auto;
+  }
+  .orcamento-v9 button:focus-visible,
+  .orcamento-v9 input:focus-visible,
+  .orcamento-v9 a:focus-visible,
+  .orcamento-v9 summary:focus-visible {
+    outline: 3px solid Highlight;
+    box-shadow: none;
+  }
+}
+@media print {
+  .orcamento-v9 .skip,
+  .orcamento-v9 .field button {
+    display: none;
+  }
+  .orcamento-v9 .panel,
+  .orcamento-v9 .book-card,
+  .orcamento-v9 .price-card {
+    box-shadow: none;
+  }
+  .orcamento-v9 .section,
+  .orcamento-v9 .book-card,
+  .orcamento-v9 .price-card,
+  .orcamento-v9 .panel {
+    break-inside: avoid;
+  }
+}
+.orcamento-v9 .price-card {
+  background: white;
+  padding: 0;
+  overflow: hidden;
+}
+.orcamento-v9 .price-card h3 {
+  padding: 16px;
+  background: var(--accent);
+  margin: 0 0 14px;
+  min-height: 0;
+}
+.orcamento-v9 .price-card > p {
+  margin-inline: 16px;
+}
+.orcamento-v9 .price-card > p:last-child {
+  margin-bottom: 16px;
+}
+.orcamento-v9 .section > p.note {
+  margin: 20px 0 0;
+  max-width: none;
+  color: var(--ink);
+}
+@media (min-width: 701px) {
+  .orcamento-v9 .price-card h3 {
+    min-height: 58px;
+  }
+}
+.orcamento-v9 [hidden] {
+  display: none !important;
+}
+.orcamento-v9 .calc > p {
+  margin: 0 0 16px;
+}
+.orcamento-v9 .calc input[type='file'] {
+  font-size: 1rem;
+  font-weight: 600;
+  min-height: 54px;
+  padding: 8px;
+  cursor: pointer;
+}
+.orcamento-v9 .calc input[type='file']::file-selector-button {
+  border: 2px solid #141414;
+  border-radius: 4px;
+  padding: 6px 8px;
+  background: #fff6e5;
+  font: inherit;
+  font-weight: 800;
+  color: #141414;
+  margin-right: 8px;
+}
+.orcamento-v9 .optional {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-top: 18px;
+}
+.orcamento-v9 .secondary {
+  background: #fff6e5;
+  box-shadow: none;
+  min-height: 44px;
+}
+.orcamento-v9 .manual {
+  flex: 1;
+  min-width: min(100%, 330px);
+}
+.orcamento-v9 .manual .field {
+  margin-top: 8px;
+}
+.orcamento-v9 .status {
+  font-size: 0.95rem;
+  margin-top: 12px;
+  font-weight: 700;
+}
+.orcamento-v9 .status:empty {
+  display: none;
+}
+.orcamento-v9 .calc button:disabled,
+.orcamento-v9 .calc input:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.orcamento-v9 .result {
+  background: #ffe08a;
+  margin: 0 0 24px;
+}
+.orcamento-v9 .result h2 {
+  font-size: 1.15rem;
+  margin: 4px 0;
+}
+.orcamento-v9 .big-result {
+  font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+  font-weight: 900;
+  margin: 0;
+}
+.orcamento-v9 .result p {
+  margin: 5px 0;
+}
+.orcamento-v9 .section > p.format-count {
+  font-weight: 900;
+  color: #141414;
+  font-size: 1.2rem;
+  margin: 16px 0 12px;
+}
+.orcamento-v9 .book-card {
+  align-items: center;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.orcamento-v9 .book-visual {
+  text-align: center;
+}
+.orcamento-v9 .book-visual h3 {
+  font-size: 1.05rem;
+  margin: 0;
+  font-weight: 900;
+}
+.orcamento-v9 .book-visual .book {
+  max-height: 150px;
+}
+.orcamento-v9 .book-size {
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin: 0 0 2px;
+}
+.orcamento-v9 .book-copy {
+  text-align: left;
+}
+.orcamento-v9 .book-copy .density {
+  font-size: 0.86rem;
+}
+.orcamento-v9 .book-copy .pages {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  letter-spacing: -0.04em;
+}
+.orcamento-v9 .band-note {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+.orcamento-v9 .band-note:empty {
+  display: none;
+}
+.orcamento-v9 .policy {
+  margin-top: 12px;
+}
+@media (max-width: 700px) {
+  .orcamento-v9 .optional {
+    display: block;
+  }
+  .orcamento-v9 .manual {
+    margin-top: 12px;
+  }
+  .orcamento-v9 .secondary {
+    width: 100%;
+  }
+  .orcamento-v9 .book-card {
+    grid-template-columns: minmax(90px, 1fr) minmax(0, 1fr);
+  }
+  .orcamento-v9 .book-visual .book {
+    max-height: 140px;
+  }
+  .orcamento-v9 .book-copy .pages {
+    font-size: 1.6rem;
+  }
+  .orcamento-v9 .book-size {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 350px) {
+  .orcamento-v9 .book-copy .pages {
+    font-size: 1.36rem;
+  }
+  .orcamento-v9 .book-size {
+    font-size: 0.75rem;
+  }
+}
+.orcamento-v9 .result {
+  padding: 19px;
+}
+.orcamento-v9 .result .books {
+  gap: 14px;
+  margin: 12px 0 0;
+}
+.orcamento-v9 .result .book-card {
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 11px;
+  gap: 9px;
+}
+.orcamento-v9 .result .book-copy .pages {
+  margin: 0 0 6px;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.04em;
+}
+.orcamento-v9 .result .book-copy .pages .unit {
+  font-size: 0.85rem;
+  line-height: 1.3;
+  font-weight: 800;
+  margin-top: 3px;
+}
+.orcamento-v9 .result .book-copy .density {
+  font-size: 0.83rem;
+  font-weight: 650;
+  margin: 7px 0 0;
+  color: var(--muted);
+}
+.orcamento-v9 .result .book-visual .book {
+  max-height: 145px;
+}
+.orcamento-v9 .result .format-foot,
+.orcamento-v9 .result .result-foot {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin: 12px 2px 0;
+  color: var(--muted);
+}
+.orcamento-v9 .result .result-foot {
+  margin-top: 5px;
+}
+.orcamento-v9 .result .book-size {
+  margin: 2px 0;
+  font-size: 0.85rem;
+}
+.orcamento-v9 .result .big-result {
+  margin: 4px 0 0;
+}
+.orcamento-v9 .result .book-visual h3 {
+  margin: 0;
+}
+.orcamento-v9 .result .format-foot {
+  border-top: 1px dashed #68582e;
+  padding-top: 9px;
+}
+@media (max-width: 700px) {
+  .orcamento-v9 .result {
+    padding: 13px;
+  }
+  .orcamento-v9 .result .books {
+    gap: 11px;
+  }
+  .orcamento-v9 .result .book-card {
+    padding: 9px;
+    gap: 8px;
+    grid-template-columns: minmax(90px, 0.95fr) minmax(0, 1.05fr);
+  }
+  .orcamento-v9 .result .book-visual .book {
+    max-height: 135px;
+  }
+  .orcamento-v9 .result .book-copy .pages {
+    font-size: 1.55rem;
+  }
+  .orcamento-v9 .result .book-copy .density,
+  .orcamento-v9 .result .book-size {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 350px) {
+  .orcamento-v9 .result .book-copy .pages {
+    font-size: 1.3rem;
+  }
+  .orcamento-v9 .result .book-copy .density,
+  .orcamento-v9 .result .book-size {
+    font-size: 0.75rem;
+  }
+  .orcamento-v9 .result .book-card {
+    padding: 7px;
+    gap: 6px;
+    grid-template-columns: minmax(80px, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.orcamento-v9 h2.step-title {
+  font-family: inherit;
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+}
+.orcamento-v9 .result #result-heading {
+  font-size: 1.15rem;
+  font-weight: 850;
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.orcamento-v9 .result .book-visual h4 {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.5;
+  margin: 0;
+}
+.orcamento-v9 .price-context {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.35;
+  margin: 0 0 4px;
+}
+.orcamento-v9 .section > p.pricing-note {
+  margin: 15px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.orcamento-v9 .terms .panel {
+  padding: 0;
+  overflow: hidden;
+}
+.orcamento-v9 .terms .panel > h3 {
+  background: var(--terms-color, #fff6e5);
+  border-bottom: 2px solid var(--ink);
+  padding: 14px 20px;
+  margin: 0 0 14px;
+  font-weight: 850;
+}
+.orcamento-v9 .terms .panel > :not(h3) {
+  margin-inline: 20px;
+}
+.orcamento-v9 .terms .panel > :last-child {
+  margin-bottom: 18px;
+}
+.orcamento-v9 .hero p strong {
+  font-weight: 900;
+  font-size: 1.15em;
+}
+@media (max-width: 700px) {
+  .orcamento-v9 .terms .panel > h3 {
+    padding: 12px 14px;
+  }
+  .orcamento-v9 .terms .panel > :not(h3) {
+    margin-inline: 14px;
+  }
+  .orcamento-v9 .terms .panel > :last-child {
+    margin-bottom: 14px;
+  }
+  .orcamento-v9 .price-context {
+    font-size: 0.82rem;
+  }
+}
+.orcamento-v9 .result-foot:empty {
+  display: none;
+}
+.orcamento-v9 .optional .manual {
+  width: 100%;
+}
+
+.orcamento-v9 {
+  display: block;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+.orcamento-v9 .hero .wrap {
+  padding-top: 40px;
+}
+.orcamento-v9 .hero h2 {
+  font-size: clamp(1.65rem, 3.9vw, 3.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  margin: 8px 0 14px;
+  font-weight: 900;
+  max-width: calc(100% - 20px);
+}
+.orcamento-v9 h3.step-title {
+  font-family: inherit;
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+}
+.orcamento-v9 .catalog-status {
+  border: 2px solid #141414;
+  background: #fff6e5;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+.orcamento-v9 .catalog-status p {
+  margin: 0 0 8px;
+}
+.orcamento-v9 .catalog-status button {
+  min-height: 44px;
+}
+.orcamento-v9 > button:last-child {
+  background: #fff6e5;
+  border: 2px solid #141414;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px;
+  box-shadow: none;
+}
+.orcamento-v9 .price-card > h4 {
+  padding: 16px;
+  background: var(--accent);
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.orcamento-v9 .terms .panel > h4 {
+  background: var(--terms-color, #fff6e5);
+  border-bottom: 2px solid #141414;
+  padding: 14px 20px;
+  margin: 0 0 14px;
+  font-weight: 850;
+}
+.orcamento-v9 .terms .panel > :not(h4) {
+  margin-inline: 20px;
+}
+.orcamento-v9 .result .book-visual h5 {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.5;
+  margin: 0;
+}
+.orcamento-v9 .wrap {
+  padding-inline: 19px;
+}
+.orcamento-v9 .result #result-heading {
+  font-size: 1.15rem;
+  font-weight: 850;
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.orcamento-v9 .rows > li {
+  min-width: 0;
+}
+.orcamento-v9 .input-stack {
+  min-width: 0;
+}
+.orcamento-v9 .manual {
+  min-width: 0;
+}
+.orcamento-v9 input[type='file'] {
+  min-width: 0;
+}
+.orcamento-v9 .price-context {
+  font-size: 0.83rem;
+}
+.orcamento-v9 .result-foot:empty {
+  display: none;
+}
+.orcamento-v9 .section > h3 {
+  font-weight: 900;
+}
+.orcamento-v9 .result h4 {
+  font-weight: 850;
+}
+.orcamento-v9 .catalog-error {
+  font-weight: 750;
+}
+.orcamento-v9 .terms .panel {
+  min-width: 0;
+}
+.orcamento-v9 .hero .tape {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .orcamento-v9 .wrap {
+    padding-inline: 10px;
+  }
+  .orcamento-v9 .panel {
+    padding: 13px;
+  }
+  .orcamento-v9 .terms .panel {
+    padding: 0;
+  }
+  .orcamento-v9 .terms .panel > h4 {
+    padding: 12px 14px;
+  }
+  .orcamento-v9 .terms .panel > :not(h4) {
+    margin-inline: 14px;
+  }
+  .orcamento-v9 .book-card {
+    padding: 7px;
+  }
+  .orcamento-v9 .result .book-card {
+    grid-template-columns: minmax(64px, 0.85fr) minmax(0, 1.15fr);
+  }
+  .orcamento-v9 .form-help {
+    font-size: 0.85rem;
+  }
+  .orcamento-v9 .hero .wrap {
+    padding-top: 54px;
+  }
+  .orcamento-v9 .hero h2 {
+    max-width: 100%;
+  }
+  .orcamento-v9 .manual {
+    width: 100%;
+  }
+  .orcamento-v9 .result .book-visual h5 {
+    font-size: 0.94rem;
+  }
+}
+.orcamento-v9 .result .result-heading {
+  font-size: 1.15rem;
+  font-weight: 850;
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.orcamento-v9 .terms .panel > h4 {
+  margin-inline: 0;
+}
+.orcamento-v9 .terms .panel > :last-child {
+  margin-bottom: 18px;
+}
+.orcamento-v9 .price-card > h4 {
+  margin-inline: 0;
+}
+.orcamento-v9 .hero h2[data-orcamento-titulo] {
+  font-family: inherit;
+  font-stretch: normal;
+}
+.orcamento-v9::selection {
+  background: #ffc727;
+  color: #141414;
+}
+.orcamento-v9 .price-card > p:last-child {
+  margin-bottom: 16px;
+}
+.orcamento-v9 .catalog-status[hidden] {
+  display: none !important;
+}
+.orcamento-v9 .hero p {
+  color: #141414;
+}
