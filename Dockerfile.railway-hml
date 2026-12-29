@@ -15,9 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && curl -fsSL --retry 2 https://github.com/pocketbase/pocketbase/releases/download/v0.40.6/pocketbase_0.40.6_linux_amd64.zip -o /tmp/pb.zip \
  && echo '0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f  /tmp/pb.zip' | sha256sum -c - \
  && unzip -q /tmp/pb.zip pocketbase -d /tmp && mv /tmp/pocketbase /app/pocketbase_bin && rm /tmp/pb.zip
+RUN pip install --no-cache-dir boto3==1.40.0
 COPY --from=frontend /build/dist /app/dist
 COPY pocketbase/hooks /app/pocketbase/hooks
 COPY pocketbase/migrations /app/pocketbase/migrations
-COPY runtime/extract_document.py runtime/homologacao_start.py /app/runtime/
+COPY runtime/extract_document.py runtime/homologacao_start.py runtime/bucket_probe.py /app/runtime/
 ENV PYTHONUNBUFFERED=1 LIVR_HOMOLOGACAO_SINTETICA=true LIVR_DOCUMENTS_EXTRACTOR=/app/runtime/extract_document.py APP_ENV=teste APO_AUDIO_EMAIL_ENABLED=false
 CMD ["python3", "/app/runtime/homologacao_start.py"]

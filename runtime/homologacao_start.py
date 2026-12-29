@@ -72,6 +72,11 @@ with tempfile.TemporaryDirectory(prefix='livr-hml-migrations-') as m:
         # Verify a protected fixture is in the native backup; full restoration was separately validated on Railway.
         with zipfile.ZipFile(archive) as z:assert any(n.endswith('data.db') for n in z.namelist()) and any(n.startswith('storage/') for n in z.namelist())
         print(json.dumps({'livr_homologacao':'PASS','routes':len(routes),'documents':passed,'access_controls':'PASS','catalogue':cat['versao'],'requests':600,'concurrent':10,'elapsed_seconds':round(elapsed,3),'backup_bytes':archive.stat().st_size,'real_data':False,'external_ai':False}),flush=True)
+        if os.environ.get('LIVR_BUCKET_ENDPOINT'):
+            from bucket_probe import test_bucket
+            try: print(json.dumps(test_bucket()),flush=True)
+            except Exception as err:
+                print(json.dumps({'bucket_direct_delivery':'FAIL','error_type':type(err).__name__}),flush=True)
         server.wait()
     finally:
         if server.poll() is None:server.terminate();server.wait(timeout=10)
