@@ -1,0 +1,1 @@
+Disposable Railway test with PocketBase 0.40.6, random synthetic marker and protected synthetic file. No production data, domain, secrets or integration. Private PocketBase loopback, only health/status publicly served. Native backup is restored to isolated temporary data directory on startup. Never deploy this branch as the real site.
