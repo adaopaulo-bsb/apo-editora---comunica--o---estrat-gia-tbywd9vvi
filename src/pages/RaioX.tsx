@@ -4,6 +4,7 @@ import LeituraNota from '@/components/LeituraNota'
 import { BotaoBaixarRaioX } from '@/components/BotoesRaioX'
 import OrcamentoComercial from '@/components/OrcamentoComercial'
 import pb from '@/lib/pocketbase/client'
+import { Link } from 'react-router-dom'
 import { ClientResponseError } from 'pocketbase'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import FalarComEditor from '@/components/FalarComEditor'
@@ -579,6 +580,7 @@ export default function RaioX() {
             >
               {modoEntrar ? 'Ainda não tenho conta' : 'Já tenho conta'}
             </button>
+            {modoEntrar && <div><Link to="/recuperar-senha" className="inline-flex min-h-[44px] items-center font-bold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]">Esqueci minha senha</Link></div>}
           </form>
         )}
 

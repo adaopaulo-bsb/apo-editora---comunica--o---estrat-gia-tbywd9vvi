@@ -1,25 +1,12 @@
 /* Página que recebe o link do e-mail de confirmação e confirma o cadastro do autor */
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { useTokenAcesso } from '@/lib/tokenAcesso'
 import pb from '@/lib/pocketbase/client'
 import { ClientResponseError } from 'pocketbase'
 import { CORES, Destaque, LivroVoando, Seta, classeBotaoLivro } from '@/components/pop'
 
 type Estado = 'confirmando' | 'ok' | 'ok-sessao-pendente' | 'erro-link' | 'erro-conexao' | 'erro'
-
-/* O link do e-mail enviado em produção tem a forma /verify-email?token=CÓDIGO.
-   Também são aceitos /verificar/CÓDIGO e o link padrão /_/#/auth/confirm-verification/CÓDIGO */
-function lerCodigo(parametro?: string | null): string {
-  try {
-    const achado = window.location.hash.match(/confirm-verification\/([^/?#]+)/)
-    const codigo = parametro ?? (achado ? decodeURIComponent(achado[1]) : '')
-    // O token de confirmação é opaco, mas um link vazio ou mal codificado não deve ir à API.
-    if (!codigo || /[\s\uFFFD%/?#]/.test(codigo)) return ''
-    return codigo
-  } catch {
-    return ''
-  }
-}
 
 async function verificarCodigo(codigo: string): Promise<Estado> {
   try {
@@ -44,12 +31,9 @@ async function verificarCodigo(codigo: string): Promise<Estado> {
 }
 
 const ConfirmarEmail = () => {
-  const { token: tokenRota } = useParams()
-  const [busca] = useSearchParams()
-  const token = tokenRota || busca.get('token')
+  const [codigo] = useTokenAcesso('verificacao')
   const [estado, setEstado] = useState<Estado>('confirmando')
   const ultimaConsulta = useRef<{ codigo: string; resposta: Promise<Estado> } | null>(null)
-  const codigo = lerCodigo(token)
   const confirmado = estado === 'ok' || estado === 'ok-sessao-pendente'
 
   useEffect(() => {

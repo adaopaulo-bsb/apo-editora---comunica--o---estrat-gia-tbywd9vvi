@@ -24,6 +24,8 @@ import ObraAutor from './pages/ObraAutor'
 import Editor from './pages/Editor'
 import EditorObra from './pages/EditorObra'
 import ConfirmarEmail from './pages/ConfirmarEmail'
+import RecuperarSenha from './pages/RecuperarSenha'
+import RedefinirSenha from './pages/RedefinirSenha'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import ContaComStorage from './components/ContaComStorage'
@@ -43,6 +45,8 @@ const titulosRotas: [string, string][] = [
   ['/editor/obra/:id', 'Obra na Área do Editor'],
   ['/_', 'Confirmação de e-mail'],
   ['/verify-email', 'Confirmação de e-mail'],
+  ['/recuperar-senha', 'Recuperar senha'],
+  ['/redefinir-senha', 'Criar nova senha'],
   ['/verificar/:token', 'Confirmação de e-mail'],
 ]
 
@@ -86,10 +90,12 @@ const App = () => (
             <Route path="/minha-area/obra/:id" element={<ObraAutor />} />
             <Route path="/editor" element={<Editor />} />
             <Route path="/editor/obra/:id" element={<EditorObra />} />
-            <Route path="/_" element={<ConfirmarEmail />} />
-            <Route path="/verify-email" element={<ConfirmarEmail />} />
-            <Route path="/verificar/:token" element={<ConfirmarEmail />} />
           </Route>
+          <Route path="/_" element={<ConfirmarEmail />} />
+          <Route path="/verify-email" element={<ConfirmarEmail />} />
+          <Route path="/verificar/:token" element={<ConfirmarEmail />} />
+          <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
         <Route path="*" element={<NotFound />} />

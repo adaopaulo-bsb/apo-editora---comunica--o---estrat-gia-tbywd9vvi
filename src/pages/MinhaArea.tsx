@@ -264,6 +264,9 @@ export default function MinhaArea() {
               {entrando ? 'Entrando…' : 'Entrar'}
               <Seta />
             </button>
+            <div>
+              <Link to="/recuperar-senha" className="inline-flex min-h-[44px] items-center font-bold underline decoration-[#EC3D8A] decoration-[3px] underline-offset-[6px]">Esqueci minha senha</Link>
+            </div>
           </form>
           <div className="mt-8 rounded-[4px_24px_4px_24px] border-[3px] border-[#141414] bg-[#FFE08A] p-5 shadow-[5px_5px_0_#EC3D8A]">
             <p className="text-lg font-extrabold">Ainda não tem conta?</p>
