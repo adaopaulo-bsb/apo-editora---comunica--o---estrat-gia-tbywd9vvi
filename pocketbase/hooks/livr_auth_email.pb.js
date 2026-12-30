@@ -34,3 +34,16 @@ onMailerRecordVerificationSend(function(e) {
   e.message.text = 'Boas-vindas à Editora Livr! Para confirmar seu e-mail, acesse:\n' + url + '\nSe você não solicitou este cadastro, ignore esta mensagem. Não compartilhe este link.\nEditora Livr'
   e.next()
 }, 'users')
+
+// Security notification for a new device: localized, preserving the native
+// login detail while avoiding embedded user-controlled markup or links.
+onMailerRecordAuthAlertSend(function(e) {
+  const decoded = {'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'\"','&#34;':'\"','&#39;':"'"}
+  const information = String(e.meta.info || '').slice(0, 2000).replace(/&(?:amp|lt|gt|quot|#34|#39);/g,function(x){return decoded[x]})
+  const safe = information.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
+  e.message.subject='Novo acesso à sua conta | Editora Livr'
+  const instruction='Se foi você, não é necessário fazer nada. Se não reconhece esse acesso, entre na sua conta pelo endereço habitual e altere a senha imediatamente.'
+  e.message.html='<p>Detectamos um acesso à sua conta da Editora Livr a partir de um dispositivo ou local ainda não reconhecido.</p>'+(safe?'<p><strong>Detalhes do acesso:</strong></p><p>'+safe.replace(/\r?\n/g,'<br>')+'</p>':'')+'<p>'+instruction+'</p><p>Editora Livr</p>'
+  e.message.text='Detectamos um acesso à sua conta da Editora Livr a partir de um dispositivo ou local ainda não reconhecido.\n'+(information?'\nDetalhes do acesso:\n'+information+'\n':'')+'\n'+instruction+'\n\nEditora Livr'
+  e.next()
+})
