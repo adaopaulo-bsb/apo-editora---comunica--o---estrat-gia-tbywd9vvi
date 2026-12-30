@@ -19,6 +19,7 @@ onMailerSend(function(e) {
   const address = function(o) { return String(o.address || '') }
   const to = Array.from(m.to).map(address), cc = Array.from(m.cc || []).map(address), bcc = Array.from(m.bcc || []).map(address)
   if (!mock && to.concat(cc,bcc).length!==1) throw new Error('transactional_single_recipient_required')
+  if ($os.getenv('LIVR_PREVIEW_GUARD_ENABLED') === 'true' && to.concat(cc,bcc).some(function(a){return a.toLowerCase() !== String($os.getenv('LIVR_PREVIEW_RECIPIENT') || '').toLowerCase()})) throw new Error('preview_recipient_not_allowed')
   if (mock && to.concat(cc,bcc).some(function(a){return !a.endsWith('@example.invalid')})) throw new Error('test_recipient_not_allowed')
   const body = {from:sender,to:to,subject:String(m.subject || '')}
   if (String(m.html || '')) body.html = String(m.html)
@@ -26,6 +27,15 @@ onMailerSend(function(e) {
   if (cc.length) body.cc=cc
   if (bcc.length) body.bcc=bcc
   const serialized = JSON.stringify(body)
+  // Validation uses a durable four-attempt cap. Commit the reservation
+  // before contacting the provider; ambiguous outcomes never get a refund.
+  if ($os.getenv('LIVR_PREVIEW_GUARD_ENABLED') === 'true') {
+    try {
+      const reservation = new DynamicModel({used:0})
+      $app.db().newQuery("UPDATE livr_preview_mail_budget SET used = used + 1 WHERE id = 1 AND used < 4 RETURNING used").one(reservation)
+      if (Number(reservation.used)<1 || Number(reservation.used)>4) throw new Error('preview_email_cap')
+    } catch (_) { throw new Error('preview_email_cap') }
+  }
   let resp
   try { resp=$http.send({url:endpoint,method:'POST',timeout:20,headers:{'content-type':'application/json','Authorization':'Bearer '+key,'Idempotency-Key':'livr-'+$security.sha256(serialized)},body:serialized}) }
   catch (_) {throw new Error('email_transport_unavailable')}

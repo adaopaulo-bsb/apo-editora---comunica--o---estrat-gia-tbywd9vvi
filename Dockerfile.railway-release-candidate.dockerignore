@@ -32,6 +32,7 @@
 !runtime/release-stage3/start.py
 !runtime/release-stage3/hooks/
 !runtime/release-stage3/hooks/email_https.pb.js
+!runtime/release-stage3/hooks/preview_guard.pb.js
 !runtime/backup-stage3/
 !runtime/backup-stage3/publish_encrypted.py
 !runtime/backup-stage3/publish_remote.pb.js

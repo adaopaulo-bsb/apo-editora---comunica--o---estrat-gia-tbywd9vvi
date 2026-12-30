@@ -22,6 +22,7 @@ COPY pocketbase/hooks /app/pocketbase/hooks
 COPY runtime/stage2/hooks/ /app/pocketbase/hooks/
 COPY runtime/stage3/hooks/jobs_processor.pb.js /app/pocketbase/hooks/jobs_processor.pb.js
 COPY runtime/release-stage3/hooks/email_https.pb.js /app/pocketbase/hooks/email_https.pb.js
+COPY runtime/release-stage3/hooks/preview_guard.pb.js /app/pocketbase/hooks/preview_guard.pb.js
 COPY runtime/backup-stage3/publish_remote.pb.js /app/pocketbase/hooks/
 COPY runtime/backup/independent_backup.pb.js /app/pocketbase/hooks/
 COPY runtime/backup/encrypt_archive.py /app/runtime/backup/encrypt_archive.py

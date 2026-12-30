@@ -22,7 +22,7 @@ def main():
         for key in ("LIVR_BACKUP_BUCKET_KEY","LIVR_BACKUP_BUCKET_SECRET","LIVR_BACKUP_PUBLIC_KEY_PEM"):env.pop(key,None)
         env.update(LIVR_RAIOX_EXTERNAL_ENABLED="false",LIVR_EMAIL_EXTERNAL_ENABLED="false",
                    LIVR_EMAIL_TRANSPORT="disabled",LIVR_BACKUP_ENABLED="false",
-                   LIVR_BACKUP_REMOTE_ENABLED="false",LIVR_RELEASE_APPROVED="false")
+                   LIVR_BACKUP_REMOTE_ENABLED="false",LIVR_RELEASE_APPROVED="false", LIVR_PREVIEW_GUARD_ENABLED="false")
         mark="LIVR_PRELAUNCH_V1";marker_text="Fresh independent pre-launch; never import Skip or test history.\n"
         default_dir="/data/livr-prelaunch"
     else:
@@ -35,7 +35,15 @@ def main():
         site=urlsplit(env.get("SITE_URL",""));railway_domain=env.get("RAILWAY_PUBLIC_DOMAIN","")
         if not (site.scheme=="https" and site.netloc in ("editoralivr.com.br","www.editoralivr.com.br",railway_domain) and (site.netloc in ("editoralivr.com.br","www.editoralivr.com.br") or bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,125}\.up\.railway\.app",railway_domain))) and site.path in ("","/") and not (site.username or site.password or site.query or site.fragment)):
             fail("SITE_URL must be the authorized HTTPS public domain")
-        if env.get("LIVR_BACKUP_ENABLED")!="true" or env.get("LIVR_BACKUP_REMOTE_ENABLED")!="true":fail("Independent backup must be enabled before release")
+        preview=site.netloc==railway_domain and site.netloc not in ("editoralivr.com.br","www.editoralivr.com.br")
+        if preview:
+            if cap>Decimal("0.20") or not re.fullmatch(r"[a-f0-9]{64}",env.get("LIVR_PREVIEW_GATE_SHA256","")) or not re.fullmatch(r"[^@\s]+@[^@\s]+",env.get("LIVR_PREVIEW_RECIPIENT","")):
+                fail("Protected preview requires gate, recipient and maximum USD 0.20")
+            env.update(LIVR_PREVIEW_GUARD_ENABLED="true",LIVR_BACKUP_ENABLED="false",LIVR_BACKUP_REMOTE_ENABLED="false",LIVR_BACKUP_DESTINATION="/data/livr-validation-proof")
+        else:
+            if env.get("LIVR_PREVIEW_GATE_SHA256") or env.get("LIVR_PREVIEW_RECIPIENT"):fail("Remove preview credentials before publication")
+            env["LIVR_PREVIEW_GUARD_ENABLED"]="false"
+            if env.get("LIVR_BACKUP_ENABLED")!="true" or env.get("LIVR_BACKUP_REMOTE_ENABLED")!="true":fail("Independent backup must be enabled before release")
         public_pem=env.pop("LIVR_BACKUP_PUBLIC_KEY_PEM","").encode()
         if not public_pem:fail("Recovery public key required")
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
@@ -52,11 +60,17 @@ def main():
         env.update(LIVR_EMAIL_TRANSPORT="resend")
         mark="LIVR_RELEASE_V1";marker_text="Independent clean Livr release; no Skip test data imported.\n"
         default_dir="/data/livr-release"
+        if preview:
+            mark="LIVR_VALIDATION_V1";marker_text="Disposable protected validation; no production reuse.\n"
+            default_dir="/data/livr-validation"
     pb=pathlib.Path(env.get("LIVR_PB_BIN",ROOT/"pocketbase_bin"))
     hooks=pathlib.Path(env.get("LIVR_HOOKS_DIR",ROOT/"pocketbase/hooks"))
     migrations=pathlib.Path(env.get("LIVR_MIGRATIONS_DIR",ROOT/"synthetic-migrations"))
     if not pb.is_file() or not hooks.is_dir() or not migrations.is_dir():fail("Runtime components missing")
     data=pathlib.Path(env.get("LIVR_DATA_DIR",default_dir))
+    if mode=="release" and data==pathlib.Path("/data/livr-prelaunch"):fail("Refusing prelaunch data reuse")
+    if mode=="release" and not preview and data==pathlib.Path("/data/livr-validation"):fail("Refusing validation data reuse")
+    if mode=="release" and preview and data==pathlib.Path("/data/livr-release"):fail("Refusing production data reuse in preview")
     data.mkdir(parents=True,exist_ok=True,mode=0o700)
     marker=data/mark
     if not marker.exists():
@@ -70,7 +84,11 @@ def main():
                LIVR_BACKUP_PUBLISHER=str(ROOT/"runtime/backup-stage3/publish_encrypted.py"))
     args=[str(pb),f"--dir={data}",f"--hooksDir={hooks}",f"--migrationsDir={migrations}"]
     run(args+["migrate","up"],env)
-    with sqlite3.connect(data/"data.db") as conn:existing=conn.execute("SELECT COUNT(*) FROM _superusers").fetchone()[0]
+    with sqlite3.connect(data/"data.db") as conn:
+        existing=conn.execute("SELECT COUNT(*) FROM _superusers").fetchone()[0]
+        if mode=="release" and preview:
+            conn.execute("CREATE TABLE IF NOT EXISTS livr_preview_mail_budget (id INTEGER PRIMARY KEY CHECK(id=1), used INTEGER NOT NULL CHECK(used BETWEEN 0 AND 4))")
+            conn.execute("INSERT OR IGNORE INTO livr_preview_mail_budget (id,used) VALUES (1,0)")
     if not existing:
         if "@" not in email or len(password)<24:fail("Fresh volume needs secure admin bootstrap")
         if mode=="release" and email.endswith("@example.invalid"):fail("Synthetic admin forbidden in release")
