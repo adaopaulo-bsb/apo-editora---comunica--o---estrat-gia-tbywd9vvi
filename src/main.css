@@ -752,3 +752,18 @@ html[data-apo-reduzir-movimento] [data-livr-marca-em-movimento] { opacity: 1; }
   .livr-abertura, .livr-abertura-pular { display: none !important; }
   [data-livr-marca-em-movimento] { opacity: 1; }
 }
+
+/* Leitura confortável: evitar linhas longas sem alterar tipo, cor ou conteúdo.
+   NBR 17225:2025 5.12.6. A unidade ch é testada no texto renderizado. */
+main p,
+[role="dialog"] p,
+main li:not(:has(p, div, article, section, ul, ol, h2, h3, h4, h5, h6)),
+[role="dialog"] li:not(:has(p, div, article, section, ul, ol, h2, h3, h4, h5, h6)) {
+  max-inline-size: min(100%, 58ch);
+}
+main p.text-center,
+main .text-center > p,
+[role="dialog"] p.text-center,
+[role="dialog"] .text-center > p {
+  margin-inline: auto;
+}
