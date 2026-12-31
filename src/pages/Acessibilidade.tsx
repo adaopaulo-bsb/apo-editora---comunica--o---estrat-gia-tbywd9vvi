@@ -106,7 +106,7 @@ export default function Acessibilidade() {
           <h2 id="avaliacao-titulo" className="font-pop text-3xl font-extrabold">
             Compromisso com a acessibilidade
           </h2>
-          <p className="mt-4 max-w-[75ch] leading-relaxed">
+          <p className="mt-4 max-w-[58ch] leading-relaxed">
             O site adota como referências as diretrizes internacionais WCAG 2.2 e a norma brasileira
             ABNT NBR 17225:2025. Oferece recursos de navegação por teclado, ampliação de texto,
             redução de animações e estrutura preparada para softwares leitores de tela. Realizamos
@@ -125,7 +125,7 @@ export default function Acessibilidade() {
         <h2 id="relato-titulo" className="font-pop text-3xl font-extrabold">
           Encontrou uma barreira?
         </h2>
-        <p className="mt-4 max-w-[75ch] leading-relaxed">
+        <p className="mt-4 max-w-[58ch] leading-relaxed">
           Você pode conversar com a equipe editorial sem criar conta ou enviar manuscrito. Informe,
           se souber:
         </p>
@@ -134,7 +134,7 @@ export default function Acessibilidade() {
           <li>O que tentou fazer e o que aconteceu.</li>
           <li>Se for útil, o navegador, dispositivo ou tecnologia assistiva utilizada.</li>
         </ul>
-        <p className="mt-4 max-w-[75ch] leading-relaxed">
+        <p className="mt-4 max-w-[58ch] leading-relaxed">
           Não é preciso informar deficiência, diagnóstico, senha, documentos ou dados confidenciais.
           Os links abaixo abrem o WhatsApp em nova aba ou no aplicativo, com uma mensagem inicial
           que você pode editar. Nada é enviado automaticamente.
