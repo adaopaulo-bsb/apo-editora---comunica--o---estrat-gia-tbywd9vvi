@@ -11,6 +11,7 @@ def run(args,env):
         fail("PocketBase preparation failed; separate safe diagnostic required.")
 def main():
     env=dict(os.environ); mode=env.get("LIVR_RUNTIME_MODE","prelaunch")
+    env["LIVR_PRIVATE_BASELINE_BACKUP"]="false"
     if mode not in ("prelaunch","private_release","release"):fail("Unsupported runtime mode")
     for key in ("SMTP_HOST","SMTP_PASSWORD","SKIP_AI_API_KEY","LIVR_EMAIL_LOOPBACK_TEST","LIVR_HOMOLOGACAO_SINTETICA"):
         if env.get(key):fail("External fallback or synthetic provider forbidden")
@@ -26,17 +27,36 @@ def main():
         mark="LIVR_PRELAUNCH_V1";marker_text="Fresh independent pre-launch; never import Skip or test history.\n"
         default_dir="/data/livr-prelaunch"
     elif mode=="private_release":
-        # Initialize the definitive database with no externally reachable app
-        # routes and no paid/external providers, even if networking is misconfigured.
-        # Publication is a separate, explicitly authorized release-mode deployment.
-        if any(env.get(k)=="true" for k in ("LIVR_RELEASE_APPROVED","LIVR_RAIOX_EXTERNAL_ENABLED","LIVR_EMAIL_EXTERNAL_ENABLED","LIVR_BACKUP_ENABLED","LIVR_BACKUP_REMOTE_ENABLED")):
+        # The definitive database stays inaccessible and AI/email unavailable.
+        # Optional backup-only mode never authorizes publication or paid providers.
+        if any(env.get(k)=="true" for k in ("LIVR_RELEASE_APPROVED","LIVR_RAIOX_EXTERNAL_ENABLED","LIVR_EMAIL_EXTERNAL_ENABLED")):
             fail("Private initialization must not activate external providers or publication")
-        for key in ("ANTHROPIC_API_KEY","RESEND_API_KEY","LIVR_BACKUP_BUCKET_KEY","LIVR_BACKUP_BUCKET_SECRET","LIVR_BACKUP_PUBLIC_KEY_PEM"):
+        backups=env.get("LIVR_BACKUP_ENABLED")=="true"
+        remote=env.get("LIVR_BACKUP_REMOTE_ENABLED")=="true"
+        if backups!=remote:fail("Private backup requires both flags together")
+        for key in ("ANTHROPIC_API_KEY","RESEND_API_KEY"):
             env.pop(key,None)
+        if backups:
+            public_pem=env.pop("LIVR_BACKUP_PUBLIC_KEY_PEM","").encode()
+            if not public_pem:fail("Recovery public key required")
+            from cryptography.hazmat.primitives.serialization import load_pem_public_key
+            from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
+            try:public_key=load_pem_public_key(public_pem)
+            except ValueError:fail("Invalid recovery public key")
+            if not isinstance(public_key,RSAPublicKey) or public_key.key_size<3072:fail("Recovery RSA key must be at least 3072 bits")
+            fd,keyfile=tempfile.mkstemp(prefix="livr-recovery-public-",suffix=".pem")
+            with os.fdopen(fd,"wb") as output:output.write(public_pem)
+            env["LIVR_BACKUP_PUBLIC_KEY"]=keyfile
+            env.setdefault("LIVR_BACKUP_DESTINATION","/data/livr-release-outbox")
+            for k in ("LIVR_BACKUP_PUBLIC_KEY","LIVR_BACKUP_DESTINATION","LIVR_BACKUP_BUCKET_ENDPOINT","LIVR_BACKUP_BUCKET_REGION","LIVR_BACKUP_BUCKET_NAME","LIVR_BACKUP_BUCKET_KEY","LIVR_BACKUP_BUCKET_SECRET"):
+                if not env.get(k):fail("Backup configuration incomplete")
+        else:
+            for key in ("LIVR_BACKUP_BUCKET_KEY","LIVR_BACKUP_BUCKET_SECRET","LIVR_BACKUP_PUBLIC_KEY_PEM"):
+                env.pop(key,None)
         env.update(LIVR_RAIOX_EXTERNAL_ENABLED="false",LIVR_EMAIL_EXTERNAL_ENABLED="false",
-                   LIVR_EMAIL_TRANSPORT="disabled",LIVR_BACKUP_ENABLED="false",
-                   LIVR_BACKUP_REMOTE_ENABLED="false",LIVR_RELEASE_APPROVED="false",
-                   LIVR_PREVIEW_GUARD_ENABLED="true",LIVR_PREVIEW_GATE_SHA256="",LIVR_PREVIEW_RECIPIENT="")
+                   LIVR_EMAIL_TRANSPORT="disabled",LIVR_RELEASE_APPROVED="false",
+                   LIVR_PREVIEW_GUARD_ENABLED="true",LIVR_PREVIEW_GATE_SHA256="",LIVR_PREVIEW_RECIPIENT="",
+                   LIVR_PRIVATE_BASELINE_BACKUP="true" if backups else "false")
         mark="LIVR_RELEASE_V1";marker_text="Independent clean Livr release; no Skip test data imported.\n"
         default_dir="/data/livr-release"
     else:
