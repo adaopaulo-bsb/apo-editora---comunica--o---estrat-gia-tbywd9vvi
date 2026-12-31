@@ -400,17 +400,19 @@ export default function Home() {
         </div>
         <div className="livr-hero-direita">
           <div className="livr-v4-palco">
-            <div className="livr-v4-palco-label">
-              <span>Obras em destaque</span>
-              <a href="#obras">Ver obras</a>
-            </div>
-            <div className="livr-v4-capas">
-              {palco.map(c => (
-                <a key={c.capa} href="#obras">
-                  <img src={c.capa} alt={c.alt} />
-                </a>
-              ))}
-            </div>
+            <a href="#obras" className="livr-v4-palco-link">
+              <div className="livr-v4-palco-label">
+                <span>Obras em destaque</span>
+                <span className="livr-v4-palco-cta">Ver obras</span>
+              </div>
+              <div className="livr-v4-capas">
+                {palco.map(c => (
+                  <span className="livr-v4-capa" key={c.capa}>
+                    <img src={c.capa} alt={c.alt} />
+                  </span>
+                ))}
+              </div>
+            </a>
             <p className="livr-v4-palco-legenda">Histórias que merecem ganhar o mundo.</p>
           </div>
           <a href="#audiolivros" className="livr-v4-audio">
@@ -783,14 +785,14 @@ export default function Home() {
                   {o.titulo}
                 </h3>
                 <p className="mt-2 text-base leading-snug">{o.desc}</p>
-                <dl className="mt-3 space-y-0.5 text-[13px] text-muted-foreground">
+                <ul className="mt-3 space-y-0.5 text-[13px] text-muted-foreground" role="list" aria-label="Créditos e informações da obra">
                   {o.creditos.map(([k, v]) => (
-                    <div key={k} className="flex gap-1.5">
-                      <dt className="font-bold">{k}:</dt>
-                      <dd>{v}</dd>
-                    </div>
+                    <li key={k} className="flex gap-1.5">
+                      <span className="font-bold">{k}:</span>
+                      <span>{v}</span>
+                    </li>
                   ))}
-                </dl>
+                </ul>
               </div>
             </article>
           ))}
