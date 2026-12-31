@@ -11,7 +11,7 @@ def run(args,env):
         fail("PocketBase preparation failed; separate safe diagnostic required.")
 def main():
     env=dict(os.environ); mode=env.get("LIVR_RUNTIME_MODE","prelaunch")
-    if mode not in ("prelaunch","release"):fail("Unsupported runtime mode")
+    if mode not in ("prelaunch","private_release","release"):fail("Unsupported runtime mode")
     for key in ("SMTP_HOST","SMTP_PASSWORD","SKIP_AI_API_KEY","LIVR_EMAIL_LOOPBACK_TEST","LIVR_HOMOLOGACAO_SINTETICA"):
         if env.get(key):fail("External fallback or synthetic provider forbidden")
     ai=bool(re.fullmatch(r"sk-ant-[A-Za-z0-9_-]+",env.get("ANTHROPIC_API_KEY","")))
@@ -25,6 +25,20 @@ def main():
                    LIVR_BACKUP_REMOTE_ENABLED="false",LIVR_RELEASE_APPROVED="false", LIVR_PREVIEW_GUARD_ENABLED="false")
         mark="LIVR_PRELAUNCH_V1";marker_text="Fresh independent pre-launch; never import Skip or test history.\n"
         default_dir="/data/livr-prelaunch"
+    elif mode=="private_release":
+        # Initialize the definitive database with no externally reachable app
+        # routes and no paid/external providers, even if networking is misconfigured.
+        # Publication is a separate, explicitly authorized release-mode deployment.
+        if any(env.get(k)=="true" for k in ("LIVR_RELEASE_APPROVED","LIVR_RAIOX_EXTERNAL_ENABLED","LIVR_EMAIL_EXTERNAL_ENABLED","LIVR_BACKUP_ENABLED","LIVR_BACKUP_REMOTE_ENABLED")):
+            fail("Private initialization must not activate external providers or publication")
+        for key in ("ANTHROPIC_API_KEY","RESEND_API_KEY","LIVR_BACKUP_BUCKET_KEY","LIVR_BACKUP_BUCKET_SECRET","LIVR_BACKUP_PUBLIC_KEY_PEM"):
+            env.pop(key,None)
+        env.update(LIVR_RAIOX_EXTERNAL_ENABLED="false",LIVR_EMAIL_EXTERNAL_ENABLED="false",
+                   LIVR_EMAIL_TRANSPORT="disabled",LIVR_BACKUP_ENABLED="false",
+                   LIVR_BACKUP_REMOTE_ENABLED="false",LIVR_RELEASE_APPROVED="false",
+                   LIVR_PREVIEW_GUARD_ENABLED="true",LIVR_PREVIEW_GATE_SHA256="",LIVR_PREVIEW_RECIPIENT="")
+        mark="LIVR_RELEASE_V1";marker_text="Independent clean Livr release; no Skip test data imported.\n"
+        default_dir="/data/livr-release"
     else:
         if env.get("LIVR_RELEASE_APPROVED")!="true" or env.get("LIVR_RAIOX_EXTERNAL_ENABLED")!="true" or env.get("LIVR_EMAIL_EXTERNAL_ENABLED")!="true":
             fail("External provider activation requires explicit release approval")
@@ -68,8 +82,8 @@ def main():
     migrations=pathlib.Path(env.get("LIVR_MIGRATIONS_DIR",ROOT/"synthetic-migrations"))
     if not pb.is_file() or not hooks.is_dir() or not migrations.is_dir():fail("Runtime components missing")
     data=pathlib.Path(env.get("LIVR_DATA_DIR",default_dir))
-    if mode=="release" and data==pathlib.Path("/data/livr-prelaunch"):fail("Refusing prelaunch data reuse")
-    if mode=="release" and not preview and data==pathlib.Path("/data/livr-validation"):fail("Refusing validation data reuse")
+    if mode in ("release","private_release") and data==pathlib.Path("/data/livr-prelaunch"):fail("Refusing prelaunch data reuse")
+    if (mode=="private_release" or (mode=="release" and not preview)) and data==pathlib.Path("/data/livr-validation"):fail("Refusing validation data reuse")
     if mode=="release" and preview and data==pathlib.Path("/data/livr-release"):fail("Refusing production data reuse in preview")
     data.mkdir(parents=True,exist_ok=True,mode=0o700)
     marker=data/mark
@@ -91,7 +105,7 @@ def main():
             conn.execute("INSERT OR IGNORE INTO livr_preview_mail_budget (id,used) VALUES (1,0)")
     if not existing:
         if "@" not in email or len(password)<24:fail("Fresh volume needs secure admin bootstrap")
-        if mode=="release" and email.endswith("@example.invalid"):fail("Synthetic admin forbidden in release")
+        if mode in ("release","private_release") and email.endswith("@example.invalid"):fail("Synthetic admin forbidden in release")
         run(args+["superuser","upsert",email,password],env)
     elif email or password:fail("Remove bootstrap secrets after initialization")
     del email,password
